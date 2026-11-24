@@ -18,7 +18,7 @@
 *.bcf
 *.run.xml
 
-# Salida de Tectonic / LaTeX One-Click
+# Salida de Tectonic / LaTeX Studio
 .latex-build/
 out/
 
