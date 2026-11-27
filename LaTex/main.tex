@@ -1285,7 +1285,7 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
     width=0.9\linewidth,
     height=5.2cm,
     keepaspectratio
-]{Funcionalidad6.jpeg}
+]{Funcionalidad6.png}
 }
 
 
@@ -1294,7 +1294,7 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 \casoDeUso{\cduGraficoFuncSeis}
   {Consultar logros}
   {Permite consultar los logros especificando: Nombre del logro y los usuarios que lo han conseguido.}
-  {Invitado, usuario registrado}
+  {Invitado}
   {Ninguna.}
   {Ninguno.}
   {\begin{enumerate}
@@ -1305,9 +1305,15 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
   {Ninguna.}
 {\begin{figure}[H]
   \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Lista usuarios logros.png}}
-  \caption{Logros}
-  \label{fig:logros}
+  \fbox{\includegraphics[width=0.85\linewidth]{Logros invitado.png}}
+  \caption{Logros no disponibles para invitado}
+  \label{fig:logros-invitado}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{Lista usuarios con logros invitado.png}}
+  \caption{Usuarios con logro "reducido"}
+  \label{fig:logros-usuarios-reducido}
 \end{figure}}
 
 \clearpage
@@ -1315,13 +1321,13 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 \casoDeUso{\cduGraficoFuncSeis}
   {Consultar logros propios}
   {Permite consultar los logros especificando: nombre del logro, logros obtenidos y fecha de obtención, y logros pendientes.}
-  {Usuario registrado}
+  {Usuario}
   {Estar identificado en el sistema.}
   {Ninguno.}
   {\begin{enumerate}
     \item Selecciona la opción "Mis logros".
     \item Se muestra el listado de logros obtenidos, fecha de obtención y logros pendientes (Ilustración 26).
-    \item Si se pulsa en un logro se visualiza un listado reducido de los usuarios que lo han conseguido.
+    \item Si se pulsa en un logro se visualiza un listado de los usuarios que lo han conseguido.
   \end{enumerate}}
   {Ninguna.}
 {\begin{figure}[H]
@@ -1332,9 +1338,29 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 \end{figure}
 \begin{figure}[H]
   \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Logros invitado.png}}
-  \caption{Logros no disponibles para invitado}
-  \label{fig:logros-invitado}
+  \fbox{\includegraphics[width=0.85\linewidth]{Lista usuarios logros.png}}
+  \caption{Usuarios con logro}
+  \label{fig:logros-usuarios}
+\end{figure}}
+
+\clearpage
+\casoDeUso{\cduGraficoFuncSeis}
+  {Comprobar logros}
+  {Comprueba si se ha obtenido algun logro nuevo, y muestra los logros recién obtenidos.}
+  {Usuario}
+  {Estar identificado en el sistema.}
+  {Ninguno.}
+  {\begin{enumerate}
+    \item Se termina una partida.
+    \item Se comprueba si se ha obtenido algún logro nuevo.
+    \item Se muestra el listado de logros recién obtenidos.
+  \end{enumerate}}
+  {Ninguna.}
+{\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{Logro conseguido.png}}
+  \caption{Logros conseguidos}
+  \label{fig:logros-conseguidos}
 \end{figure}}
 
 % ===========================================================================
