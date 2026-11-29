@@ -385,7 +385,7 @@
         \rule{0.9\textwidth}{0.4pt}\\[0.4cm]
 
         {\large\textbf{Curso 2026-2027}}\\[0.2cm]
-{\large\textbf{Versión 3 (2026-11-22)}}
+{\large\textbf{Versión 3 (2026-11-29)}}
     \end{center}
 
     % =========================================================
@@ -450,10 +450,11 @@
 \end{itemize}
 
 \par\vspace{0.5cm}
-\noindent\textbf{Versión 3 (2026-11-22)}
+\noindent\textbf{Versión 3 (2026-11-29)}
 
 \begin{itemize}
   \item Corrección de los errores del modelo de dominio.
+  \item Corrección de los casos de uso e interfaces de las funcionalidades del modelo.
   \item Integración del plan de pruebas individual.
   \item Elaboración del diagrama de clases.
   \item Descripción del diagrama de clases.
@@ -599,8 +600,45 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
   \label{fig:identificarse}
 \end{figure}}
 
-  
+\clearpage
 
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{MenuUsuario.png}}
+  \caption{Menú general del usuario}
+  \label{fig:menu-usuario}
+\end{figure}}
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{PantallaPrincipal.png}}
+  \caption{Pantalla principal del sistema}
+  \label{fig:pantalla-principal}
+\end{figure}}
+
+\clearpage
+
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasena.png}}
+  \caption{Cambiar contraseña del usuario}
+  \label{fig:cambiar-contrasena}
+\end{figure}}
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasenaObl.png}}
+  \caption{Pantalla de cambio de contraseña obligatorio}
+  \label{fig:cambiar-contrasena-obligatorio}
+\end{figure}}
+
+
+\clearpage
+
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{RecordarContrasena.png}}
+  \caption{Recordar contraseña del usuario}
+  \label{fig:recordar-contrasena}
+\end{figure}}
 
 % ------------------------- CASO DE USO: REGISTRARSE -------------------------
 
@@ -639,7 +677,7 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
   \end{itemize}}
 {\begin{figure}[H]
   \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Login.png}}
+  \fbox{\includegraphics[width=0.85\linewidth]{Registro.png}}
   \caption{Registrarse}
   \label{fig:registrarse}
 \end{figure}}
@@ -687,7 +725,7 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
   \end{itemize}}
 {\begin{figure}[H]
   \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Mis datos.png}}
+  \fbox{\includegraphics[width=0.85\linewidth]{Perfil.png}}
   \caption{Ver perfil}
   \label{fig:ver-perfil}
 \end{figure}}
@@ -727,7 +765,7 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
   \end{itemize}}
 {\begin{figure}[H]
   \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Mis datos.png}}
+  \fbox{\includegraphics[width=0.85\linewidth]{Login.png}}
   \caption{Estadísticas personales}
   \label{fig:estadisticas-personales}
 \end{figure}}
@@ -795,7 +833,7 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
   \end{itemize}}
 {\begin{figure}[H]
   \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Mis datos.png}}
+  \fbox{\includegraphics[width=0.85\linewidth]{ModificarDatos.png}}
   \caption{Modificar datos personales}
   \label{fig:modificar-datos-personales}
 \end{figure}}
@@ -845,7 +883,29 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
     \item El usuario desactivado no podrá identificarse en el sistema.
     \item Los datos y las estadísticas del usuario se conservarán.
   \end{itemize}}
-  {}
+
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{MenuAdmin.png}}
+  \caption{Menú de administración}
+  \label{fig:menu-admin}
+\end{figure}}
+
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{GestionUsuarios.png}}
+  \caption{Gestión de usuarios}
+  \label{fig:gestion-usuarios}
+\end{figure}}
+
+\clearpage
+  {\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{ConfirmacionDesactivacion.png}}
+  \caption{Confirmación de desactivación}
+  \label{fig:confirmacion-desactivacion}
+\end{figure}}
+
 
 % ===========================================================================
 % FUNCIONALIDAD 2
@@ -1759,6 +1819,10 @@ Correcto. \\
 
 \end{longtable}
 
+\subsection{Funcionalidad 2 («Modos de juego»)}
+\label{sec:funcionalidad2}
+
+\textbf{Responsable:} Asier Serrano Arnaiz
 \tablaPruebas
 
 F2-01 &
@@ -1957,7 +2021,7 @@ Correcto. \\
 % FUNCIONALIDAD 3: PALABRA DIARIA
 % =========================================================================
 
-\section{Funcionalidad 3 («Palabra diaria»)}
+\subsection{Funcionalidad 3 («Palabra diaria»)}
 \label{sec:funcionalidad3}
 
 \textbf{Responsable:} David Martínez García
@@ -2090,7 +2154,7 @@ Correcto \\
 % FUNCIONALIDAD 4: RETOS ENTRE USUARIOS
 % =========================================================================
 
-\section{Funcionalidad 4 («Retos entre usuarios»)}
+\subsection{Funcionalidad 4 («Retos entre usuarios»)}
 \label{sec:funcionalidad4}
 
 \textbf{Responsable:} Lucía Sagasti Martínez
@@ -2237,7 +2301,7 @@ Correcto \\
 % FUNCIONALIDAD 5: VISUALIZACIÓN DE RANKINGS Y ESTADÍSTICAS
 % =========================================================================
 
-\section{Funcionalidad 5 («Visualización de rankings y estadísticas»)}
+\subsection{Funcionalidad 5 («Visualización de rankings y estadísticas»)}
 \label{sec:funcionalidad5}
 
 \textbf{Responsable:} Daniela Corrales Ibáñez
@@ -2321,7 +2385,7 @@ Correcto \\
 % FUNCIONALIDAD 6: LOGROS
 % =========================================================================
 
-\section{Funcionalidad 6 («Logros»)}
+\subsection{Funcionalidad 6 («Logros»)}
 \label{sec:funcionalidad6}
 
 \textbf{Responsable:} Gonzalo de Maguregui Sánchez
@@ -2447,7 +2511,7 @@ Prueba de estrés y usabilidad ante la nueva regla de "lista completa". \\
 % FUNCIONALIDAD 7: COMPARTIR RESULTADOS
 % =========================================================================
 
-\section{Funcionalidad 7 («Compartir resultados»)}
+\subsection{Funcionalidad 7 («Compartir resultados»)}
 \label{sec:funcionalidad7}
 
 \textbf{Responsable:} Ekaitz Odriozola Díez
@@ -2541,8 +2605,29 @@ Correcto \\
 \end{longtable}
 
 % ===========================================================================
-% FIN DE PLAN DE PRUEBAS
+% Diagramas E/R y Objetos
 % ===========================================================================
+\section{Tablas de la Base de Datos}
+\label{sec:introduccion}
+
+{\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{Diagrama BD.drawio.png}}
+  \caption{Tablas de la base de datos del sistema Wordle.}
+  \label{fig:gestion-usuarios}
+\end{figure}}
+
+\clearpage
+
+\section{Diagrama de Clases}
+\label{sec:introduccion}
+
+{\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.85\linewidth]{DiagramaClases.drawio.png}}
+  \caption{Diagrama de Clases del sistema Wordle.}
+  \label{fig:diagrama-clases}
+\end{figure}}
 
 \clearpage
 
