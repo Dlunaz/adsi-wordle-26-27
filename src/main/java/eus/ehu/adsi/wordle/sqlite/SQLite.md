@@ -1,11 +1,10 @@
-# COMO USAR SQLite 
+# Cómo usar SQLite
 
-- Hay un ejemplo en código en ejemploSQL.java
-- Base de datos en SQLite: <https://www.sqlite.org/docs.html>
+- Hay un ejemplo en código en [`ejemploSQL.java`](ejemploSQL.java).
+- Documentación oficial de SQLite: <https://www.sqlite.org/docs.html>
 
-## ¡¡ IMPORTANTE !!!
-
-Cada vez que queramos usal la BD NO tenemos que crear la tabla de nuevo, siempre que arranquemos la aplicacion tenemos que llamar a la función que crea la tabla:
+> [!IMPORTANT]
+> Cada vez que queramos usar la BD **NO** tenemos que crear las tablas de nuevo. Siempre que arranquemos la aplicación, tenemos que llamar a la función que crea las tablas:
 
 ```java
 public static void main(String[] args) throws SQLException {
@@ -16,7 +15,7 @@ public static void main(String[] args) throws SQLException {
 
 ## Driver con Maven para usar en Java
 
-Esto es la dependencia de Java para usar SQLite
+Esta es la dependencia de Java para usar SQLite:
 
 ```xml
 <dependency>
@@ -43,7 +42,8 @@ try (Statement st = con.createStatement()) {
 
 ## Crear tablas
 
-YA ESTA CREADA!!! No hay que hacer esto, esta en BaseDatos.java
+> [!NOTE]
+> **Ya está creado.** No hay que hacer esto: el código está en [`BaseDatos.java`](BaseDatos.java).
 
 ```java
 try (Statement st = con.createStatement()) {
@@ -103,19 +103,20 @@ try (PreparedStatement ps = con.prepareStatement("UPDATE reto SET estado = ? WHE
 
 ## Probar que funciona
 
-1. Runear la aplicación
-2. En la carpeta que esta siendo Runeada, desde la PowerShell, copiar el jar del driver:
+1. Runear la aplicación.
+2. En la carpeta que está siendo ejecutada, desde PowerShell, copiar el JAR del driver:
 
 ```xml
 javac -encoding UTF-8 BaseDatos.java Demo.java
 java -cp "sqlite-jdbc-3.53.2.1.jar;." Demo
 ```
 
-Si sale un error que menciona slf4j, hace falta añadir también el jar slf4j-api. Con Maven se descarga solo. Como ya tenemos Maven (deberiamos) deberia ir todo chachi pistachi.
+> [!WARNING]
+> Si sale un error que menciona `slf4j`, hace falta añadir también el JAR `slf4j-api`. Con Maven se descarga solo. Como ya tenemos Maven (deberíamos), debería ir todo bien.
 
-Al ejecutar deberiamos ver nuestros datos (si es que estamos probando alguna consulta). En el ejemploSQL.java deberiamos ver:
+Al ejecutar deberíamos ver nuestros datos (si es que estamos probando alguna consulta). En `ejemploSQL.java` deberíamos ver:
 
-```
+```text
 1 de ana, 6 intentos, hasta 2026-12-31
 filas guardadas: 1
 Tabla: usuario
