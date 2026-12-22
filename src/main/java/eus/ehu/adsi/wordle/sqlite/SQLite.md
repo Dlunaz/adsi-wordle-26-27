@@ -5,13 +5,13 @@
 
 > [!IMPORTANT]
 > Cada vez que queramos usar la BD **NO** tenemos que crear las tablas de nuevo. Siempre que arranquemos la aplicación, tenemos que llamar a la función que crea las tablas:
-
-```java
-public static void main(String[] args) throws SQLException {
-    BaseDatos.inicializar();
-    // ... resto de la aplicación
-}
-```
+>
+>```java
+>public static void main(String[] args) throws SQLException {
+>    BaseDatos.inicializar();
+>    // ... resto de la aplicación
+>}
+>```
 
 ## Driver con Maven para usar en Java
 
