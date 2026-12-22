@@ -1,8 +1,10 @@
+package eus.ehu.adsi.wordle.sqlite;
+
 import java.sql.*;
 
     //¿De donde sacamos los atributos y lo que dyevuelve? --> DIAGRAMAS DE COMNUNICACION
 
-public class Demo {
+class Demo {
 
     //EJEMPLO: Crear una entidad reto
     static int crearReto(Connection con, String creador, String destinatario,

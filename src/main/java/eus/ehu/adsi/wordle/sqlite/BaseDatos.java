@@ -1,3 +1,5 @@
+package eus.ehu.adsi.wordle.sqlite;
+
 import java.sql.*;
 
 public class BaseDatos {
