@@ -17,11 +17,17 @@
             <artifactId>sqlite-jdbc</artifactId>
             <version>3.53.2.1</version>
         </dependency>
-        <!-- Interfaz Swing -->
+        <!-- Interfaz Swing con flatlaf-->
         <dependency>
             <groupId>com.formdev</groupId>
             <artifactId>flatlaf</artifactId>
             <version>3.8</version>
+        </dependency>
+        <!-- JSON -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.15.0</version>
         </dependency>
         <!-- Pruebas unitarias -->
         <dependency>
