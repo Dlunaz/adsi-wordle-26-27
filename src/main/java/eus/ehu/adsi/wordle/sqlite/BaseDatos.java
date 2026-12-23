@@ -90,6 +90,8 @@ public class BaseDatos {
                     ganada          INTEGER CHECK (ganada IN (0, 1)),
                     numIntentosMax  INTEGER NOT NULL CHECK (numIntentosMax > 0),
                     longitudPalabra INTEGER NOT NULL,
+                    palabra_cifrada TEXT    NOT NULL,
+                    fecha_limite    TEXT    NOT NULL,
                     estado          TEXT    NOT NULL DEFAULT 'PENDIENTE',
                     PRIMARY KEY (idDestinatario, idCreador, FechaHora),
                     CHECK (idCreador <> idDestinatario)
