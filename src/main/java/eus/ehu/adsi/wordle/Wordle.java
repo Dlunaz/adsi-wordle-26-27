@@ -1,9 +1,29 @@
 package eus.ehu.adsi.wordle;
 
+import java.sql.SQLException;
+
+import javax.swing.SwingUtilities;
+
+import eus.ehu.adsi.wordle.interfaz.Estilo;
+import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
+import eus.ehu.adsi.wordle.sqlite.BaseDatos;
+
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
 public class Wordle {
 
     public Wordle() {
+    }
+
+    // Arranque de la aplicación
+    public static void main(String[] args) throws SQLException {
+        // Inicializa la base de datos
+        BaseDatos.inicializar();
+        // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
+        // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
+        SwingUtilities.invokeLater(() -> {
+            Estilo.aplicar();
+            new VentanaPrincipal(new Wordle()).setVisible(true);
+        });
     }
 
     public String obtenerPalabra() {
