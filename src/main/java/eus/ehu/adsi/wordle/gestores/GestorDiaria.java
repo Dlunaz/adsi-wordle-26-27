@@ -54,6 +54,18 @@ public String obtenerPalabraDiaria() throws SQLException {
     }
 }
 
+
+public Boolean calcularResultado(String secreta, String intento, int numIntentos) {
+    if (secreta.equals(intento)) {
+        return true;
+    }
+    if (numIntentos == 6) {
+        return false;
+    }
+    return null; // sigue jugando
+}
+
+
 // Solo para probar; bórralo después
 public static void main(String[] args) throws SQLException {
     BaseDatos.inicializar();
@@ -62,5 +74,9 @@ public static void main(String[] args) throws SQLException {
         st.executeUpdate("INSERT OR IGNORE INTO Palabra VALUES ('CLAVE', 5), ('LAGAR', 5), ('PERRO', 5)");
     }
     System.out.println(new GestorDiaria().obtenerPalabraDiaria());
+    GestorDiaria g = new GestorDiaria();
+System.out.println(g.calcularResultado("CLAVE", "CLAVE", 2));
+System.out.println(g.calcularResultado("CLAVE", "PERRO", 6));
+System.out.println(g.calcularResultado("CLAVE", "PERRO", 3));
 }
 }
