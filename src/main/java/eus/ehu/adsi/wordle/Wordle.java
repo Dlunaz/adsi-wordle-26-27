@@ -4,6 +4,9 @@ import java.sql.SQLException;
 
 import javax.swing.SwingUtilities;
 
+import com.google.gson.JsonObject;
+
+import eus.ehu.adsi.wordle.gestores.GestorRetos;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
@@ -18,6 +21,15 @@ public class Wordle {
     public static void main(String[] args) throws SQLException {
         // Inicializa la base de datos
         BaseDatos.inicializar();
+
+        //------------PROBANDO-----------
+        try (var con = BaseDatos.conectar(); var st = con.createStatement()) {
+            st.executeUpdate("INSERT OR IGNORE INTO Usuario (id, nombreusuario, mail, contraseña) "
+                    + "VALUES (1, 'dani', 'dani@ejemplo.com', '123'), (2, 'oskar', 'oskar@ejemplo.com', '123')");
+            st.executeUpdate("INSERT OR IGNORE INTO Palabra VALUES ('PERRO', 5), ('CLAVE', 5)");
+        }
+        Sesion.iniciar(2, "jon", false);
+
         // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
         // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
         SwingUtilities.invokeLater(() -> {
@@ -144,22 +156,34 @@ public class Wordle {
         return 0;
     }
 
+    // ---------- Funcionalidad 4: retos (la explicación de cada método está en GestorRetos) ----------
+
     public void crearReto(int idCreador, String destinatario, String palabra, int nMaxIntentos,
-            String fechaLimite) {
+            String fechaLimite) throws SQLException {
+        new GestorRetos().crearReto(idCreador, destinatario, palabra, nMaxIntentos, fechaLimite);
     }
 
-    public Object consultarRetosPendientes(int idUsuario, int pagina) {
-        return null;
+    public JsonObject consultarRetosPendientes(int idUsuario, int pagina) throws SQLException {
+        return new GestorRetos().consultarRetosPendientes(idUsuario, pagina);
     }
 
-    public void responderReto(Object reto, boolean aceptar) {
+    public void responderReto(JsonObject reto, boolean aceptar) throws SQLException {
+        new GestorRetos().responderReto(reto, aceptar);
     }
 
-    public Object consultarRetosFinalizados(int idUsuario) {
-        return null;
+    public JsonObject jugarIntentoReto(JsonObject reto, String intento) throws SQLException {
+        return new GestorRetos().jugarIntento(reto, intento);
     }
 
-    public Object consultarResultados(Object reto, int idUsuario) {
-        return null;
+    public JsonObject consultarPartidaReto(JsonObject reto) throws SQLException {
+        return new GestorRetos().consultarPartida(reto);
+    }
+
+    public JsonObject consultarRetosFinalizados(int idUsuario) throws SQLException {
+        return new GestorRetos().consultarRetosFinalizados(idUsuario);
+    }
+
+    public JsonObject consultarResultados(JsonObject reto, int idUsuario) throws SQLException {
+        return new GestorRetos().consultarResultados(reto, idUsuario);
     }
 }
