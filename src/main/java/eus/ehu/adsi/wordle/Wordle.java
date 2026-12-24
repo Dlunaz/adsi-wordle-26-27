@@ -1,9 +1,11 @@
 package eus.ehu.adsi.wordle;
 
 import java.sql.SQLException;
+import java.util.List;
 
 import javax.swing.SwingUtilities;
 
+import eus.ehu.adsi.wordle.gestores.GestorLogros;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
@@ -49,12 +51,12 @@ public class Wordle {
         return 0;
     }
 
-    public Object mostrarLogros() {
-        return null;
+    public List<GestorLogros.Logro> mostrarLogros() throws SQLException {
+        return new GestorLogros().mostrarLogros();
     }
 
-    public String[] mostrarUsuariosConLogro(String nombre) {
-        return null;
+    public String[] mostrarUsuariosConLogro(String nombre) throws SQLException {
+        return new GestorLogros().mostrarUsuarios(nombre);
     }
 
     public Object mostrarLogrosPersonales(int id) {

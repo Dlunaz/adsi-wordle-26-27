@@ -1,6 +1,18 @@
 package eus.ehu.adsi.wordle.gestores;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import eus.ehu.adsi.wordle.sqlite.BaseDatos;
+
 public class GestorLogros {
+
+    public record Logro(String nombre, String descripcion) {
+    }
 
     public GestorLogros() {
     }
@@ -13,11 +25,37 @@ public class GestorLogros {
         return null;
     }
 
-    public String[] mostrarUsuarios(String nombre) {
-        return null;
+    public String[] mostrarUsuarios(String nombre) throws SQLException {
+        List<String> usuarios = new ArrayList<>();
+        String sql = """
+                SELECT u.nombreusuario
+                FROM Usuario u
+                JOIN Consigue c ON c.id = u.id
+                WHERE c.nombre = ?
+                ORDER BY u.nombreusuario COLLATE NOCASE
+                """;
+        try (Connection con = BaseDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    usuarios.add(rs.getString("nombreusuario"));
+                }
+            }
+        }
+        return usuarios.toArray(String[]::new);
     }
 
-    public Object mostrarLogros() {
-        return null;
+    public List<Logro> mostrarLogros() throws SQLException {
+        List<Logro> logros = new ArrayList<>();
+        String sql = "SELECT nombre, descripcion FROM Logro ORDER BY rowid";
+        try (Connection con = BaseDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                logros.add(new Logro(rs.getString("nombre"), rs.getString("descripcion")));
+            }
+        }
+        return logros;
     }
 }
