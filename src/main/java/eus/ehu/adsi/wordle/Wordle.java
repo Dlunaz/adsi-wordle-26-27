@@ -9,6 +9,7 @@ import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 import eus.ehu.adsi.wordle.gestores.GestorDiaria;
 import eus.ehu.adsi.wordle.gestores.GestorPalabra;
+import eus.ehu.adsi.wordle.gestores.GestorPartida;
 
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
 public class Wordle {
@@ -77,7 +78,11 @@ public class Wordle {
         return null; // invitado: no puede jugar
     }
     return new GestorDiaria().jugarIntento(Sesion.getIdUsuario(), intento.toUpperCase());
-}
+    }
+
+    public String obtenerProgresoDiaria(int idUsuario) throws SQLException {
+    return new GestorPartida().obtenerProgresoDiaria(idUsuario);
+    }
 
     public int crearPartida(String palabra, int idUsuario, String modoDeJuego) {
         return 0;
