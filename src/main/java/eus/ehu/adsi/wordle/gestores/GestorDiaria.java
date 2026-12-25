@@ -10,6 +10,7 @@ import java.sql.Statement;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 public class GestorDiaria {
+    public static LocalDate diaDeJuego = LocalDate.now();
 
     public GestorDiaria() {
     }
@@ -21,7 +22,7 @@ public Boolean comprobarVictoria(int idUsuario) throws SQLException {
     try (Connection con = BaseDatos.conectar();
          PreparedStatement ps = con.prepareStatement(sql)) {
         ps.setInt(1, idUsuario);
-        ps.setString(2, LocalDate.now().toString());
+        ps.setString(2, diaDeJuego.toString().toString());
         ResultSet rs = ps.executeQuery();
         if (rs.next() && rs.getObject("ganada") != null) {
             return rs.getInt("ganada") == 1;
@@ -31,7 +32,7 @@ public Boolean comprobarVictoria(int idUsuario) throws SQLException {
 }
 
 public String obtenerPalabraDiaria() throws SQLException {
-    String hoy = LocalDate.now().toString();
+    String hoy = diaDeJuego.toString();
 
     try (Connection con = BaseDatos.conectar()) {
         // Paso 3: ¿hoy ya hay palabra?

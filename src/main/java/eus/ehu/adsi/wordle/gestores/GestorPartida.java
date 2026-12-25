@@ -35,7 +35,7 @@ public class GestorPartida {
                 "UPDATE Partida SET resumenIntentos = ?, ganada = ? "
         + "WHERE id = ? AND tipo = ? AND texto = ? AND ganada IS NULL "
         + "AND substr(FechaHora, 1, 10) = ?")) {
-            ps.setString(6, java.time.LocalDate.now().toString());
+            ps.setString(6, GestorDiaria.diaDeJuego.toString());
             ps.setString(1, resumenIntentos);
             ps.setObject(2, resultado);
             ps.setInt(3, idUsuario);
@@ -52,7 +52,7 @@ public class GestorPartida {
             ps.setString(1, palabra);
             ps.setString(2, modoDeJuego);
             ps.setInt(3, idUsuario);
-            ps.setString(4, LocalDateTime.now().toString());
+            ps.setString(4, GestorDiaria.diaDeJuego.atTime(java.time.LocalTime.now()).toString());
             ps.setString(5, resumenIntentos);
             ps.setObject(6, resultado);
             ps.executeUpdate();
@@ -89,7 +89,7 @@ public String obtenerProgresoDiaria(int idUsuario) throws SQLException {
     try (Connection con = BaseDatos.conectar();
          PreparedStatement ps = con.prepareStatement(sql)) {
         ps.setInt(1, idUsuario);
-        ps.setString(2, java.time.LocalDate.now().toString());
+        ps.setString(2, GestorDiaria.diaDeJuego.toString());
         ResultSet rs = ps.executeQuery();
         if (rs.next()) {
             return rs.getString("resumenIntentos");

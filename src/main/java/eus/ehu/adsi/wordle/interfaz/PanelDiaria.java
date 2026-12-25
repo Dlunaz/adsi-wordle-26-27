@@ -13,6 +13,8 @@ import java.awt.Component;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
+
+import eus.ehu.adsi.wordle.gestores.GestorDiaria;
 import eus.ehu.adsi.wordle.gestores.GestorPalabra;
 import eus.ehu.adsi.wordle.Sesion;
 import org.sqlite.SQLiteException;
@@ -27,8 +29,15 @@ public class PanelDiaria extends PanelBase {
     super(ventana, "Palabra diaria");
 }
 
+
 @Override
 public void alMostrar() {
+    GestorDiaria.diaDeJuego = java.time.LocalDate.now().minusDays(1); // apunto el día al entrar
+    dibujar();
+}
+
+
+private void dibujar() {
     contenido.removeAll();
 
     if (!Sesion.estaIdentificado()) {
@@ -105,7 +114,7 @@ private void enviar(JTextField caja) {
         caja.setText("");
 
         if (ventana.getWordle().comprobarDiaria(Sesion.getIdUsuario()) != null) {
-            alMostrar(); // ha terminado: redibuja sin la caja
+            dibujar(); // ha terminado: redibuja sin la caja
         }
     } catch (SQLException e) {
         mensaje.setText("Error al leer la base de datos");
