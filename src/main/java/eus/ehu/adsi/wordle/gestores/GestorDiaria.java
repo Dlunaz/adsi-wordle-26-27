@@ -101,7 +101,7 @@ public GestorPalabra.Color[] jugarIntento(int idUsuario, String intento) throws 
     return colores;
 }
 
-public void mostrarEstadisticas(int idUsuario) throws SQLException {
+public String mostrarEstadisticas(int idUsuario) throws SQLException {
     String sql = "SELECT COUNT(*), SUM(ganada) FROM Partida "
             + "WHERE id = ? AND tipo = 'DIARIA' AND ganada IS NOT NULL";
 
@@ -116,12 +116,12 @@ public void mostrarEstadisticas(int idUsuario) throws SQLException {
         int perdidas = jugadas - ganadas;
         int porcentaje = jugadas == 0 ? 0 : ganadas * 100 / jugadas;
 
-        System.out.println("Jugadas: " + jugadas + ", ganadas: " + ganadas
-                + ", perdidas: " + perdidas + ", victorias: " + porcentaje + "%");
+        return "Jugadas: " + jugadas + ", ganadas: " + ganadas
+        + ", perdidas: " + perdidas + ", victorias: " + porcentaje + "%";
     }
 }
 
-public void mostrarHistorico(int idUsuario) throws SQLException {
+public String mostrarHistorico(int idUsuario) throws SQLException {
     String sql = "SELECT FechaHora, ganada, resumenIntentos FROM Partida "
             + "WHERE id = ? AND tipo = 'DIARIA' AND ganada IS NOT NULL "
             + "ORDER BY FechaHora DESC"; // las más recientes primero
@@ -130,15 +130,18 @@ public void mostrarHistorico(int idUsuario) throws SQLException {
          PreparedStatement ps = con.prepareStatement(sql)) {
         ps.setInt(1, idUsuario);
         ResultSet rs = ps.executeQuery();
+        String texto = "";
         while (rs.next()) {
             String fecha = rs.getString("FechaHora").substring(0, 10);
             String resultado = rs.getInt("ganada") == 1 ? "acertada" : "fallada";
             int intentos = rs.getString("resumenIntentos").split(",").length;
 
-            System.out.println(fecha + " - " + resultado + " - intentos: " + intentos);
+                texto = texto + fecha + " - " + resultado + " - intentos: " + intentos + "\n";
+        }
+        return texto;
         }
     }
-}
+
 
 // Solo para probar; bórralo después
 public static void main(String[] args) throws SQLException {
@@ -148,5 +151,6 @@ public static void main(String[] args) throws SQLException {
         System.out.println("Partidas borradas: " + borradas);
     }
 }
+
 }
 

@@ -9,6 +9,10 @@ import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.JTextField;
+import java.awt.Component;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
 import eus.ehu.adsi.wordle.gestores.GestorPalabra;
 import eus.ehu.adsi.wordle.Sesion;
 import org.sqlite.SQLiteException;
@@ -59,6 +63,7 @@ public void alMostrar() {
                 mensaje.setText("La palabra secreta del dia era:" + secreta);
         }
         contenido.add(mensaje);
+        crearPestanas(ventana.getWordle().obtenerHistoricoDiaria(id));
         } catch (SQLException e) {
             contenido.add(new JLabel("Error al leer la base de datos"));
         }
@@ -121,6 +126,28 @@ private void pintarFila(String intento, GestorPalabra.Color[] colores) {
         }
     }
     fila++;
+}
+
+private void crearPestanas(String textoHistorico) {
+    // Pasa a "juego" todo lo que ya habíamos puesto en la pantalla
+    JPanel juego = new JPanel();
+    for (Component c : contenido.getComponents()) {
+        juego.add(c);
+    }
+
+    JTextArea historico = new JTextArea(textoHistorico);
+    historico.setEditable(false); // solo para leer
+
+    JTabbedPane pestanas = new JTabbedPane();
+    pestanas.addTab("Juego", juego);
+    pestanas.addTab("Histórico", new JScrollPane(historico));
+    pestanas.setPreferredSize(new Dimension(700, 500));
+    juego.setBackground(Estilo.FONDO);
+    historico.setBackground(Estilo.FONDO);
+    pestanas.setBackground(Estilo.FONDO);
+    historico.setFont(Estilo.normal(16));
+    historico.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+    contenido.add(pestanas);
 }
 
 

@@ -102,6 +102,11 @@ public class Wordle {
     public void calcularEstadisticasDiaria(Object json) {
     }
 
+    public String obtenerHistoricoDiaria(int idUsuario) throws SQLException {
+        GestorDiaria gestor = new GestorDiaria();
+        return gestor.mostrarEstadisticas(idUsuario) + "\n\n" + gestor.mostrarHistorico(idUsuario);
+    }
+
     public Object obtenerRankingGlobal(String orden) {
         return null;
     }
