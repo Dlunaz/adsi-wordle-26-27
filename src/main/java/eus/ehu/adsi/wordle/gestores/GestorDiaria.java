@@ -121,7 +121,24 @@ public void mostrarEstadisticas(int idUsuario) throws SQLException {
     }
 }
 
+public void mostrarHistorico(int idUsuario) throws SQLException {
+    String sql = "SELECT FechaHora, ganada, resumenIntentos FROM Partida "
+            + "WHERE id = ? AND tipo = 'DIARIA' AND ganada IS NOT NULL "
+            + "ORDER BY FechaHora DESC"; // las más recientes primero
 
+    try (Connection con = BaseDatos.conectar();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, idUsuario);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            String fecha = rs.getString("FechaHora").substring(0, 10);
+            String resultado = rs.getInt("ganada") == 1 ? "acertada" : "fallada";
+            int intentos = rs.getString("resumenIntentos").split(",").length;
+
+            System.out.println(fecha + " - " + resultado + " - intentos: " + intentos);
+        }
+    }
+}
 
 // Solo para probar; bórralo después
 public static void main(String[] args) throws SQLException {
@@ -136,5 +153,6 @@ public static void main(String[] args) throws SQLException {
     System.out.println(g.comprobarVictoria(999));
     System.out.println(java.util.Arrays.toString(g.jugarIntento(999, "PERRO")));
     g.mostrarEstadisticas(999);
+    g.mostrarHistorico(999);
 }
 }
