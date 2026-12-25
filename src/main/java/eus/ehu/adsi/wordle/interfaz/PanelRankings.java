@@ -113,15 +113,6 @@ public class PanelRankings extends PanelBase {
         selectores.add(panelSegundoSelector);
         barra.add(selectores, BorderLayout.CENTER);
 
-        JLabel temporada = new JLabel("TEMPORADA 04 · ACTIVA");
-        temporada.setFont(Estilo.negrita(10));
-        temporada.setForeground(Estilo.VERDE_OSCURO);
-        temporada.setOpaque(true);
-        temporada.setBackground(Estilo.TARJETA);
-        temporada.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Estilo.VERDE_OSCURO, 2),
-                BorderFactory.createEmptyBorder(8, 14, 8, 14)));
-
         JButton botonRecargar = new JButton("RECARGAR");
         botonRecargar.setFont(Estilo.negrita(10));
         botonRecargar.setForeground(Estilo.VERDE_OSCURO);
@@ -136,14 +127,7 @@ public class PanelRankings extends PanelBase {
 
         JPanel contenedorAcciones = new JPanel(new GridBagLayout());
         contenedorAcciones.setOpaque(false);
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.gridy = 0;
-        restricciones.gridx = 0;
-        restricciones.insets = new Insets(0, 0, 0, 8);
-        contenedorAcciones.add(botonRecargar, restricciones);
-        restricciones.gridx = 1;
-        restricciones.insets = new Insets(0, 0, 0, 0);
-        contenedorAcciones.add(temporada, restricciones);
+        contenedorAcciones.add(botonRecargar);
         barra.add(contenedorAcciones, BorderLayout.EAST);
 
         return barra;
