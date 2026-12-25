@@ -70,6 +70,7 @@ public class PanelDiaria extends PanelBase {
         fila = 0;
 
         String secreta = ventana.getWordle().obtenerPalabraDiaria();
+        ventana.getWordle().crearPartida(secreta, id, "DIARIA");
         String progreso = ventana.getWordle().obtenerResumen(id);
         if (!progreso.isEmpty()) {
             for (String intento : progreso.split(",")) {
@@ -94,7 +95,9 @@ public class PanelDiaria extends PanelBase {
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.setBackground(Estilo.FONDO);
         pestanas.addTab("Jugar", juego);
-        pestanas.addTab("Histórico", new PanelHistorico(ventana.getWordle().obtenerPartidasDiarias(id)));
+        var partidas = ventana.getWordle().datosEstadisticasDiarias(id);
+pestanas.addTab("Histórico",
+        new PanelHistorico(partidas, ventana.getWordle().calcularEstadisticasDiaria(partidas)));
         contenido.add(pestanas);
     }
     

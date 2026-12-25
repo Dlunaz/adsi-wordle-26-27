@@ -18,12 +18,12 @@ import javax.swing.table.DefaultTableModel;
 
 public class PanelHistorico extends JPanel {
 
-    public PanelHistorico(List<String[]> partidas) {
+    public PanelHistorico(List<String[]> partidas, int[] totales) {
         super(new BorderLayout(0, 12));
         setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
 
         // Contar, y preparar las filas de la tabla
-        int ganadas = 0;
+        int ganadas = totales[1];
         int[] porIntentos = new int[6];
         DefaultTableModel datos = new DefaultTableModel(
                 new String[] { "Fecha", "Resultado", "Intentos" }, 0);
@@ -31,12 +31,11 @@ public class PanelHistorico extends JPanel {
         for (String[] p : partidas) {
             boolean gano = p[1].equals("1");
             if (gano) {
-                ganadas++;
                 porIntentos[Integer.parseInt(p[2]) - 1]++;
             }
             datos.addRow(new Object[] { p[0], gano ? "Acertada" : "Fallada", p[2] });
         }
-        int jugadas = partidas.size();
+        int jugadas = totales[0];
         int porcentaje = jugadas == 0 ? 0 : ganadas * 100 / jugadas;
 
         // Tarjetas
