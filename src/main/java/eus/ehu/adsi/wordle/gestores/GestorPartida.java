@@ -33,7 +33,9 @@ public class GestorPartida {
     try (Connection con = BaseDatos.conectar()) {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE Partida SET resumenIntentos = ?, ganada = ? "
-                        + "WHERE id = ? AND tipo = ? AND texto = ? AND ganada IS NULL")) {
+        + "WHERE id = ? AND tipo = ? AND texto = ? AND ganada IS NULL "
+        + "AND substr(FechaHora, 1, 10) = ?")) {
+            ps.setString(6, java.time.LocalDate.now().toString());
             ps.setString(1, resumenIntentos);
             ps.setObject(2, resultado);
             ps.setInt(3, idUsuario);

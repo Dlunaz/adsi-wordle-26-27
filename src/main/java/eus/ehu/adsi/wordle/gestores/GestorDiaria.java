@@ -14,9 +14,21 @@ public class GestorDiaria {
     public GestorDiaria() {
     }
 
-    public Object comprobarVictoria(int idUsuario) {
-        return null;
+public Boolean comprobarVictoria(int idUsuario) throws SQLException {
+    String sql = "SELECT ganada FROM Partida "
+            + "WHERE id = ? AND tipo = 'DIARIA' AND substr(FechaHora, 1, 10) = ?";
+
+    try (Connection con = BaseDatos.conectar();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, idUsuario);
+        ps.setString(2, LocalDate.now().toString());
+        ResultSet rs = ps.executeQuery();
+        if (rs.next() && rs.getObject("ganada") != null) {
+            return rs.getInt("ganada") == 1;
+        }
     }
+    return null;
+}
 
 public String obtenerPalabraDiaria() throws SQLException {
     String hoy = LocalDate.now().toString();
@@ -65,18 +77,43 @@ public Boolean calcularResultado(String secreta, String intento, int numIntentos
     return null; // sigue jugando
 }
 
+public GestorPalabra.Color[] jugarIntento(int idUsuario, String intento) throws SQLException {
+    if (comprobarVictoria(idUsuario) != null) {
+    return null; // la partida de hoy ya ha terminado
+    }
+    GestorPalabra palabras = new GestorPalabra();
+    GestorPartida partidas = new GestorPartida();
+
+    String progreso = partidas.obtenerProgresoDiaria(idUsuario);                       // F
+    if (!palabras.esValida(intento)) {                                    // B
+        return null; // ! significa "no": la palabra no vale
+    }
+    String secreta = obtenerPalabraDiaria();                                          // E
+    GestorPalabra.Color[] colores = palabras.comprobarPalabra(secreta, intento);  // C
+
+    // Añadir el intento a la lista y contar cuántos van
+    String nuevo = progreso.isEmpty() ? intento : progreso + "," + intento;
+    int numIntentos = nuevo.split(",").length;
+
+    Boolean ganada = calcularResultado(secreta, intento, numIntentos);    // D
+    partidas.guardarPartidaDiaria(secreta, "DIARIA", idUsuario, ganada, nuevo); // A
+
+    return colores;
+}
+
+
 
 // Solo para probar; bórralo después
 public static void main(String[] args) throws SQLException {
-    BaseDatos.inicializar();
     try (Connection con = BaseDatos.conectar();
-         Statement st = con.createStatement()) {
-        st.executeUpdate("INSERT OR IGNORE INTO Palabra VALUES ('CLAVE', 5), ('LAGAR', 5), ('PERRO', 5)");
-    }
-    System.out.println(new GestorDiaria().obtenerPalabraDiaria());
+     Statement st = con.createStatement()) {
+    st.executeUpdate("DELETE FROM Partida WHERE id = 999");
+}
     GestorDiaria g = new GestorDiaria();
-System.out.println(g.calcularResultado("CLAVE", "CLAVE", 2));
-System.out.println(g.calcularResultado("CLAVE", "PERRO", 6));
-System.out.println(g.calcularResultado("CLAVE", "PERRO", 3));
+    String secreta = g.obtenerPalabraDiaria();
+
+    System.out.println(java.util.Arrays.toString(g.jugarIntento(999, secreta)));
+    System.out.println(g.comprobarVictoria(999));
+    System.out.println(java.util.Arrays.toString(g.jugarIntento(999, "PERRO")));
 }
 }
