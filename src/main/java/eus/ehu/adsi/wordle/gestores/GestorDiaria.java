@@ -142,17 +142,19 @@ public void mostrarHistorico(int idUsuario) throws SQLException {
 
 // Solo para probar; bórralo después
 public static void main(String[] args) throws SQLException {
+    // Borrar las partidas de prueba
     try (Connection con = BaseDatos.conectar();
-     Statement st = con.createStatement()) {
-    st.executeUpdate("DELETE FROM Partida WHERE id = 999");
-}
-    GestorDiaria g = new GestorDiaria();
-    String secreta = g.obtenerPalabraDiaria();
+         Statement st = con.createStatement()) {
+        st.executeUpdate("DELETE FROM Partida WHERE id = 999");
+    }
+    eus.ehu.adsi.wordle.Wordle w = new eus.ehu.adsi.wordle.Wordle();
 
-    System.out.println(java.util.Arrays.toString(g.jugarIntento(999, secreta)));
-    System.out.println(g.comprobarVictoria(999));
-    System.out.println(java.util.Arrays.toString(g.jugarIntento(999, "PERRO")));
-    g.mostrarEstadisticas(999);
-    g.mostrarHistorico(999);
+    // Usuario identificado
+    eus.ehu.adsi.wordle.Sesion.iniciar(999, "prueba", false);
+    System.out.println(java.util.Arrays.toString(w.jugarIntentoDiaria("perro")));
+
+    // Invitado
+    eus.ehu.adsi.wordle.Sesion.cerrar();
+    System.out.println(java.util.Arrays.toString(w.jugarIntentoDiaria("perro")));
 }
 }
