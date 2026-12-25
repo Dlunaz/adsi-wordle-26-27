@@ -41,6 +41,8 @@ public class PanelRankings extends PanelBase {
     public PanelRankings(VentanaPrincipal ventana) {
         super(ventana, "Rankings");
 
+        // TODO: decidir cómo tratar el modo diario (tipo 'DIARIA'): añadirlo como opción propia
+        // en el ranking por modo o dejar que solo cuente en el ranking global.
         selectorClasificacion = new SelectorVisual("CLASIFICACIÓN", new String[] {
                 GLOBAL, "Clásico", "Contrarreloj", "7 Letras", "Infinito", PERSONAL
         });
@@ -109,6 +111,9 @@ public class PanelRankings extends PanelBase {
         }
     }
 
+    // TODO: capturar las excepciones al consultar Wordle (GestorRankings lanza RuntimeException)
+    // en mostrarRanking y mostrarEstadisticasPersonales, y mostrar un mensaje de error en la tarjeta
+    // en vez de dejar que falle el hilo de la interfaz.
     private void mostrarRanking(String clasificacion, String orden) {
         tituloRanking.setText("Ranking " + clasificacion);
         etiquetaOrden.setText("ORDEN: " + orden.toUpperCase(Locale.ROOT));
@@ -196,6 +201,8 @@ public class PanelRankings extends PanelBase {
         cuerpo.repaint();
     }
 
+    // TODO: centralizar los identificadores de modo (p. ej. "Clásico" -> "Clasico") para no depender
+    // de textos escritos a mano; revisar también mayúsculas, tildes y el modo DIARIA.
     private String tipoModoDe(String clasificacion) {
         if (clasificacion == null || GLOBAL.equals(clasificacion)) {
             return null;

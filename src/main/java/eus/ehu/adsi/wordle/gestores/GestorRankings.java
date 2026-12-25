@@ -28,6 +28,8 @@ public class GestorRankings {
     }
 
     private List<Map<String, Object>> consultarRanking(String tipoModo, String orden) {
+        // TODO: revisar si las partidas en curso (Partida.ganada IS NULL, p. ej. la diaria a medias)
+        // deben excluirse del ranking; ahora mismo cuentan como partida jugada y bajan el porcentaje.
         StringBuilder sql = new StringBuilder("""
                 SELECT u.id, u.nombreusuario,
                        COUNT(p.FechaHora) AS jugadas,
@@ -93,6 +95,8 @@ public class GestorRankings {
     // El array devuelto es {rachaActual, rachaMaxima}.
     private Map<Integer, int[]> calcularRachas(Connection con, Integer idUsuario, String tipoModo)
             throws SQLException {
+        // TODO: decidir si las partidas en curso (ganada IS NULL) deben cortar la racha;
+        // ahora mismo se tratan como una derrota más.
         StringBuilder sql = new StringBuilder("""
                 SELECT p.id, p.ganada
                 FROM Partida p
@@ -153,6 +157,8 @@ public class GestorRankings {
         Comparator<Map<String, Object>> porNombre = Comparator.comparing(
                 f -> f.get("nombreUsuario").toString(), String.CASE_INSENSITIVE_ORDER);
 
+        // TODO: revisar el contrato de "orden": ahora se pasa el texto visible del desplegable y se
+        // interpreta por subcadenas; el documento propone claves cerradas y lista blanca para ORDER BY.
         String criterio = orden == null ? "" : orden.toLowerCase(Locale.ROOT);
         if (criterio.contains("racha")) {
             filas.sort(porRacha.thenComparing(porPorcentaje).thenComparing(porNombre));
@@ -193,6 +199,8 @@ public class GestorRankings {
             int rachaActual = rachasUsuario[0];
             int rachaMaxima = rachasUsuario[1];
 
+            // TODO: revisar también aquí si las partidas en curso (ganada IS NULL) deben contarse
+            // como partidas jugadas en las estadísticas personales.
             StringBuilder sqlPartidas = new StringBuilder("""
                     SELECT COUNT(*) AS jugadas,
                            COALESCE(SUM(p.ganada), 0) AS ganadas,

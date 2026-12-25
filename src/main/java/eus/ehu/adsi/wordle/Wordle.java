@@ -10,6 +10,8 @@ import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
+// TODO: plantearse alinear el retorno de rankings/estadísticas con el JSON del documento de comunicación
+// ({codigo, ...}), usar claves cerradas para "orden" y, si se adopta JSON, DTO/records con Gson en vez de List<Map>.
 public class Wordle {
 
     private final GestorRankings gestorRankings = new GestorRankings();
