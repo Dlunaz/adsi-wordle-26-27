@@ -28,8 +28,7 @@ public class GestorRankings {
     }
 
     private List<Map<String, Object>> consultarRanking(String tipoModo, String orden) {
-        // TODO: revisar si las partidas en curso (Partida.ganada IS NULL, p. ej. la diaria a medias)
-        // deben excluirse del ranking; ahora mismo cuentan como partida jugada y bajan el porcentaje.
+        // Solo cuentan las partidas terminadas; las que siguen en curso (ganada IS NULL) no entran.
         StringBuilder sql = new StringBuilder("""
                 SELECT u.id, u.nombreusuario,
                        COUNT(p.FechaHora) AS jugadas,
@@ -45,6 +44,7 @@ public class GestorRankings {
                 FROM Usuario u
                 JOIN Partida p ON p.id = u.id
                 WHERE u.activo = 1
+                  AND p.ganada IS NOT NULL
                 """);
         if (tipoModo != null) {
             sql.append(" AND p.tipo = ?");
@@ -95,13 +95,12 @@ public class GestorRankings {
     // El array devuelto es {rachaActual, rachaMaxima}.
     private Map<Integer, int[]> calcularRachas(Connection con, Integer idUsuario, String tipoModo)
             throws SQLException {
-        // TODO: decidir si las partidas en curso (ganada IS NULL) deben cortar la racha;
-        // ahora mismo se tratan como una derrota más.
+        // Las partidas en curso no cuentan ni cortan la racha.
         StringBuilder sql = new StringBuilder("""
                 SELECT p.id, p.ganada
                 FROM Partida p
                 JOIN Usuario u ON u.id = p.id AND u.activo = 1
-                WHERE 1 = 1
+                WHERE p.ganada IS NOT NULL
                 """);
         if (idUsuario != null) {
             sql.append(" AND p.id = ?");
@@ -199,8 +198,7 @@ public class GestorRankings {
             int rachaActual = rachasUsuario[0];
             int rachaMaxima = rachasUsuario[1];
 
-            // TODO: revisar también aquí si las partidas en curso (ganada IS NULL) deben contarse
-            // como partidas jugadas en las estadísticas personales.
+            // Solo cuentan las partidas terminadas; las que siguen en curso (ganada IS NULL) no entran.
             StringBuilder sqlPartidas = new StringBuilder("""
                     SELECT COUNT(*) AS jugadas,
                            COALESCE(SUM(p.ganada), 0) AS ganadas,
@@ -214,6 +212,7 @@ public class GestorRankings {
                            END), 0) AS intentosGanados
                     FROM Partida p
                     WHERE p.id = ?
+                      AND p.ganada IS NOT NULL
                     """);
             if (!global) {
                 sqlPartidas.append(" AND p.tipo = ?");

@@ -14,7 +14,9 @@ import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -37,15 +39,14 @@ public class PanelRankings extends PanelBase {
     private final SelectorVisual selectorAmbito;
     private final JLabel tituloRanking = new JLabel("Ranking Global");
     private final JLabel etiquetaOrden = new JLabel("");
+    private final JLabel pieRanking = new JLabel("");
+    private boolean actualizandoControles;
 
     public PanelRankings(VentanaPrincipal ventana) {
         super(ventana, "Rankings");
 
-        // TODO: decidir cómo tratar el modo diario (tipo 'DIARIA'): añadirlo como opción propia
-        // en el ranking por modo o dejar que solo cuente en el ranking global.
-        selectorClasificacion = new SelectorVisual("CLASIFICACIÓN", new String[] {
-                GLOBAL, "Clásico", "Contrarreloj", "7 Letras", "Infinito", PERSONAL
-        });
+        // El modo diario (tipo 'DIARIA') no tiene opción propia: sus partidas cuentan en el ranking global.
+        selectorClasificacion = new SelectorVisual("CLASIFICACIÓN", opcionesClasificacion());
         selectorOrden = new SelectorVisual("ORDENAR POR", new String[] {
                 "% Victorias", "Racha máxima", "Media intentos", "Victorias totales"
         });
@@ -62,14 +63,44 @@ public class PanelRankings extends PanelBase {
         contenido.add(crearBarraFiltros(), BorderLayout.NORTH);
         contenido.add(crearTarjetaRanking(), BorderLayout.CENTER);
 
-        selectorClasificacion.combo.addActionListener(e -> actualizarVista());
-        selectorOrden.combo.addActionListener(e -> actualizarVista());
-        selectorAmbito.combo.addActionListener(e -> actualizarVista());
+        selectorClasificacion.combo.addActionListener(e -> {
+            if (!actualizandoControles) {
+                actualizarVista();
+            }
+        });
+        selectorOrden.combo.addActionListener(e -> {
+            if (!actualizandoControles) {
+                actualizarVista();
+            }
+        });
+        selectorAmbito.combo.addActionListener(e -> {
+            if (!actualizandoControles) {
+                actualizarVista();
+            }
+        });
     }
 
     @Override
     public void alMostrar() {
+        actualizarOpcionesClasificacion();
         actualizarVista();
+    }
+
+    private String[] opcionesClasificacion() {
+        if (Sesion.estaIdentificado()) {
+            return new String[] {
+                    GLOBAL, "Clásico", "Contrarreloj", "7 Letras", "Infinito", PERSONAL
+            };
+        }
+        return new String[] {
+                GLOBAL, "Clásico", "Contrarreloj", "7 Letras", "Infinito"
+        };
+    }
+
+    private void actualizarOpcionesClasificacion() {
+        actualizandoControles = true;
+        selectorClasificacion.actualizarOpciones(opcionesClasificacion());
+        actualizandoControles = false;
     }
 
     private JPanel crearBarraFiltros() {
@@ -91,10 +122,29 @@ public class PanelRankings extends PanelBase {
                 BorderFactory.createLineBorder(Estilo.VERDE_OSCURO, 2),
                 BorderFactory.createEmptyBorder(8, 14, 8, 14)));
 
-        JPanel contenedorTemporada = new JPanel(new GridBagLayout());
-        contenedorTemporada.setOpaque(false);
-        contenedorTemporada.add(temporada);
-        barra.add(contenedorTemporada, BorderLayout.EAST);
+        JButton botonRecargar = new JButton("RECARGAR");
+        botonRecargar.setFont(Estilo.negrita(10));
+        botonRecargar.setForeground(Estilo.VERDE_OSCURO);
+        botonRecargar.setBackground(Estilo.TARJETA);
+        botonRecargar.setFocusPainted(false);
+        botonRecargar.setMargin(new Insets(0, 0, 0, 0));
+        botonRecargar.setToolTipText("Volver a consultar los datos del ranking");
+        botonRecargar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Estilo.VERDE_OSCURO, 2),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        botonRecargar.addActionListener(e -> actualizarVista());
+
+        JPanel contenedorAcciones = new JPanel(new GridBagLayout());
+        contenedorAcciones.setOpaque(false);
+        GridBagConstraints restricciones = new GridBagConstraints();
+        restricciones.gridy = 0;
+        restricciones.gridx = 0;
+        restricciones.insets = new Insets(0, 0, 0, 8);
+        contenedorAcciones.add(botonRecargar, restricciones);
+        restricciones.gridx = 1;
+        restricciones.insets = new Insets(0, 0, 0, 0);
+        contenedorAcciones.add(temporada, restricciones);
+        barra.add(contenedorAcciones, BorderLayout.EAST);
 
         return barra;
     }
@@ -118,6 +168,7 @@ public class PanelRankings extends PanelBase {
         tituloRanking.setText("Ranking " + clasificacion);
         etiquetaOrden.setText("ORDEN: " + orden.toUpperCase(Locale.ROOT));
         filaColumnas.setVisible(true);
+        pieRanking.setVisible(false);
         cuerpo.removeAll();
 
         Object resultado;
@@ -148,15 +199,33 @@ public class PanelRankings extends PanelBase {
         lista.setBackground(Estilo.TARJETA);
 
         int posicion = 1;
+        int posicionUsuario = -1;
         for (Map<String, Object> datos : filas) {
+            if (Sesion.estaIdentificado() && datos.get("idUsuario") instanceof Number
+                    && ((Number) datos.get("idUsuario")).intValue() == Sesion.getIdUsuario()) {
+                posicionUsuario = posicion;
+            }
             JPanel fila = crearFila(posicion++, datos);
             fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, fila.getPreferredSize().height));
             lista.add(fila);
         }
 
+        actualizarPieRanking(clasificacion, posicionUsuario);
         cuerpo.add(lista, BorderLayout.NORTH);
         cuerpo.revalidate();
         cuerpo.repaint();
+    }
+
+    private void actualizarPieRanking(String clasificacion, int posicionUsuario) {
+        String ambito = clasificacion.toUpperCase(Locale.ROOT);
+        if (!Sesion.estaIdentificado()) {
+            pieRanking.setText("INICIA SESIÓN PARA VER TU POSICIÓN");
+        } else if (posicionUsuario > 0) {
+            pieRanking.setText("TU POSICIÓN EN " + ambito + ": # " + posicionUsuario);
+        } else {
+            pieRanking.setText("SIN PARTIDAS EN " + ambito);
+        }
+        pieRanking.setVisible(true);
     }
 
     private void mostrarEstadisticasPersonales(String ambito) {
@@ -166,6 +235,7 @@ public class PanelRankings extends PanelBase {
                 : "INVITADO";
         etiquetaOrden.setText("SESIÓN: " + usuario);
         filaColumnas.setVisible(false);
+        pieRanking.setVisible(false);
         cuerpo.removeAll();
 
         if (!Sesion.estaIdentificado()) {
@@ -202,7 +272,8 @@ public class PanelRankings extends PanelBase {
     }
 
     // TODO: centralizar los identificadores de modo (p. ej. "Clásico" -> "Clasico") para no depender
-    // de textos escritos a mano; revisar también mayúsculas, tildes y el modo DIARIA.
+    // de textos escritos a mano; revisar también mayúsculas y tildes. El modo diario ('DIARIA')
+    // se queda como está: cuenta en el ranking global y no tiene clasificación propia.
     private String tipoModoDe(String clasificacion) {
         if (clasificacion == null || GLOBAL.equals(clasificacion)) {
             return null;
@@ -238,8 +309,19 @@ public class PanelRankings extends PanelBase {
 
         cuerpo.setBackground(Estilo.TARJETA);
 
+        pieRanking.setFont(Estilo.negrita(10));
+        pieRanking.setForeground(Estilo.TEXTO_SUAVE);
+        pieRanking.setHorizontalAlignment(SwingConstants.CENTER);
+        pieRanking.setOpaque(true);
+        pieRanking.setBackground(Estilo.CAMPO);
+        pieRanking.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Estilo.TINTA),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        pieRanking.setVisible(false);
+
         tarjeta.add(norte, BorderLayout.NORTH);
         tarjeta.add(cuerpo, BorderLayout.CENTER);
+        tarjeta.add(pieRanking, BorderLayout.SOUTH);
         return tarjeta;
     }
 
@@ -452,6 +534,19 @@ public class PanelRankings extends PanelBase {
 
         String seleccion() {
             return (String) combo.getSelectedItem();
+        }
+
+        void actualizarOpciones(String[] opciones) {
+            String actual = seleccion();
+            combo.setModel(new DefaultComboBoxModel<>(opciones));
+            if (actual != null) {
+                for (String opcion : opciones) {
+                    if (opcion.equals(actual)) {
+                        combo.setSelectedItem(actual);
+                        break;
+                    }
+                }
+            }
         }
     }
 }
