@@ -4,6 +4,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.awt.color.*;
+import java.sql.*;
+import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 public class GestorPalabra {
 
@@ -40,6 +42,27 @@ public Color[] comprobarPalabra(String palabra, String intento) {
     }
 
     return colores;
+}
+
+public boolean esValida(String intento) throws SQLException {
+    if (intento.length() != 5) {
+        return false;
+    }
+    String sql = "SELECT palabra FROM Palabra WHERE palabra = ?";
+
+    try (Connection con = BaseDatos.conectar();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setString(1, intento);
+        ResultSet rs = ps.executeQuery();
+        return rs.next();
+    }
+}
+
+public static void main(String[] args) throws SQLException {
+    GestorPalabra gestor = new GestorPalabra();
+    System.out.println(gestor.esValida("PERRO"));
+    System.out.println(gestor.esValida("XQZPT"));
+    System.out.println(gestor.esValida("SOL"));
 }
 
 }
