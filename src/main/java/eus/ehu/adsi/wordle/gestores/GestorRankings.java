@@ -22,7 +22,15 @@ public class GestorRankings {
         String sql = """
                 SELECT u.id, u.nombreusuario, u.rachaMax,
                        COUNT(p.FechaHora) AS jugadas,
-                       COALESCE(SUM(p.ganada), 0) AS ganadas
+                       COALESCE(SUM(p.ganada), 0) AS ganadas,
+                       COALESCE(SUM(CASE
+                           WHEN p.ganada = 1
+                                AND p.resumenIntentos IS NOT NULL
+                                AND TRIM(p.resumenIntentos) <> ''
+                           THEN LENGTH(TRIM(p.resumenIntentos))
+                                - LENGTH(REPLACE(TRIM(p.resumenIntentos), ',', '')) + 1
+                           ELSE 0
+                       END), 0) AS intentosGanados
                 FROM Usuario u
                 JOIN Partida p ON p.id = u.id
                 WHERE u.activo = 1
@@ -36,15 +44,18 @@ public class GestorRankings {
             while (rs.next()) {
                 int jugadas = rs.getInt("jugadas");
                 int ganadas = rs.getInt("ganadas");
+                int intentosGanados = rs.getInt("intentosGanados");
                 double porcentaje = jugadas == 0 ? 0.0 : (ganadas * 100.0) / jugadas;
+                Double mediaIntentos = ganadas == 0
+                        ? null
+                        : Math.round((intentosGanados * 100.0) / ganadas) / 100.0;
 
                 Map<String, Object> fila = new LinkedHashMap<>();
                 fila.put("idUsuario", rs.getInt("id"));
                 fila.put("nombreUsuario", rs.getString("nombreusuario"));
                 fila.put("porcentajeVictorias", porcentaje);
                 fila.put("rachaMaxima", rs.getInt("rachaMax"));
-                // TODO: calcular la media de intentos cuando se confirme el formato de Partida.resumenIntentos
-                fila.put("mediaIntentos", null);
+                fila.put("mediaIntentos", mediaIntentos);
                 fila.put("victorias", ganadas);
                 fila.put("partidasJugadas", jugadas);
                 filas.add(fila);
