@@ -70,39 +70,9 @@ public String obtenerPalabraDiaria() throws SQLException {
 }
 
 
-public Boolean calcularResultado(String secreta, String intento, int numIntentos) {
-    if (secreta.equals(intento)) {
-        return true;
-    }
-    if (numIntentos == 6) {
-        return false;
-    }
-    return null; // sigue jugando
-}
 
-public GestorPalabra.Color[] jugarIntento(int idUsuario, String intento) throws SQLException {
-    if (comprobarVictoria(idUsuario) != null) {
-    return null; // la partida de hoy ya ha terminado
-    }
-    GestorPalabra palabras = new GestorPalabra();
-    GestorPartida partidas = new GestorPartida();
 
-    String progreso = partidas.obtenerProgresoDiaria(idUsuario);                       // F
-    if (!palabras.esValida(intento)) {                                    // B
-        return null; // ! significa "no": la palabra no vale
-    }
-    String secreta = obtenerPalabraDiaria();                                          // E
-    GestorPalabra.Color[] colores = palabras.comprobarPalabra(secreta, intento);  // C
 
-    // Añadir el intento a la lista y contar cuántos van
-    String nuevo = progreso.isEmpty() ? intento : progreso + "," + intento;
-    int numIntentos = nuevo.split(",").length;
-
-    Boolean ganada = calcularResultado(secreta, intento, numIntentos);    // D
-    partidas.guardarPartidaDiaria(secreta, "DIARIA", idUsuario, ganada, nuevo); // A
-
-    return colores;
-}
 
 
 

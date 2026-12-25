@@ -16,7 +16,10 @@ public class GestorPalabra {
 
     public enum Color { VERDE, AMARILLO, GRIS }
 
-public Color[] comprobarPalabra(String palabra, String intento) {
+public Color[] comprobarPalabra(String palabra, String intento) throws SQLException {
+    if (!esValida(intento)) {
+        return null;
+    }
     Color[] colores = new Color[palabra.length()];
     Map<Character, Integer> libres = new HashMap<>(); // el papel
 
@@ -46,7 +49,7 @@ public Color[] comprobarPalabra(String palabra, String intento) {
     return colores;
 }
 
-public boolean esValida(String intento) throws SQLException {
+private boolean esValida(String intento) throws SQLException {
     if (intento.length() != 5) {
         return false;
     }

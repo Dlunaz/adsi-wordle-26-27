@@ -21,6 +21,10 @@ public class Wordle {
     public static void main(String[] args) throws SQLException {
         // Inicializa la base de datos
         BaseDatos.inicializar();
+        Sesion.iniciar(999, "prueba", false);
+        try (var con = BaseDatos.conectar(); var st = con.createStatement()) {
+        st.executeUpdate("DELETE FROM Partida WHERE id = 999");
+        } 
         // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
         // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
         SwingUtilities.invokeLater(() -> {
@@ -45,8 +49,8 @@ public class Wordle {
         return null;
     }
 
-    public Object jugarPartida(String palabra, String intento) {
-        return null;
+    public GestorPalabra.Color[] jugarPartida(String palabra, String intento) throws SQLException {
+    return new GestorPartida().comprobarPalabra(palabra, intento);
     }
 
     public void inicializarTimer() {
@@ -76,20 +80,8 @@ public class Wordle {
         return new GestorDiaria().comprobarVictoria(idUsuario);
     }
 
-    public GestorPalabra.Color[] jugarIntentoDiaria(String intento) throws SQLException {
-    if (!Sesion.estaIdentificado()) {
-        return null; // invitado: no puede jugar
-    }
-    return new GestorDiaria().jugarIntento(Sesion.getIdUsuario(), intento.toUpperCase());
-    }
 
-    public String obtenerProgresoDiaria(int idUsuario) throws SQLException {
-    return new GestorPartida().obtenerProgresoDiaria(idUsuario);
-    }
 
-    public GestorPalabra.Color[] coloresIntento(String secreta, String intento) {
-    return new GestorPalabra().comprobarPalabra(secreta, intento);
-    }
 
     public void fijarDiaDeJuego() {
         GestorDiaria.diaDeJuego = java.time.LocalDate.now();
@@ -99,13 +91,16 @@ public class Wordle {
         return 0;
     }
 
-    public int[][] obtenerResumen(int idUsuario) {
-        return null;
+    public String obtenerResumen(int idUsuario) throws SQLException {
+        return new GestorPartida().obtener(idUsuario);
     }
 
-    public void guardarPartidaDiaria(String palabra, String modoDeJuego, int idUsuario, boolean ganada,
-            String resumenIntentos) {
-    }
+    public void guardarPartidaDiaria(String palabra, String modoDeJuego, int idUsuario, Boolean ganada,
+        String resumenIntentos) throws SQLException {
+         new GestorPartida().guardarPartida(palabra, modoDeJuego, idUsuario, ganada, resumenIntentos);
+        }
+
+
 
     public void datosEstadisticasDiarias(int idUsuario) {
     }

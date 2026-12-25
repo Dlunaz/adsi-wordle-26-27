@@ -70,10 +70,10 @@ public class PanelDiaria extends PanelBase {
         fila = 0;
 
         String secreta = ventana.getWordle().obtenerPalabraDiaria();
-        String progreso = ventana.getWordle().obtenerProgresoDiaria(id);
+        String progreso = ventana.getWordle().obtenerResumen(id);
         if (!progreso.isEmpty()) {
             for (String intento : progreso.split(",")) {
-                pintarFila(intento, ventana.getWordle().coloresIntento(secreta, intento));
+                pintarFila(intento, ventana.getWordle().jugarPartida(secreta, intento));
             }
         }
 
@@ -152,23 +152,37 @@ public class PanelDiaria extends PanelBase {
     }
 
     private void enviar(JTextField caja) {
-        String intento = caja.getText().toUpperCase();
-        try {
-            GestorPalabra.Color[] colores = ventana.getWordle().jugarIntentoDiaria(intento);
-            if (colores == null) {
-                mensaje.setText("La palabra no es válida");
-                mensaje.setForeground(Estilo.ROJO);
-                return;
-            }
-            mensaje.setText(" ");
-            pintarFila(intento, colores);
-            caja.setText("");
+    String intento = caja.getText().toUpperCase();
+    try {
+        int id = Sesion.getIdUsuario();
+        String secreta = ventana.getWordle().obtenerPalabraDiaria();
 
-            if (ventana.getWordle().comprobarDiaria(Sesion.getIdUsuario()) != null) {
-                dibujar();
-            }
-        } catch (SQLException e) {
-            mensaje.setText("Error al leer la base de datos");
+        GestorPalabra.Color[] colores = ventana.getWordle().jugarPartida(secreta, intento); // 5.1
+        if (colores == null) {
+            mensaje.setText("La palabra no es válida");
+            mensaje.setForeground(Estilo.ROJO);
+            return;
         }
+        mensaje.setText(" ");
+
+        String anterior = ventana.getWordle().obtenerResumen(id); // 5.2
+        String resumen = anterior.isEmpty() ? intento : anterior + "," + intento;
+
+        Boolean ganada = null; // sigue jugando
+        if (intento.equals(secreta)) {
+            ganada = true;
+        } else if (fila == 5) { // era la sexta fila
+            ganada = false;
+        }
+        ventana.getWordle().guardarPartidaDiaria(secreta, "DIARIA", id, ganada, resumen); // 5.3
+
+        pintarFila(intento, colores);
+        caja.setText("");
+        if (ganada != null) {
+            dibujar();
+        }
+    } catch (SQLException e) {
+        mensaje.setText("Error al leer la base de datos");
     }
+}
 }

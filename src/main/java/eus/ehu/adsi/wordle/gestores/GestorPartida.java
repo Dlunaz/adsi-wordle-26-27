@@ -17,18 +17,14 @@ public class GestorPartida {
         return 0;
     }
 
-    public Object comprobarPalabra(String palabra, String intento) {
-        return null;
+    public GestorPalabra.Color[] comprobarPalabra(String palabra, String intento) throws SQLException {
+        return new GestorPalabra().comprobarPalabra(palabra, intento);
     }
 
     public void iniciarTimer() {
     }
 
-    public int[][] obtener(int idUsuario) {
-        return null;
-    }
-
-    public void guardarPartidaDiaria(String palabra, String modoDeJuego, int idUsuario, Boolean ganada,
+    public void guardarPartida(String palabra, String modoDeJuego, int idUsuario, Boolean ganada,
         String resumenIntentos) throws SQLException {
     // null = sigue jugando, 1 = ganada, 0 = perdida
     Integer resultado = ganada == null ? null : (ganada ? 1 : 0);
@@ -81,6 +77,22 @@ public String obtenerProgresoDiaria(int idUsuario) throws SQLException {
     return ""; // hoy todavía no ha escrito nada
 }
 
+    public String obtener(int idUsuario) throws SQLException {
+    String sql = "SELECT resumenIntentos FROM Partida "
+            + "WHERE id = ? AND tipo = 'DIARIA' AND substr(FechaHora, 1, 10) = ?";
+
+    try (Connection con = BaseDatos.conectar();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, idUsuario);
+        ps.setString(2, GestorDiaria.diaDeJuego.toString());
+        ResultSet rs = ps.executeQuery();
+        if (rs.next()) {
+            return rs.getString("resumenIntentos");
+        }
+    }
+    return ""; // todavía no ha escrito nada
+}
+
     public Object buscarPartidasUsuario() {
         return null;
     }
@@ -93,3 +105,4 @@ public String obtenerProgresoDiaria(int idUsuario) throws SQLException {
         return 0;
     }
 }
+
