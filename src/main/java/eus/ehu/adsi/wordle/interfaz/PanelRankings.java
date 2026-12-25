@@ -87,6 +87,8 @@ public class PanelRankings extends PanelBase {
     }
 
     private String[] opcionesClasificacion() {
+        // TODO: F5-10 pide ocultar la opción al invitado y mostrarle un mensaje de que debe
+        // registrarse; ahora solo se oculta. Valorar si dejarlo así o mostrar además un aviso.
         if (Sesion.estaIdentificado()) {
             return new String[] {
                     GLOBAL, "Clásico", "Contrarreloj", "7 Letras", "Infinito", PERSONAL
