@@ -101,6 +101,26 @@ public GestorPalabra.Color[] jugarIntento(int idUsuario, String intento) throws 
     return colores;
 }
 
+public void mostrarEstadisticas(int idUsuario) throws SQLException {
+    String sql = "SELECT COUNT(*), SUM(ganada) FROM Partida "
+            + "WHERE id = ? AND tipo = 'DIARIA' AND ganada IS NOT NULL";
+
+    try (Connection con = BaseDatos.conectar();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, idUsuario);
+        ResultSet rs = ps.executeQuery();
+        rs.next();
+        int jugadas = rs.getInt(1); // primer dato del SELECT
+        int ganadas = rs.getInt(2); // segundo dato
+
+        int perdidas = jugadas - ganadas;
+        int porcentaje = jugadas == 0 ? 0 : ganadas * 100 / jugadas;
+
+        System.out.println("Jugadas: " + jugadas + ", ganadas: " + ganadas
+                + ", perdidas: " + perdidas + ", victorias: " + porcentaje + "%");
+    }
+}
+
 
 
 // Solo para probar; bórralo después
@@ -115,5 +135,6 @@ public static void main(String[] args) throws SQLException {
     System.out.println(java.util.Arrays.toString(g.jugarIntento(999, secreta)));
     System.out.println(g.comprobarVictoria(999));
     System.out.println(java.util.Arrays.toString(g.jugarIntento(999, "PERRO")));
+    g.mostrarEstadisticas(999);
 }
 }
