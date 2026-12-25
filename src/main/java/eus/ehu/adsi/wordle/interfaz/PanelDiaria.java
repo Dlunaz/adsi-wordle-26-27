@@ -35,7 +35,7 @@ public class PanelDiaria extends PanelBase {
 
     @Override
     public void alMostrar() {
-        GestorDiaria.diaDeJuego = java.time.LocalDate.now();
+        ventana.getWordle().fijarDiaDeJuego();
         dibujar();
     }
 
@@ -73,7 +73,7 @@ public class PanelDiaria extends PanelBase {
         String progreso = ventana.getWordle().obtenerProgresoDiaria(id);
         if (!progreso.isEmpty()) {
             for (String intento : progreso.split(",")) {
-                pintarFila(intento, new GestorPalabra().comprobarPalabra(secreta, intento));
+                pintarFila(intento, ventana.getWordle().coloresIntento(secreta, intento));
             }
         }
 

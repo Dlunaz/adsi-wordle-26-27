@@ -87,6 +87,14 @@ public class Wordle {
     return new GestorPartida().obtenerProgresoDiaria(idUsuario);
     }
 
+    public GestorPalabra.Color[] coloresIntento(String secreta, String intento) {
+    return new GestorPalabra().comprobarPalabra(secreta, intento);
+    }
+
+    public void fijarDiaDeJuego() {
+        GestorDiaria.diaDeJuego = java.time.LocalDate.now();
+    }
+
     public int crearPartida(String palabra, int idUsuario, String modoDeJuego) {
         return 0;
     }
