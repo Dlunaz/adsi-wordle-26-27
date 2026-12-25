@@ -4,12 +4,15 @@ import java.sql.SQLException;
 
 import javax.swing.SwingUtilities;
 
+import eus.ehu.adsi.wordle.gestores.GestorRankings;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
 public class Wordle {
+
+    private final GestorRankings gestorRankings = new GestorRankings();
 
     public Wordle() {
     }
@@ -88,7 +91,7 @@ public class Wordle {
     }
 
     public Object obtenerRankingGlobal(String orden) {
-        return null;
+        return gestorRankings.obtenerRankingGlobal(orden);
     }
 
     public Object obtenerRankingPorModo(String tipoModo, String orden) {
