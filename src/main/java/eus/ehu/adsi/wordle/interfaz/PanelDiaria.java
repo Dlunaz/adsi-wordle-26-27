@@ -17,6 +17,7 @@ import org.sqlite.SQLiteException;
 public class PanelDiaria extends PanelBase {
     private final JLabel[][] casillas = new JLabel[6][5];
     private int fila = 0;
+    private final JLabel mensaje = new JLabel();
 
     public PanelDiaria(VentanaPrincipal ventana) {
     super(ventana, "Palabra diaria");
@@ -45,21 +46,27 @@ public void alMostrar() {
                 }
             }
 
-            if (ventana.getWordle().comprobarDiaria(id) == null) {
+            mensaje.setText("");
+            Object resultado = ventana.getWordle().comprobarDiaria(id);
+
+            if (resultado == null) {
                 JTextField caja = new JTextField(8);
                 caja.addActionListener(e -> enviar(caja));
                 contenido.add(caja);
+            } else if (Boolean.TRUE.equals(resultado)) {
+                mensaje.setText("¡Enhorabuena! Has acertado la palabra secreta del día.");
             } else {
-                contenido.add(new JLabel("Ya has jugado. La palabra era: " + secreta));
-            }
+                mensaje.setText("La palabra secreta del dia era:" + secreta);
+        }
+        contenido.add(mensaje);
         } catch (SQLException e) {
             contenido.add(new JLabel("Error al leer la base de datos"));
         }
-    }
+        }
 
-    contenido.revalidate();
-    contenido.repaint();
-}
+        contenido.revalidate();
+        contenido.repaint();
+    }
 
     private void crearCuadricula() {
     JPanel cuadricula = new JPanel(new GridLayout(6, 5, 8, 8)); // filas, columnas
@@ -85,12 +92,18 @@ private void enviar(JTextField caja) {
     try {
         GestorPalabra.Color[] colores = ventana.getWordle().jugarIntentoDiaria(intento);
         if (colores == null) {
-            return; // palabra no válida o partida terminada
+            mensaje.setText("La palabra no es válida");
+            return;
         }
-        pintarFila(intento, colores);
+        mensaje.setText("");
+        pintarFila(intento, colores); // la ÚNICA línea que pinta
         caja.setText("");
+
+        if (ventana.getWordle().comprobarDiaria(Sesion.getIdUsuario()) != null) {
+            alMostrar(); // ha terminado: redibuja sin la caja
+        }
     } catch (SQLException e) {
-        contenido.add(new JLabel("Error al leer la base de datos"));
+        mensaje.setText("Error al leer la base de datos");
     }
 }
 
