@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,7 +29,7 @@ public class GestorRankings {
 
     private List<Map<String, Object>> consultarRanking(String tipoModo, String orden) {
         StringBuilder sql = new StringBuilder("""
-                SELECT u.id, u.nombreusuario, u.rachaMax,
+                SELECT u.id, u.nombreusuario,
                        COUNT(p.FechaHora) AS jugadas,
                        COALESCE(SUM(p.ganada), 0) AS ganadas,
                        COALESCE(SUM(CASE
@@ -46,33 +47,37 @@ public class GestorRankings {
         if (tipoModo != null) {
             sql.append(" AND p.tipo = ?");
         }
-        sql.append(" GROUP BY u.id, u.nombreusuario, u.rachaMax");
+        sql.append(" GROUP BY u.id, u.nombreusuario");
 
         List<Map<String, Object>> filas = new ArrayList<>();
-        try (Connection con = BaseDatos.conectar();
-                PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            if (tipoModo != null) {
-                ps.setString(1, tipoModo);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int jugadas = rs.getInt("jugadas");
-                    int ganadas = rs.getInt("ganadas");
-                    int intentosGanados = rs.getInt("intentosGanados");
-                    double porcentaje = jugadas == 0 ? 0.0 : (ganadas * 100.0) / jugadas;
-                    Double mediaIntentos = ganadas == 0
-                            ? null
-                            : Math.round((intentosGanados * 100.0) / ganadas) / 100.0;
+        try (Connection con = BaseDatos.conectar()) {
+            Map<Integer, int[]> rachas = calcularRachas(con, null, tipoModo);
+            try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                if (tipoModo != null) {
+                    ps.setString(1, tipoModo);
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        int idUsuario = rs.getInt("id");
+                        int jugadas = rs.getInt("jugadas");
+                        int ganadas = rs.getInt("ganadas");
+                        int intentosGanados = rs.getInt("intentosGanados");
+                        double porcentaje = jugadas == 0 ? 0.0 : (ganadas * 100.0) / jugadas;
+                        Double mediaIntentos = ganadas == 0
+                                ? null
+                                : Math.round((intentosGanados * 100.0) / ganadas) / 100.0;
+                        int rachaMaxima = rachas.getOrDefault(idUsuario, new int[] { 0, 0 })[1];
 
-                    Map<String, Object> fila = new LinkedHashMap<>();
-                    fila.put("idUsuario", rs.getInt("id"));
-                    fila.put("nombreUsuario", rs.getString("nombreusuario"));
-                    fila.put("porcentajeVictorias", porcentaje);
-                    fila.put("rachaMaxima", rs.getInt("rachaMax"));
-                    fila.put("mediaIntentos", mediaIntentos);
-                    fila.put("victorias", ganadas);
-                    fila.put("partidasJugadas", jugadas);
-                    filas.add(fila);
+                        Map<String, Object> fila = new LinkedHashMap<>();
+                        fila.put("idUsuario", idUsuario);
+                        fila.put("nombreUsuario", rs.getString("nombreusuario"));
+                        fila.put("porcentajeVictorias", porcentaje);
+                        fila.put("rachaMaxima", rachaMaxima);
+                        fila.put("mediaIntentos", mediaIntentos);
+                        fila.put("victorias", ganadas);
+                        fila.put("partidasJugadas", jugadas);
+                        filas.add(fila);
+                    }
                 }
             }
         } catch (SQLException e) {
@@ -81,6 +86,58 @@ public class GestorRankings {
 
         ordenarRanking(filas, orden);
         return filas;
+    }
+
+    // Calcula la racha actual y máxima de cada usuario a partir del historial de partidas.
+    // Si tipoModo es null se tienen en cuenta todos los modos; si no, solo ese modo.
+    // El array devuelto es {rachaActual, rachaMaxima}.
+    private Map<Integer, int[]> calcularRachas(Connection con, Integer idUsuario, String tipoModo)
+            throws SQLException {
+        StringBuilder sql = new StringBuilder("""
+                SELECT p.id, p.ganada
+                FROM Partida p
+                JOIN Usuario u ON u.id = p.id AND u.activo = 1
+                WHERE 1 = 1
+                """);
+        if (idUsuario != null) {
+            sql.append(" AND p.id = ?");
+        }
+        if (tipoModo != null) {
+            sql.append(" AND p.tipo = ?");
+        }
+        sql.append(" ORDER BY p.id, p.FechaHora, p.idPartida, p.tipo, p.texto");
+
+        Map<Integer, Integer> actuales = new HashMap<>();
+        Map<Integer, Integer> maximas = new HashMap<>();
+        try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            int indice = 1;
+            if (idUsuario != null) {
+                ps.setInt(indice++, idUsuario);
+            }
+            if (tipoModo != null) {
+                ps.setString(indice, tipoModo);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int id = rs.getInt("id");
+                    int actual = actuales.getOrDefault(id, 0);
+                    if (rs.getInt("ganada") == 1) {
+                        actual++;
+                        actuales.put(id, actual);
+                        maximas.merge(id, actual, Math::max);
+                    } else {
+                        actuales.put(id, 0);
+                        maximas.putIfAbsent(id, 0);
+                    }
+                }
+            }
+        }
+
+        Map<Integer, int[]> resultado = new HashMap<>();
+        for (int id : maximas.keySet()) {
+            resultado.put(id, new int[] { actuales.getOrDefault(id, 0), maximas.get(id) });
+        }
+        return resultado;
     }
 
     private void ordenarRanking(List<Map<String, Object>> filas, String orden) {
@@ -114,7 +171,7 @@ public class GestorRankings {
 
     public Object obtenerEstadisticasDetalladas(int idUsuario, String tipoModo) {
         String sqlUsuario = """
-                SELECT id, nombreusuario, rachaAct, rachaMax
+                SELECT id, nombreusuario
                 FROM Usuario
                 WHERE id = ? AND activo = 1
                 """;
@@ -124,16 +181,17 @@ public class GestorRankings {
                 PreparedStatement psUsuario = con.prepareStatement(sqlUsuario)) {
             psUsuario.setInt(1, idUsuario);
             String nombreUsuario;
-            int rachaActual;
-            int rachaMaxima;
             try (ResultSet rs = psUsuario.executeQuery()) {
                 if (!rs.next()) {
                     return null;
                 }
                 nombreUsuario = rs.getString("nombreusuario");
-                rachaActual = rs.getInt("rachaAct");
-                rachaMaxima = rs.getInt("rachaMax");
             }
+
+            Map<Integer, int[]> rachas = calcularRachas(con, idUsuario, global ? null : tipoModo);
+            int[] rachasUsuario = rachas.getOrDefault(idUsuario, new int[] { 0, 0 });
+            int rachaActual = rachasUsuario[0];
+            int rachaMaxima = rachasUsuario[1];
 
             StringBuilder sqlPartidas = new StringBuilder("""
                     SELECT COUNT(*) AS jugadas,
