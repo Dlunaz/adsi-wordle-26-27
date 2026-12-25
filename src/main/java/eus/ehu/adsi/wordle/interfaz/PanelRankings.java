@@ -1,6 +1,7 @@
 package eus.ehu.adsi.wordle.interfaz;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -12,7 +13,10 @@ import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -26,12 +30,85 @@ public class PanelRankings extends PanelBase {
 
         contenido.setLayout(new BorderLayout(0, 18));
         contenido.setOpaque(false);
+        contenido.add(crearBarraFiltros(), BorderLayout.NORTH);
         contenido.add(crearTarjetaRanking(), BorderLayout.CENTER);
     }
 
     @Override
     public void alMostrar() {
         cargarRankingGlobal();
+    }
+
+    private JPanel crearBarraFiltros() {
+        JPanel barra = new JPanel(new BorderLayout(14, 0));
+        barra.setOpaque(false);
+
+        JPanel selectores = new JPanel(new GridLayout(1, 2, 14, 0));
+        selectores.setOpaque(false);
+        selectores.add(crearSelector("CLASIFICACIÓN", new String[] {
+                "Global", "Clásico", "Contrarreloj", "7 Letras", "Infinito", "Mis estadísticas detalladas"
+        }));
+        selectores.add(crearSelector("ORDENAR POR", new String[] {
+                "% Victorias", "Racha máxima", "Media intentos", "Victorias totales"
+        }));
+        barra.add(selectores, BorderLayout.CENTER);
+
+        JLabel temporada = new JLabel("TEMPORADA 04 · ACTIVA");
+        temporada.setFont(Estilo.negrita(10));
+        temporada.setForeground(Estilo.VERDE_OSCURO);
+        temporada.setOpaque(true);
+        temporada.setBackground(Estilo.TARJETA);
+        temporada.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Estilo.VERDE_OSCURO, 2),
+                BorderFactory.createEmptyBorder(8, 14, 8, 14)));
+
+        JPanel contenedorTemporada = new JPanel(new GridBagLayout());
+        contenedorTemporada.setOpaque(false);
+        contenedorTemporada.add(temporada);
+        barra.add(contenedorTemporada, BorderLayout.EAST);
+
+        return barra;
+    }
+
+    private JPanel crearSelector(String titulo, String[] opciones) {
+        JPanel caja = new JPanel(new BorderLayout(0, 2));
+        caja.setBackground(Estilo.TARJETA);
+        caja.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Estilo.TINTA, 2),
+                BorderFactory.createEmptyBorder(7, 12, 5, 8)));
+
+        JLabel etiqueta = new JLabel(titulo);
+        etiqueta.setFont(Estilo.negrita(10));
+        etiqueta.setForeground(Estilo.TEXTO_SUAVE);
+        caja.add(etiqueta, BorderLayout.NORTH);
+
+        JComboBox<String> combo = new JComboBox<>(opciones);
+        combo.setFont(Estilo.negrita(14));
+        combo.setForeground(Estilo.TINTA);
+        combo.setBackground(Estilo.TARJETA);
+        combo.setFocusable(false);
+        combo.setBorder(BorderFactory.createEmptyBorder());
+        combo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                    boolean isSelected, boolean cellHasFocus) {
+                JLabel celda = (JLabel) super.getListCellRendererComponent(
+                        list, value, index, isSelected, cellHasFocus);
+                celda.setFont(Estilo.negrita(14));
+                celda.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+                if (isSelected && index >= 0) {
+                    celda.setBackground(Estilo.VERDE);
+                    celda.setForeground(Estilo.TINTA);
+                } else {
+                    celda.setBackground(Estilo.TARJETA);
+                    celda.setForeground(Estilo.TINTA);
+                }
+                return celda;
+            }
+        });
+        caja.add(combo, BorderLayout.CENTER);
+
+        return caja;
     }
 
     private JPanel crearTarjetaRanking() {
