@@ -21,10 +21,10 @@ public class Wordle {
     public static void main(String[] args) throws SQLException {
         // Inicializa la base de datos
         BaseDatos.inicializar();
-        Sesion.iniciar(999, "prueba", false);
-        try (var con = BaseDatos.conectar(); var st = con.createStatement()) {
-        st.executeUpdate("DELETE FROM Partida WHERE id = 999");
-        } 
+        //Sesion.iniciar(999, "prueba", false);
+        //try (var con = BaseDatos.conectar(); var st = con.createStatement()) {
+        //st.executeUpdate("DELETE FROM Partida WHERE id = 999");
+        //} 
         // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
         // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
         SwingUtilities.invokeLater(() -> {
@@ -38,7 +38,7 @@ public class Wordle {
     }
 
     public String obtenerPalabraDiaria() throws SQLException {
-        return new GestorDiaria().obtenerPalabraDiaria();
+        return new GestorDiaria().obtPalabraDiaria();
     }
 
     public java.util.List<String[]> datosEstadisticasDiarias(int idUsuario) throws SQLException {

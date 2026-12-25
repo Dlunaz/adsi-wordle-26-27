@@ -33,7 +33,7 @@ public Boolean comprobarVictoria(int idUsuario) throws SQLException {
     return null;
 }
 
-public String obtenerPalabraDiaria() throws SQLException {
+public String obtPalabraDiaria() throws SQLException {
     String hoy = diaDeJuego.toString();
 
     try (Connection con = BaseDatos.conectar()) {
