@@ -1,6 +1,7 @@
 package eus.ehu.adsi.wordle.interfaz;
 
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
@@ -20,23 +21,53 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import eus.ehu.adsi.wordle.Sesion;
+
 // Funcionalidad 5
 public class PanelRankings extends PanelBase {
 
+    private static final String GLOBAL = "Global";
+    private static final String PERSONAL = "Mis estadísticas detalladas";
+
     private final JPanel cuerpo = new JPanel(new BorderLayout());
+    private final JPanel filaColumnas = crearFilaColumnas();
+    private final JPanel panelSegundoSelector = new JPanel(new CardLayout());
+    private final SelectorVisual selectorClasificacion;
+    private final SelectorVisual selectorOrden;
+    private final SelectorVisual selectorAmbito;
+    private final JLabel tituloRanking = new JLabel("Ranking Global");
+    private final JLabel etiquetaOrden = new JLabel("");
 
     public PanelRankings(VentanaPrincipal ventana) {
         super(ventana, "Rankings");
+
+        selectorClasificacion = new SelectorVisual("CLASIFICACIÓN", new String[] {
+                GLOBAL, "Clásico", "Contrarreloj", "7 Letras", "Infinito", PERSONAL
+        });
+        selectorOrden = new SelectorVisual("ORDENAR POR", new String[] {
+                "% Victorias", "Racha máxima", "Media intentos", "Victorias totales"
+        });
+        selectorAmbito = new SelectorVisual("ÁMBITO", new String[] {
+                GLOBAL, "Clásico", "Contrarreloj", "7 Letras", "Infinito"
+        });
+
+        panelSegundoSelector.setOpaque(false);
+        panelSegundoSelector.add(selectorOrden, "orden");
+        panelSegundoSelector.add(selectorAmbito, "ambito");
 
         contenido.setLayout(new BorderLayout(0, 18));
         contenido.setOpaque(false);
         contenido.add(crearBarraFiltros(), BorderLayout.NORTH);
         contenido.add(crearTarjetaRanking(), BorderLayout.CENTER);
+
+        selectorClasificacion.combo.addActionListener(e -> actualizarVista());
+        selectorOrden.combo.addActionListener(e -> actualizarVista());
+        selectorAmbito.combo.addActionListener(e -> actualizarVista());
     }
 
     @Override
     public void alMostrar() {
-        cargarRankingGlobal();
+        actualizarVista();
     }
 
     private JPanel crearBarraFiltros() {
@@ -45,12 +76,8 @@ public class PanelRankings extends PanelBase {
 
         JPanel selectores = new JPanel(new GridLayout(1, 2, 14, 0));
         selectores.setOpaque(false);
-        selectores.add(crearSelector("CLASIFICACIÓN", new String[] {
-                "Global", "Clásico", "Contrarreloj", "7 Letras", "Infinito", "Mis estadísticas detalladas"
-        }));
-        selectores.add(crearSelector("ORDENAR POR", new String[] {
-                "% Victorias", "Racha máxima", "Media intentos", "Victorias totales"
-        }));
+        selectores.add(selectorClasificacion);
+        selectores.add(panelSegundoSelector);
         barra.add(selectores, BorderLayout.CENTER);
 
         JLabel temporada = new JLabel("TEMPORADA 04 · ACTIVA");
@@ -70,45 +97,113 @@ public class PanelRankings extends PanelBase {
         return barra;
     }
 
-    private JPanel crearSelector(String titulo, String[] opciones) {
-        JPanel caja = new JPanel(new BorderLayout(0, 2));
-        caja.setBackground(Estilo.TARJETA);
-        caja.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Estilo.TINTA, 2),
-                BorderFactory.createEmptyBorder(7, 12, 5, 8)));
+    private void actualizarVista() {
+        String clasificacion = selectorClasificacion.seleccion();
+        CardLayout cartasSelector = (CardLayout) panelSegundoSelector.getLayout();
+        if (PERSONAL.equals(clasificacion)) {
+            cartasSelector.show(panelSegundoSelector, "ambito");
+            mostrarEstadisticasPersonales(selectorAmbito.seleccion());
+        } else {
+            cartasSelector.show(panelSegundoSelector, "orden");
+            mostrarRanking(clasificacion, selectorOrden.seleccion());
+        }
+    }
 
-        JLabel etiqueta = new JLabel(titulo);
-        etiqueta.setFont(Estilo.negrita(10));
-        etiqueta.setForeground(Estilo.TEXTO_SUAVE);
-        caja.add(etiqueta, BorderLayout.NORTH);
+    private void mostrarRanking(String clasificacion, String orden) {
+        tituloRanking.setText("Ranking " + clasificacion);
+        etiquetaOrden.setText("ORDEN: " + orden.toUpperCase(Locale.ROOT));
+        filaColumnas.setVisible(true);
+        cuerpo.removeAll();
 
-        JComboBox<String> combo = new JComboBox<>(opciones);
-        combo.setFont(Estilo.negrita(14));
-        combo.setForeground(Estilo.TINTA);
-        combo.setBackground(Estilo.TARJETA);
-        combo.setFocusable(false);
-        combo.setBorder(BorderFactory.createEmptyBorder());
-        combo.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                    boolean isSelected, boolean cellHasFocus) {
-                JLabel celda = (JLabel) super.getListCellRendererComponent(
-                        list, value, index, isSelected, cellHasFocus);
-                celda.setFont(Estilo.negrita(14));
-                celda.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
-                if (isSelected && index >= 0) {
-                    celda.setBackground(Estilo.VERDE);
-                    celda.setForeground(Estilo.TINTA);
-                } else {
-                    celda.setBackground(Estilo.TARJETA);
-                    celda.setForeground(Estilo.TINTA);
-                }
-                return celda;
+        Object resultado;
+        if (GLOBAL.equals(clasificacion)) {
+            resultado = ventana.getWordle().obtenerRankingGlobal(orden);
+        } else {
+            resultado = ventana.getWordle().obtenerRankingPorModo(tipoModoDe(clasificacion), orden);
+        }
+
+        if (!(resultado instanceof List<?>) || ((List<?>) resultado).isEmpty()) {
+            if (GLOBAL.equals(clasificacion)) {
+                mostrarMensaje("El ranking global no está disponible",
+                        "Todavía no hay partidas registradas.");
+            } else {
+                mostrarMensaje("El ranking " + clasificacion + " no está disponible",
+                        "Todavía no hay partidas registradas en este modo.");
             }
-        });
-        caja.add(combo, BorderLayout.CENTER);
+            cuerpo.revalidate();
+            cuerpo.repaint();
+            return;
+        }
 
-        return caja;
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> filas = (List<Map<String, Object>>) resultado;
+
+        JPanel lista = new JPanel();
+        lista.setLayout(new BoxLayout(lista, BoxLayout.Y_AXIS));
+        lista.setBackground(Estilo.TARJETA);
+
+        int posicion = 1;
+        for (Map<String, Object> datos : filas) {
+            JPanel fila = crearFila(posicion++, datos);
+            fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, fila.getPreferredSize().height));
+            lista.add(fila);
+        }
+
+        cuerpo.add(lista, BorderLayout.NORTH);
+        cuerpo.revalidate();
+        cuerpo.repaint();
+    }
+
+    private void mostrarEstadisticasPersonales(String ambito) {
+        tituloRanking.setText(PERSONAL);
+        String usuario = Sesion.estaIdentificado()
+                ? Sesion.getNombreUsuario().toUpperCase(Locale.ROOT)
+                : "INVITADO";
+        etiquetaOrden.setText("SESIÓN: " + usuario);
+        filaColumnas.setVisible(false);
+        cuerpo.removeAll();
+
+        if (!Sesion.estaIdentificado()) {
+            mostrarMensaje("Inicia sesión para ver tus estadísticas",
+                    "Regístrate o inicia sesión para consultar tus estadísticas personales.");
+            cuerpo.revalidate();
+            cuerpo.repaint();
+            return;
+        }
+
+        Object resultado = ventana.getWordle().obtenerEstadisticasDetalladas(
+                Sesion.getIdUsuario(), tipoModoDe(ambito));
+        if (!(resultado instanceof Map<?, ?>)) {
+            mostrarMensaje("No se pudieron cargar tus estadísticas",
+                    "Inténtalo de nuevo más tarde.");
+            cuerpo.revalidate();
+            cuerpo.repaint();
+            return;
+        }
+
+        Map<?, ?> datos = (Map<?, ?>) resultado;
+        int partidas = ((Number) datos.get("partidasJugadas")).intValue();
+        if (partidas == 0) {
+            mostrarMensaje("Todavía no tienes estadísticas",
+                    "Juega tu primera partida para empezar a ver tus datos.");
+            cuerpo.revalidate();
+            cuerpo.repaint();
+            return;
+        }
+
+        cuerpo.add(crearResumenEstadisticas(datos, ambito), BorderLayout.NORTH);
+        cuerpo.revalidate();
+        cuerpo.repaint();
+    }
+
+    private String tipoModoDe(String clasificacion) {
+        if (clasificacion == null || GLOBAL.equals(clasificacion)) {
+            return null;
+        }
+        if ("Clásico".equals(clasificacion)) {
+            return "Clasico";
+        }
+        return clasificacion;
     }
 
     private JPanel crearTarjetaRanking() {
@@ -120,15 +215,19 @@ public class PanelRankings extends PanelBase {
         cabecera.setBackground(Estilo.TINTA);
         cabecera.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
 
-        JLabel titulo = new JLabel("Ranking Global");
-        titulo.setFont(Estilo.negrita(18));
-        titulo.setForeground(Estilo.TARJETA);
-        cabecera.add(titulo, BorderLayout.WEST);
+        tituloRanking.setFont(Estilo.negrita(18));
+        tituloRanking.setForeground(Estilo.TARJETA);
+        cabecera.add(tituloRanking, BorderLayout.WEST);
+
+        etiquetaOrden.setFont(Estilo.negrita(10));
+        etiquetaOrden.setForeground(Estilo.VERDE);
+        etiquetaOrden.setHorizontalAlignment(SwingConstants.RIGHT);
+        cabecera.add(etiquetaOrden, BorderLayout.EAST);
 
         JPanel norte = new JPanel(new BorderLayout());
         norte.setOpaque(false);
         norte.add(cabecera, BorderLayout.NORTH);
-        norte.add(crearFilaColumnas(), BorderLayout.SOUTH);
+        norte.add(filaColumnas, BorderLayout.SOUTH);
 
         cuerpo.setBackground(Estilo.TARJETA);
 
@@ -177,36 +276,6 @@ public class PanelRankings extends PanelBase {
         return etiqueta;
     }
 
-    private void cargarRankingGlobal() {
-        cuerpo.removeAll();
-
-        Object resultado = ventana.getWordle().obtenerRankingGlobal("% Victorias");
-        if (!(resultado instanceof List<?>) || ((List<?>) resultado).isEmpty()) {
-            mostrarSinDatos();
-            cuerpo.revalidate();
-            cuerpo.repaint();
-            return;
-        }
-
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> filas = (List<Map<String, Object>>) resultado;
-
-        JPanel lista = new JPanel();
-        lista.setLayout(new BoxLayout(lista, BoxLayout.Y_AXIS));
-        lista.setBackground(Estilo.TARJETA);
-
-        int posicion = 1;
-        for (Map<String, Object> datos : filas) {
-            JPanel fila = crearFila(posicion++, datos);
-            fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, fila.getPreferredSize().height));
-            lista.add(fila);
-        }
-
-        cuerpo.add(lista, BorderLayout.NORTH);
-        cuerpo.revalidate();
-        cuerpo.repaint();
-    }
-
     private JPanel crearFila(int posicion, Map<String, Object> datos) {
         JPanel fila = new JPanel(new BorderLayout());
         fila.setBackground(Estilo.TARJETA);
@@ -252,7 +321,62 @@ public class PanelRankings extends PanelBase {
         return etiqueta;
     }
 
-    private void mostrarSinDatos() {
+    private JPanel crearResumenEstadisticas(Map<?, ?> datos, String ambito) {
+        JPanel resumen = new JPanel(new BorderLayout());
+        resumen.setBackground(Estilo.TARJETA);
+
+        JPanel rejilla = new JPanel(new GridLayout(2, 3, 1, 1));
+        rejilla.setBackground(Estilo.CAMPO);
+
+        double porcentaje = ((Number) datos.get("porcentajeVictorias")).doubleValue();
+        Object media = datos.get("mediaIntentos");
+        rejilla.add(crearCeldaEstadistica("PARTIDAS JUGADAS",
+                String.valueOf(datos.get("partidasJugadas"))));
+        rejilla.add(crearCeldaEstadistica("VICTORIAS",
+                String.valueOf(datos.get("victorias"))));
+        rejilla.add(crearCeldaEstadistica("% VICTORIAS",
+                String.format(Locale.ROOT, "%.2f%%", porcentaje)));
+        rejilla.add(crearCeldaEstadistica("RACHA ACTUAL",
+                String.valueOf(datos.get("rachaActual"))));
+        rejilla.add(crearCeldaEstadistica("RACHA MÁXIMA",
+                String.valueOf(datos.get("rachaMaxima"))));
+        rejilla.add(crearCeldaEstadistica("MEDIA INTENTOS", media == null ? "—"
+                : String.format(Locale.ROOT, "%.2f", ((Number) media).doubleValue())));
+        resumen.add(rejilla, BorderLayout.NORTH);
+
+        JLabel pie = new JLabel(String.valueOf(datos.get("nombreUsuario")) + " · ÁMBITO "
+                + ambito.toUpperCase(Locale.ROOT));
+        pie.setFont(Estilo.negrita(10));
+        pie.setForeground(Estilo.TEXTO_SUAVE);
+        pie.setHorizontalAlignment(SwingConstants.CENTER);
+        pie.setOpaque(true);
+        pie.setBackground(Estilo.CAMPO);
+        pie.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Estilo.TINTA),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        resumen.add(pie, BorderLayout.SOUTH);
+
+        return resumen;
+    }
+
+    private JPanel crearCeldaEstadistica(String titulo, String valor) {
+        JPanel celda = new JPanel(new BorderLayout(0, 4));
+        celda.setBackground(Estilo.TARJETA);
+        celda.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+
+        JLabel etiqueta = new JLabel(titulo);
+        etiqueta.setFont(Estilo.negrita(10));
+        etiqueta.setForeground(Estilo.TEXTO_SUAVE);
+        celda.add(etiqueta, BorderLayout.NORTH);
+
+        JLabel numero = new JLabel(valor);
+        numero.setFont(Estilo.negrita(20));
+        numero.setForeground(Estilo.VERDE_OSCURO);
+        celda.add(numero, BorderLayout.CENTER);
+        return celda;
+    }
+
+    private void mostrarMensaje(String principalTexto, String secundariaTexto) {
         JPanel centro = new JPanel(new GridBagLayout());
         centro.setBackground(Estilo.TARJETA);
 
@@ -261,18 +385,66 @@ public class PanelRankings extends PanelBase {
         gbc.gridy = 0;
         gbc.insets = new Insets(0, 0, 6, 0);
 
-        JLabel principal = new JLabel("El ranking global no está disponible");
+        JLabel principal = new JLabel(principalTexto);
         principal.setFont(Estilo.negrita(18));
         principal.setForeground(Estilo.TINTA);
         centro.add(principal, gbc);
 
         gbc.gridy = 1;
         gbc.insets = new Insets(0, 0, 0, 0);
-        JLabel secundaria = new JLabel("Todavía no hay partidas registradas.");
+        JLabel secundaria = new JLabel(secundariaTexto);
         secundaria.setFont(Estilo.normal(13));
         secundaria.setForeground(Estilo.TEXTO_SUAVE);
         centro.add(secundaria, gbc);
 
         cuerpo.add(centro, BorderLayout.CENTER);
+    }
+
+    private static class SelectorVisual extends JPanel {
+
+        private final JComboBox<String> combo;
+
+        SelectorVisual(String titulo, String[] opciones) {
+            super(new BorderLayout(0, 2));
+            setBackground(Estilo.TARJETA);
+            setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Estilo.TINTA, 2),
+                    BorderFactory.createEmptyBorder(7, 12, 5, 8)));
+
+            JLabel etiqueta = new JLabel(titulo);
+            etiqueta.setFont(Estilo.negrita(10));
+            etiqueta.setForeground(Estilo.TEXTO_SUAVE);
+            add(etiqueta, BorderLayout.NORTH);
+
+            combo = new JComboBox<>(opciones);
+            combo.setFont(Estilo.negrita(14));
+            combo.setForeground(Estilo.TINTA);
+            combo.setBackground(Estilo.TARJETA);
+            combo.setFocusable(false);
+            combo.setBorder(BorderFactory.createEmptyBorder());
+            combo.setRenderer(new DefaultListCellRenderer() {
+                @Override
+                public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                        boolean isSelected, boolean cellHasFocus) {
+                    JLabel celda = (JLabel) super.getListCellRendererComponent(
+                            list, value, index, isSelected, cellHasFocus);
+                    celda.setFont(Estilo.negrita(14));
+                    celda.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+                    if (isSelected && index >= 0) {
+                        celda.setBackground(Estilo.VERDE);
+                        celda.setForeground(Estilo.TINTA);
+                    } else {
+                        celda.setBackground(Estilo.TARJETA);
+                        celda.setForeground(Estilo.TINTA);
+                    }
+                    return celda;
+                }
+            });
+            add(combo, BorderLayout.CENTER);
+        }
+
+        String seleccion() {
+            return (String) combo.getSelectedItem();
+        }
     }
 }

@@ -95,11 +95,11 @@ public class Wordle {
     }
 
     public Object obtenerRankingPorModo(String tipoModo, String orden) {
-        return null;
+        return gestorRankings.obtenerRankingPorModo(tipoModo, orden);
     }
 
     public Object obtenerEstadisticasDetalladas(int idUsuario, String tipoModo) {
-        return null;
+        return gestorRankings.obtenerEstadisticasDetalladas(idUsuario, tipoModo);
     }
 
     public Object obtenerInfoResumen(int idUsuario, int idPartida) {
