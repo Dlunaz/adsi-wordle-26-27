@@ -1,7 +1,10 @@
 package eus.ehu.adsi.wordle.gestores;
 
-import java.sql.*;
-import java.time.LocalDateTime;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 public class GestorPartida {
@@ -60,27 +63,7 @@ public class GestorPartida {
     }
 }
 
-// Solo para probar; bórralo después
-public static void main(String[] args) throws SQLException {
-    BaseDatos.inicializar();
-    String palabra = new GestorDiaria().obtenerPalabraDiaria();
-    try (Connection con = BaseDatos.conectar();
-         Statement st = con.createStatement()) {
-        st.executeUpdate("INSERT OR IGNORE INTO ModoJuego VALUES ('DIARIA', 5, 6)");
-        st.executeUpdate("INSERT OR IGNORE INTO Usuario (id, nombreusuario, mail, contraseña) "
-                + "VALUES (999, 'prueba', 'p@p.com', 'x')");
 
-        GestorPartida gestor = new GestorPartida();
-        gestor.guardarPartidaDiaria(palabra, "DIARIA", 999, null, "CALLE");
-        gestor.guardarPartidaDiaria(palabra, "DIARIA", 999, null, "CALLE,LLAMA");
-
-        ResultSet rs = st.executeQuery("SELECT resumenIntentos FROM Partida WHERE id = 999");
-        while (rs.next()) {
-            System.out.println(rs.getString(1));
-            System.out.println("Progreso: " + gestor.obtenerProgresoDiaria(999));
-        }
-    }
-}
 
 public String obtenerProgresoDiaria(int idUsuario) throws SQLException {
     String sql = "SELECT resumenIntentos FROM Partida "

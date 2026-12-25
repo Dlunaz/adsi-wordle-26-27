@@ -4,8 +4,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.sql.Statement;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
@@ -102,56 +104,29 @@ public GestorPalabra.Color[] jugarIntento(int idUsuario, String intento) throws 
     return colores;
 }
 
-public String mostrarEstadisticas(int idUsuario) throws SQLException {
-    String sql = "SELECT COUNT(*), SUM(ganada) FROM Partida "
-            + "WHERE id = ? AND tipo = 'DIARIA' AND ganada IS NOT NULL";
 
-    try (Connection con = BaseDatos.conectar();
-         PreparedStatement ps = con.prepareStatement(sql)) {
-        ps.setInt(1, idUsuario);
-        ResultSet rs = ps.executeQuery();
-        rs.next();
-        int jugadas = rs.getInt(1); // primer dato del SELECT
-        int ganadas = rs.getInt(2); // segundo dato
 
-        int perdidas = jugadas - ganadas;
-        int porcentaje = jugadas == 0 ? 0 : ganadas * 100 / jugadas;
-
-        return "Jugadas: " + jugadas + ", ganadas: " + ganadas
-        + ", perdidas: " + perdidas + ", victorias: " + porcentaje + "%";
-    }
-}
-
-public String mostrarHistorico(int idUsuario) throws SQLException {
+    // Cada partida terminada: {fecha, "1" o "0", número de intentos}
+public List<String[]> obtenerPartidas(int idUsuario) throws SQLException {
     String sql = "SELECT FechaHora, ganada, resumenIntentos FROM Partida "
-            + "WHERE id = ? AND tipo = 'DIARIA' AND ganada IS NOT NULL "
-            + "ORDER BY FechaHora DESC"; // las más recientes primero
+            + "WHERE id = ? AND tipo = 'DIARIA' AND ganada IS NOT NULL ORDER BY FechaHora DESC";
+    List<String[]> partidas = new ArrayList<>();
 
     try (Connection con = BaseDatos.conectar();
          PreparedStatement ps = con.prepareStatement(sql)) {
         ps.setInt(1, idUsuario);
         ResultSet rs = ps.executeQuery();
-        String texto = "";
         while (rs.next()) {
-            String fecha = rs.getString("FechaHora").substring(0, 10);
-            String resultado = rs.getInt("ganada") == 1 ? "acertada" : "fallada";
-            int intentos = rs.getString("resumenIntentos").split(",").length;
-
-                texto = texto + fecha + " - " + resultado + " - intentos: " + intentos + "\n";
-        }
-        return texto;
+            partidas.add(new String[] {
+                    rs.getString("FechaHora").substring(0, 10),
+                    rs.getString("ganada"),
+                    String.valueOf(rs.getString("resumenIntentos").split(",").length) });
         }
     }
-
-
-// Solo para probar; bórralo después
-public static void main(String[] args) throws SQLException {
-    try (Connection con = BaseDatos.conectar();
-         Statement st = con.createStatement()) {
-        int borradas = st.executeUpdate("DELETE FROM Partida WHERE id = 999");
-        System.out.println("Partidas borradas: " + borradas);
-    }
+    return partidas;
 }
+
+
 
 }
 

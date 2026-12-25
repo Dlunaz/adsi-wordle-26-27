@@ -1,10 +1,12 @@
 package eus.ehu.adsi.wordle.gestores;
 
-import java.util.Arrays;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
-import java.awt.color.*;
-import java.sql.*;
+
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 public class GestorPalabra {
@@ -58,12 +60,6 @@ public boolean esValida(String intento) throws SQLException {
     }
 }
 
-public static void main(String[] args) throws SQLException {
-    GestorPalabra gestor = new GestorPalabra();
-    System.out.println(gestor.esValida("PERRO"));
-    System.out.println(gestor.esValida("XQZPT"));
-    System.out.println(gestor.esValida("SOL"));
-}
 
 }
 
