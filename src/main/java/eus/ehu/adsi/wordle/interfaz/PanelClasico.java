@@ -47,6 +47,14 @@ public class PanelClasico extends PanelBase {
                 pulsarTecla(String.valueOf(e.getKeyChar()));
                 e.consume();
             }
+
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE) {
+                    borrarLetra();
+                    e.consume();
+                }
+            }
         });
         addMouseListener(new MouseAdapter() {
             @Override
@@ -62,6 +70,10 @@ public class PanelClasico extends PanelBase {
     }
 
     private void pulsarTecla(String tecla) {
+        if ("BORRAR".equals(tecla)) {
+            borrarLetra();
+            return;
+        }
         if (tecla == null || tecla.length() != 1 || intentoActual.length() >= tablero.getColumnas()) {
             return;
         }
@@ -70,5 +82,13 @@ public class PanelClasico extends PanelBase {
             tablero.ponerLetra(0, intentoActual.length(), String.valueOf(letra));
             intentoActual.append(letra);
         }
+    }
+
+    private void borrarLetra() {
+        if (intentoActual.length() == 0) {
+            return;
+        }
+        intentoActual.deleteCharAt(intentoActual.length() - 1);
+        tablero.ponerLetra(0, intentoActual.length(), "");
     }
 }
