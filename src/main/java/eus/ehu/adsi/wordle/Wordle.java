@@ -34,7 +34,7 @@ public class Wordle {
     }
 
     public String obtenerPalabra() {
-        return null;
+        return gestorPartida.obtenerPalabra();
     }
 
     public String obtenerPalabraDiaria() {
@@ -77,7 +77,7 @@ public class Wordle {
     }
 
     public int crearPartida(String palabra, int idUsuario, String modoDeJuego) {
-        return 0;
+        return gestorPartida.crearPartida(palabra, idUsuario, modoDeJuego);
     }
 
     public int[][] obtenerResumen(int idUsuario) {

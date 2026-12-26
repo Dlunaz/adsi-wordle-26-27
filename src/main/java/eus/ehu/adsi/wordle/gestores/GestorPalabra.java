@@ -16,6 +16,20 @@ public class GestorPalabra {
     public GestorPalabra() {
     }
 
+    public String obtenerPalabra() {
+        String sql = "SELECT palabra FROM Palabra WHERE longitudPalabra = 5 ORDER BY RANDOM() LIMIT 1";
+        try (Connection con = BaseDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getString("palabra");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo obtener una palabra", e);
+        }
+        return null;
+    }
+
     public Object comprobarPalabra(String palabra, String intento) {
         String intentoNormalizado = intento == null ? "" : intento.trim().toUpperCase(Locale.ROOT);
         boolean valida = false;
@@ -33,9 +47,13 @@ public class GestorPalabra {
             }
         }
 
+        String secretaNormalizada = palabra == null ? "" : palabra.trim().toUpperCase(Locale.ROOT);
+        boolean ganado = valida && !secretaNormalizada.isEmpty()
+                && secretaNormalizada.equals(intentoNormalizado);
+
         Map<String, Object> resultado = new LinkedHashMap<>();
         resultado.put("valida", valida);
-        resultado.put("ganado", false);
+        resultado.put("ganado", ganado);
         resultado.put("resumenIntentoColor", new ArrayList<Integer>());
         return resultado;
     }

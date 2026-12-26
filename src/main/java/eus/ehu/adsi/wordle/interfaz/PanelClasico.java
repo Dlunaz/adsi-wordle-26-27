@@ -4,6 +4,8 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.Map;
 
 import javax.swing.AbstractAction;
@@ -15,6 +17,9 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+
+import eus.ehu.adsi.wordle.Sesion;
 
 // Funcionalidad 2
 public class PanelClasico extends PanelBase {
@@ -24,6 +29,7 @@ public class PanelClasico extends PanelBase {
     private final TecladoWordle teclado = new TecladoWordle();
     private final JLabel aviso = new JLabel(" ");
     private final StringBuilder intentoActual = new StringBuilder();
+    private String palabraSecreta;
 
     public PanelClasico(VentanaPrincipal ventana) {
         super(ventana, "Modo clásico");
@@ -53,8 +59,37 @@ public class PanelClasico extends PanelBase {
         contenido.add(teclado);
         contenido.add(Box.createVerticalGlue());
 
+        setFocusable(true);
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocusInWindow();
+            }
+        });
         registrarTeclado();
         teclado.setAccionTecla(this::pulsarTecla);
+    }
+
+    @Override
+    public void alMostrar() {
+        iniciarPartida();
+        // Al pulsar el menú lateral, el foco se queda en ese botón y puede tragarse el Enter.
+        SwingUtilities.invokeLater(this::requestFocusInWindow);
+    }
+
+    private void iniciarPartida() {
+        palabraSecreta = ventana.getWordle().obtenerPalabra();
+        intentoActual.setLength(0);
+        aviso.setText(" ");
+        tablero.vaciar();
+        if (palabraSecreta == null) {
+            aviso.setText("No se pudo cargar la palabra");
+            return;
+        }
+        if (Sesion.estaIdentificado()) {
+            ventana.getWordle().crearPartida(palabraSecreta, Sesion.getIdUsuario(), "Clasico");
+        }
+        System.out.println("[DEBUG] Palabra secreta: " + palabraSecreta);
     }
 
     private void registrarTeclado() {
@@ -129,14 +164,20 @@ public class PanelClasico extends PanelBase {
         int longitud = intentoActual.length();
         if (longitud == tablero.getColumnas()) {
             System.out.println("[DEBUG] Intento 5/5: " + intentoActual);
-            // La palabra secreta aún no se carga; el intento ya viaja hasta el gestor.
             Map<String, Object> resultado = (Map<String, Object>) ventana.getWordle()
-                    .jugarPartida(null, intentoActual.toString());
+                    .jugarPartida(palabraSecreta, intentoActual.toString());
             if (resultado == null || !Boolean.TRUE.equals(resultado.get("valida"))) {
                 System.out.println("[DEBUG] Palabra fuera de diccionario: " + intentoActual);
+                aviso.setForeground(Estilo.ROJO);
                 aviso.setText("Palabra no válida");
+            } else if (Boolean.TRUE.equals(resultado.get("ganado"))) {
+                System.out.println("[DEBUG] Palabra acertada: " + intentoActual);
+                aviso.setForeground(Estilo.VERDE_OSCURO);
+                aviso.setText("¡Has ganado!");
             } else {
                 System.out.println("[DEBUG] Palabra en diccionario: " + intentoActual);
+                aviso.setForeground(Estilo.TEXTO_SUAVE);
+                aviso.setText("No coincide");
             }
         } else {
             System.out.println("[DEBUG] Intento demasiado corto (" + longitud + "/5): " + intentoActual);
