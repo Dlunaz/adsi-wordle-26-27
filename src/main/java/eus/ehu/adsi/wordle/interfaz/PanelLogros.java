@@ -8,7 +8,6 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Cursor;
 import java.sql.SQLException;
-import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -20,7 +19,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 
-import eus.ehu.adsi.wordle.gestores.GestorLogros.Logro;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 
 // Funcionalidad 6
 public class PanelLogros extends PanelBase {
@@ -37,8 +37,9 @@ public class PanelLogros extends PanelBase {
         GridBagConstraints restricciones = new GridBagConstraints();
 
         try {
-            List<Logro> logros = ventana.getWordle().mostrarLogros();
-            for (Logro logro : logros) {
+            JsonArray logros = ventana.getWordle().mostrarLogros();
+            for (int i = 0; i < logros.size(); i++) {
+                JsonObject logro = logros.get(i).getAsJsonObject();
                 fila.add(crearTarjeta(logro));
             }
             if (logros.isEmpty()) {
@@ -91,7 +92,8 @@ public class PanelLogros extends PanelBase {
         return icono;
     }
 
-    private JPanel crearTarjeta(Logro logro) {
+    private JPanel crearTarjeta(JsonObject logro) {
+        String nombreLogro = logro.get("nombre").getAsString();
         JPanel tarjeta = new JPanel();
         tarjeta.setLayout(new BoxLayout(tarjeta, BoxLayout.Y_AXIS));
         tarjeta.setPreferredSize(new Dimension(230, 230));
@@ -110,12 +112,12 @@ public class PanelLogros extends PanelBase {
             }
         });
 
-        JLabel icono = crearIcono(logro.nombre());
-        JLabel nombre = new JLabel(logro.nombre());
+        JLabel icono = crearIcono(nombreLogro);
+        JLabel nombre = new JLabel(nombreLogro);
         nombre.setFont(Estilo.negrita(18));
         nombre.setForeground(Color.BLACK);
         nombre.setAlignmentX(CENTER_ALIGNMENT);
-        JLabel descripcion = new JLabel("<html>" + logro.descripcion() + "</html>");
+        JLabel descripcion = new JLabel("<html>" + logro.get("descripcion").getAsString() + "</html>");
         descripcion.setFont(Estilo.normal(14));
         descripcion.setHorizontalAlignment(SwingConstants.CENTER);
         descripcion.setAlignmentX(CENTER_ALIGNMENT);
@@ -130,12 +132,13 @@ public class PanelLogros extends PanelBase {
         return tarjeta;
     }
 
-    private void mostrarUsuarios(Logro logro) {
+    private void mostrarUsuarios(JsonObject logro) {
+        String nombreLogro = logro.get("nombre").getAsString();
         try {
-            String[] usuarios = ventana.getWordle().mostrarUsuariosConLogro(logro.nombre());
+            String[] usuarios = ventana.getWordle().mostrarUsuariosConLogro(nombreLogro);
             if (usuarios.length == 0) {
                 JOptionPane.showMessageDialog(this, "Ningún usuario ha conseguido este logro todavía.",
-                        logro.nombre(), JOptionPane.INFORMATION_MESSAGE);
+                        nombreLogro, JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
 
@@ -143,7 +146,7 @@ public class PanelLogros extends PanelBase {
             JScrollPane desplazamiento = new JScrollPane(lista);
             desplazamiento.setPreferredSize(new Dimension(280, 220));
             JOptionPane.showMessageDialog(this, desplazamiento,
-                    "Usuarios con " + logro.nombre(), JOptionPane.INFORMATION_MESSAGE);
+                    "Usuarios con " + nombreLogro, JOptionPane.INFORMATION_MESSAGE);
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "No se pudieron cargar los usuarios: " + e.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);

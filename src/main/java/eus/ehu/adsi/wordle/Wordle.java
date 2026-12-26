@@ -1,10 +1,10 @@
 package eus.ehu.adsi.wordle;
 
 import java.sql.SQLException;
-import java.util.List;
 
 import javax.swing.SwingUtilities;
 
+import com.google.gson.JsonArray;
 import eus.ehu.adsi.wordle.gestores.GestorLogros;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
@@ -51,7 +51,7 @@ public class Wordle {
         return 0;
     }
 
-    public List<GestorLogros.Logro> mostrarLogros() throws SQLException {
+    public JsonArray mostrarLogros() throws SQLException {
         return new GestorLogros().mostrarLogros();
     }
 

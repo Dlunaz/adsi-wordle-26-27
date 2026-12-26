@@ -7,12 +7,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 public class GestorLogros {
-
-    public record Logro(String nombre, String descripcion) {
-    }
 
     public GestorLogros() {
     }
@@ -46,14 +45,17 @@ public class GestorLogros {
         return usuarios.toArray(String[]::new);
     }
 
-    public List<Logro> mostrarLogros() throws SQLException {
-        List<Logro> logros = new ArrayList<>();
+    public JsonArray mostrarLogros() throws SQLException {
+        JsonArray logros = new JsonArray();
         String sql = "SELECT nombre, descripcion FROM Logro ORDER BY rowid";
         try (Connection con = BaseDatos.conectar();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                logros.add(new Logro(rs.getString("nombre"), rs.getString("descripcion")));
+                JsonObject logro = new JsonObject();
+                logro.addProperty("nombre", rs.getString("nombre"));
+                logro.addProperty("descripcion", rs.getString("descripcion"));
+                logros.add(logro);
             }
         }
         return logros;
