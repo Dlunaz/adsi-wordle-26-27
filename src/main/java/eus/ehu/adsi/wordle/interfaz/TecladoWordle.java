@@ -8,8 +8,13 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
+import java.util.function.Consumer;
+
 // Teclado en pantalla debajo del tablero (de momento solo visual)
 public class TecladoWordle extends JPanel {
+
+    private Consumer<String> accionTecla = tecla -> {
+    };
 
     private static final String[][] FILAS = {
             { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P" },
@@ -31,10 +36,16 @@ public class TecladoWordle extends JPanel {
         }
     }
 
+    public void setAccionTecla(Consumer<String> accionTecla) {
+        this.accionTecla = accionTecla;
+    }
+
     private JButton crearTecla(String texto) {
         boolean ancha = texto.length() > 1;
         JButton tecla = new JButton(texto);
+        tecla.setFocusable(false);
         tecla.setFocusPainted(false);
+        tecla.addActionListener(e -> accionTecla.accept(texto));
         tecla.setFont(Estilo.negrita(ancha ? 10 : 14));
         tecla.setForeground(Estilo.TINTA);
         tecla.setBackground(Estilo.TARJETA);
