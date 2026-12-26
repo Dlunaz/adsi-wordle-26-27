@@ -62,6 +62,15 @@ public class PanelClasico extends PanelBase {
                 borrarLetra();
             }
         });
+
+        String comprobar = "comprobar";
+        entrada.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), comprobar);
+        acciones.put(comprobar, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                comprobarIntento();
+            }
+        });
     }
 
     private void registrarLetra(InputMap entrada, ActionMap acciones, char letra) {
@@ -77,6 +86,10 @@ public class PanelClasico extends PanelBase {
     }
 
     private void pulsarTecla(String tecla) {
+        if ("ENTER".equals(tecla)) {
+            comprobarIntento();
+            return;
+        }
         if ("BORRAR".equals(tecla)) {
             borrarLetra();
             return;
@@ -96,6 +109,15 @@ public class PanelClasico extends PanelBase {
         }
         tablero.ponerLetra(0, intentoActual.length(), String.valueOf(letra));
         intentoActual.append(letra);
+    }
+
+    private void comprobarIntento() {
+        int longitud = intentoActual.length();
+        if (longitud == tablero.getColumnas()) {
+            System.out.println("[DEBUG] Intento con 5 letras: " + intentoActual);
+        } else {
+            System.out.println("[DEBUG] Intento demasiado corto (" + longitud + "/5): " + intentoActual);
+        }
     }
 
     private void borrarLetra() {
