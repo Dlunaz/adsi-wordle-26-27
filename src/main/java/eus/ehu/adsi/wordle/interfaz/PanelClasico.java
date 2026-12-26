@@ -2,13 +2,16 @@ package eus.ehu.adsi.wordle.interfaz;
 
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.event.KeyAdapter;
+import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.InputMap;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
 
 // Funcionalidad 2
 public class PanelClasico extends PanelBase {
@@ -38,35 +41,39 @@ public class PanelClasico extends PanelBase {
         contenido.add(teclado);
         contenido.add(Box.createVerticalGlue());
 
+        registrarTeclado();
         teclado.setAccionTecla(this::pulsarTecla);
+    }
 
-        setFocusable(true);
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyTyped(KeyEvent e) {
-                pulsarTecla(String.valueOf(e.getKeyChar()));
-                e.consume();
-            }
+    private void registrarTeclado() {
+        InputMap entrada = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap acciones = getActionMap();
 
+        for (char letra = 'A'; letra <= 'Z'; letra++) {
+            registrarLetra(entrada, acciones, letra);
+        }
+        registrarLetra(entrada, acciones, 'Ñ');
+
+        String borrar = "borrar";
+        entrada.put(KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0), borrar);
+        acciones.put(borrar, new AbstractAction() {
             @Override
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE) {
-                    borrarLetra();
-                    e.consume();
-                }
-            }
-        });
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                requestFocusInWindow();
+            public void actionPerformed(ActionEvent e) {
+                borrarLetra();
             }
         });
     }
 
-    @Override
-    public void alMostrar() {
-        requestFocusInWindow();
+    private void registrarLetra(InputMap entrada, ActionMap acciones, char letra) {
+        String nombre = "letra-" + letra;
+        entrada.put(KeyStroke.getKeyStroke(Character.toLowerCase(letra)), nombre);
+        entrada.put(KeyStroke.getKeyStroke(letra), nombre);
+        acciones.put(nombre, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                escribirLetra(letra);
+            }
+        });
     }
 
     private void pulsarTecla(String tecla) {
@@ -74,14 +81,21 @@ public class PanelClasico extends PanelBase {
             borrarLetra();
             return;
         }
-        if (tecla == null || tecla.length() != 1 || intentoActual.length() >= tablero.getColumnas()) {
+        if (tecla == null || tecla.length() != 1) {
             return;
         }
         char letra = Character.toUpperCase(tecla.charAt(0));
         if ((letra >= 'A' && letra <= 'Z') || letra == 'Ñ') {
-            tablero.ponerLetra(0, intentoActual.length(), String.valueOf(letra));
-            intentoActual.append(letra);
+            escribirLetra(letra);
         }
+    }
+
+    private void escribirLetra(char letra) {
+        if (intentoActual.length() >= tablero.getColumnas()) {
+            return;
+        }
+        tablero.ponerLetra(0, intentoActual.length(), String.valueOf(letra));
+        intentoActual.append(letra);
     }
 
     private void borrarLetra() {
