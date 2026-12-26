@@ -30,6 +30,8 @@ public class PanelClasico extends PanelBase {
     private final JLabel aviso = new JLabel(" ");
     private final StringBuilder intentoActual = new StringBuilder();
     private String palabraSecreta;
+    private int filaActual;
+    private boolean partidaTerminada;
 
     public PanelClasico(VentanaPrincipal ventana) {
         super(ventana, "Modo clásico");
@@ -79,6 +81,8 @@ public class PanelClasico extends PanelBase {
 
     private void iniciarPartida() {
         palabraSecreta = ventana.getWordle().obtenerPalabra();
+        filaActual = 0;
+        partidaTerminada = false;
         intentoActual.setLength(0);
         aviso.setText(" ");
         tablero.vaciar();
@@ -151,16 +155,20 @@ public class PanelClasico extends PanelBase {
     }
 
     private void escribirLetra(char letra) {
-        if (intentoActual.length() >= tablero.getColumnas()) {
+        if (partidaTerminada || filaActual >= tablero.getFilas()
+                || intentoActual.length() >= tablero.getColumnas()) {
             return;
         }
         aviso.setText(" ");
-        tablero.ponerLetra(0, intentoActual.length(), String.valueOf(letra));
+        tablero.ponerLetra(filaActual, intentoActual.length(), String.valueOf(letra));
         intentoActual.append(letra);
     }
 
     @SuppressWarnings("unchecked")
     private void comprobarIntento() {
+        if (partidaTerminada) {
+            return;
+        }
         int longitud = intentoActual.length();
         if (longitud == tablero.getColumnas()) {
             System.out.println("[DEBUG] Intento 5/5: " + intentoActual);
@@ -170,14 +178,21 @@ public class PanelClasico extends PanelBase {
                 System.out.println("[DEBUG] Palabra fuera de diccionario: " + intentoActual);
                 aviso.setForeground(Estilo.ROJO);
                 aviso.setText("Palabra no válida");
-            } else if (Boolean.TRUE.equals(resultado.get("ganado"))) {
-                System.out.println("[DEBUG] Palabra acertada: " + intentoActual);
-                aviso.setForeground(Estilo.VERDE_OSCURO);
-                aviso.setText("¡Has ganado!");
             } else {
-                System.out.println("[DEBUG] Palabra en diccionario: " + intentoActual);
-                aviso.setForeground(Estilo.TEXTO_SUAVE);
-                aviso.setText("No coincide");
+                // La fila queda fijada; el siguiente intento se escribe en la fila de abajo.
+                String intento = intentoActual.toString();
+                intentoActual.setLength(0);
+                if (Boolean.TRUE.equals(resultado.get("ganado"))) {
+                    System.out.println("[DEBUG] Palabra acertada: " + intento);
+                    aviso.setForeground(Estilo.VERDE_OSCURO);
+                    aviso.setText("¡Has ganado!");
+                    partidaTerminada = true;
+                } else {
+                    System.out.println("[DEBUG] Palabra en diccionario: " + intento);
+                    aviso.setForeground(Estilo.TEXTO_SUAVE);
+                    aviso.setText("No coincide");
+                    filaActual++;
+                }
             }
         } else {
             System.out.println("[DEBUG] Intento demasiado corto (" + longitud + "/5): " + intentoActual);
@@ -185,11 +200,13 @@ public class PanelClasico extends PanelBase {
     }
 
     private void borrarLetra() {
-        if (intentoActual.length() == 0) {
+        if (partidaTerminada || intentoActual.length() == 0) {
             return;
         }
         aviso.setText(" ");
         intentoActual.deleteCharAt(intentoActual.length() - 1);
-        tablero.ponerLetra(0, intentoActual.length(), "");
+        if (filaActual < tablero.getFilas()) {
+            tablero.ponerLetra(filaActual, intentoActual.length(), "");
+        }
     }
 }
