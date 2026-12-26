@@ -197,9 +197,15 @@ public class PanelClasico extends PanelBase {
                     partidaTerminada = true;
                 } else {
                     System.out.println("[DEBUG] Palabra en diccionario: " + intento);
-                    aviso.setForeground(Estilo.TEXTO_SUAVE);
-                    aviso.setText("No coincide");
                     filaActual++;
+                    if (filaActual >= tablero.getFilas()) {
+                        partidaTerminada = true;
+                        aviso.setForeground(Estilo.ROJO);
+                        aviso.setText("¡Has perdido! La palabra era " + palabraSecreta);
+                    } else {
+                        aviso.setForeground(Estilo.TEXTO_SUAVE);
+                        aviso.setText("No coincide");
+                    }
                 }
             }
         } else {
