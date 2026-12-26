@@ -4,6 +4,7 @@ import java.sql.SQLException;
 
 import javax.swing.SwingUtilities;
 
+import eus.ehu.adsi.wordle.gestores.GestorPartida;
 import eus.ehu.adsi.wordle.gestores.GestorRankings;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
@@ -15,6 +16,7 @@ import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 public class Wordle {
 
     private final GestorRankings gestorRankings = new GestorRankings();
+    private final GestorPartida gestorPartida = new GestorPartida();
 
     public Wordle() {
     }
@@ -44,7 +46,7 @@ public class Wordle {
     }
 
     public Object jugarPartida(String palabra, String intento) {
-        return null;
+        return gestorPartida.comprobarPalabra(palabra, intento);
     }
 
     public void inicializarTimer() {

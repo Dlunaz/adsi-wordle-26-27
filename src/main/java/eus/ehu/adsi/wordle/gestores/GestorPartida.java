@@ -2,6 +2,8 @@ package eus.ehu.adsi.wordle.gestores;
 
 public class GestorPartida {
 
+    private final GestorPalabra gestorPalabra = new GestorPalabra();
+
     public GestorPartida() {
     }
 
@@ -11,7 +13,7 @@ public class GestorPartida {
     }
 
     public Object comprobarPalabra(String palabra, String intento) {
-        return null;
+        return gestorPalabra.comprobarPalabra(palabra, intento);
     }
 
     public void iniciarTimer() {
