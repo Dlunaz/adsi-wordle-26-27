@@ -1,18 +1,28 @@
 package eus.ehu.adsi.wordle.interfaz;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
-import java.util.function.Consumer;
-
-// Teclado en pantalla debajo del tablero (de momento solo visual)
+// Teclado en pantalla debajo del tablero
 public class TecladoWordle extends JPanel {
 
+    private static final Color COLOR_VERDE = Estilo.VERDE;
+    private static final Color COLOR_AMARILLO = new Color(0xFFD63D);
+    private static final Color COLOR_GRIS = new Color(0x535B5B);
+
+    private final Map<String, JButton> botones = new HashMap<>();
+    private final Map<String, Integer> estados = new HashMap<>();
     private Consumer<String> accionTecla = tecla -> {
     };
 
@@ -40,6 +50,51 @@ public class TecladoWordle extends JPanel {
         this.accionTecla = accionTecla;
     }
 
+    // Colores: 2 verde, 1 amarillo, 0 gris. Cada letra conserva su mejor estado.
+    public void pintarIntento(String intento, List<Integer> colores) {
+        if (intento == null || colores == null) {
+            return;
+        }
+        String normalizado = intento.toUpperCase(Locale.ROOT);
+        int total = Math.min(normalizado.length(), colores.size());
+        for (int i = 0; i < total; i++) {
+            Integer color = colores.get(i);
+            if (color != null) {
+                aplicarColor(String.valueOf(normalizado.charAt(i)), color);
+            }
+        }
+    }
+
+    private void aplicarColor(String letra, int color) {
+        Integer anterior = estados.get(letra);
+        if (anterior != null && anterior >= color) {
+            return;
+        }
+        JButton boton = botones.get(letra);
+        if (boton == null) {
+            return;
+        }
+        estados.put(letra, color);
+        if (color == 2) {
+            boton.setBackground(COLOR_VERDE);
+            boton.setForeground(Estilo.TINTA);
+        } else if (color == 1) {
+            boton.setBackground(COLOR_AMARILLO);
+            boton.setForeground(Estilo.TINTA);
+        } else if (color == 0) {
+            boton.setBackground(COLOR_GRIS);
+            boton.setForeground(Estilo.TARJETA);
+        }
+    }
+
+    public void reiniciar() {
+        estados.clear();
+        for (JButton boton : botones.values()) {
+            boton.setBackground(Estilo.TARJETA);
+            boton.setForeground(Estilo.TINTA);
+        }
+    }
+
     private JButton crearTecla(String texto) {
         boolean ancha = texto.length() > 1;
         JButton tecla = new JButton(texto);
@@ -55,6 +110,9 @@ public class TecladoWordle extends JPanel {
         tecla.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Estilo.TINTA, 2),
                 BorderFactory.createEmptyBorder(4, 4, 4, 4)));
+        if (texto.length() == 1) {
+            botones.put(texto, tecla);
+        }
         return tecla;
     }
 }

@@ -87,6 +87,7 @@ public class PanelClasico extends PanelBase {
         intentoActual.setLength(0);
         aviso.setText(" ");
         tablero.vaciar();
+        teclado.reiniciar();
         if (palabraSecreta == null) {
             aviso.setText("No se pudo cargar la palabra");
             return;
@@ -187,6 +188,7 @@ public class PanelClasico extends PanelBase {
                 tablero.pintarFila(filaActual, colores);
                 // La fila queda fijada; el siguiente intento se escribe en la fila de abajo.
                 String intento = intentoActual.toString();
+                teclado.pintarIntento(intento, colores);
                 intentoActual.setLength(0);
                 if (Boolean.TRUE.equals(resultado.get("ganado"))) {
                     System.out.println("[DEBUG] Palabra acertada: " + intento);
