@@ -16,7 +16,7 @@ public class TableroWordle extends JPanel {
     private final int columnas;
 
     public TableroWordle(int filas, int columnas) {
-        super(new GridLayout(filas, columnas, 8, 8));
+        super(new GridLayout(filas, columnas, 6, 6));
         this.filas = filas;
         this.columnas = columnas;
         this.casillas = new JLabel[filas][columnas];
@@ -32,7 +32,8 @@ public class TableroWordle extends JPanel {
 
     private JLabel crearCasilla() {
         JLabel casilla = new JLabel("", SwingConstants.CENTER);
-        casilla.setPreferredSize(new Dimension(55, 55));
+        casilla.setPreferredSize(new Dimension(46, 46));
+        casilla.setMinimumSize(new Dimension(46, 46));
         casilla.setOpaque(true);
         casilla.setBackground(Estilo.TARJETA);
         casilla.setForeground(Estilo.TINTA);
