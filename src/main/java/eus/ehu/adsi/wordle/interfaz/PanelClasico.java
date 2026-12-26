@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.AbstractAction;
@@ -179,6 +180,11 @@ public class PanelClasico extends PanelBase {
                 aviso.setForeground(Estilo.ROJO);
                 aviso.setText("Palabra no válida");
             } else {
+                System.out.println("[DEBUG] Colores (0 gris, 1 amarillo, 2 verde): "
+                        + resultado.get("resumenIntentoColor"));
+                @SuppressWarnings("unchecked")
+                List<Integer> colores = (List<Integer>) resultado.get("resumenIntentoColor");
+                tablero.pintarFila(filaActual, colores);
                 // La fila queda fijada; el siguiente intento se escribe en la fila de abajo.
                 String intento = intentoActual.toString();
                 intentoActual.setLength(0);
