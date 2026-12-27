@@ -8,6 +8,9 @@ import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
+import com.google.gson.JsonObject;
+import eus.ehu.adsi.wordle.gestores.GestorUsuarios;
+
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
 public class Wordle {
 
@@ -108,7 +111,32 @@ public class Wordle {
     }
 
     public int identificar(String username, String pwd) {
-        return 0;
+
+        Sesion.cerrar();
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        JsonObject datosLogin =
+                gestor.obtenerDatosIdentificacion(username, pwd);
+
+        int codigo = datosLogin.get("codigo").getAsInt();
+
+        if (codigo == 1 || codigo == 2) {
+
+            Sesion.iniciar(
+                    datosLogin.get("idUsuario").getAsInt(),
+                    username,
+                    datosLogin.get("admin").getAsBoolean()
+            );
+
+        } else if (codigo == 3) {
+
+            Sesion.prepararCambio(
+                    datosLogin.get("idUsuario").getAsInt()
+            );
+        }
+
+        return codigo;
     }
 
     public int recordarContrasena(String mail) {
@@ -120,7 +148,22 @@ public class Wordle {
     }
 
     public int cambiarContrasenaTemporal(int idUsuario, String pwdNueva) {
-        return 0;
+
+        Integer pendiente = Sesion.getIdCambioPendiente();
+
+        if (pendiente == null || pendiente != idUsuario) {
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        int codigo = gestor.cambiarContrasenaTemporal(idUsuario, pwdNueva);
+
+        if (codigo == 1) {
+            Sesion.cerrar();
+        }
+
+        return codigo;
     }
 
     public Object obtenerPerfil(int idUsuario) {
