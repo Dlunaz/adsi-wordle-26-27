@@ -104,6 +104,14 @@ public class BaseDatos {
                     idUsuario    INTEGER NOT NULL REFERENCES Usuario(id),
                     contraseña   TEXT    NOT NULL
                 )""");
+            
+            st.execute("""
+                INSERT OR IGNORE INTO Logro (nombre, descripcion) VALUES
+                    ('Primera Victoria', 'Gana tu primera partida'),
+                    ('Racha de Fuego', 'Consigue una racha de 10 victorias'),
+                    ('A la Primera', 'Acierta la palabra en el primer intento'),
+                    ('Centenario', 'Juega 100 partidas')
+                """);
         }
     }
 }
