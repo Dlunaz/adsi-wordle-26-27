@@ -9,6 +9,7 @@ import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import eus.ehu.adsi.wordle.gestores.GestorUsuarios;
 
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
@@ -252,12 +253,31 @@ public class Wordle {
         return codigo;
     }
 
-    public Object obtenerUsuarios() {
-        return null;
-    }
+    public JsonObject obtenerUsuarios() {
 
-    public int desactivarUsuario(int idObjetivo) {
-        return 0;
+            if (!Sesion.estaIdentificado() || !Sesion.esAdmin()) {
+
+                JsonObject resultado = new JsonObject();
+                resultado.addProperty("codigo", 0);
+                resultado.add("usuarios", new JsonArray());
+
+                return resultado;
+            }
+
+            GestorUsuarios gestor = new GestorUsuarios();
+
+            return gestor.obtenerUsuarios();
+        }
+
+        public int desactivarUsuario(int idObjetivo) {
+
+        if (!Sesion.estaIdentificado() || !Sesion.esAdmin()) {
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        return gestor.desactivarUsuario(idObjetivo);
     }
 
     public void crearReto(int idCreador, String destinatario, String palabra, int nMaxIntentos,

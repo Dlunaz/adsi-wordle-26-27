@@ -8,6 +8,8 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
+import eus.ehu.adsi.wordle.Sesion;
 
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
@@ -791,12 +793,161 @@ public class GestorUsuarios {
         }
     }
 
-    public Object obtenerUsuarios() {
-        return null;
+    public JsonObject obtenerUsuarios() {
+
+        JsonObject resultado = new JsonObject();
+        JsonArray usuarios = new JsonArray();
+
+        resultado.addProperty("codigo", 0);
+        resultado.add("usuarios", usuarios);
+
+        if (!Sesion.estaIdentificado() || !Sesion.esAdmin()) {
+            return resultado;
+        }
+
+        // La lista solo se obtiene si la cuenta administradora sigue activa
+
+        String sql = """
+            SELECT id, nombreusuario, mail, admin, activo
+            FROM Usuario
+            WHERE EXISTS (
+                SELECT 1 FROM Usuario
+                WHERE id = ? AND admin = 1 AND activo = 1
+                AND debeCambiarContraseña = 0
+            )
+            ORDER BY nombreusuario""";
+
+        try (Connection con = BaseDatos.conectar();
+            PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, Sesion.getIdUsuario());
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    JsonObject usuario = new JsonObject();
+
+                    usuario.addProperty("id", rs.getInt("id"));
+                    usuario.addProperty("username", rs.getString("nombreusuario"));
+                    usuario.addProperty("mail", rs.getString("mail"));
+                    usuario.addProperty("admin", rs.getBoolean("admin"));
+                    usuario.addProperty("activo", rs.getBoolean("activo"));
+
+                    usuarios.add(usuario);
+                }
+            }
+
+            // Si el administrador es válido, al menos estará su propia cuenta
+
+            if (usuarios.size() > 0) {
+                resultado.addProperty("codigo", 1);
+            }
+
+        } catch (SQLException e) {
+
+            System.err.println("Error al obtener los usuarios: " + e.getMessage());
+
+            resultado = new JsonObject();
+            resultado.addProperty("codigo", 0);
+            resultado.add("usuarios", new JsonArray());
+        }
+
+        return resultado;
     }
 
     public int desactivarUsuario(int idObjetivo) {
-        return 0;
+
+        if (!Sesion.estaIdentificado() || !Sesion.esAdmin()) {
+            return 0;
+        }
+
+        try (Connection con = BaseDatos.conectar()) {
+
+            con.setAutoCommit(false);
+
+            try {
+
+                // Comprobar que el administrador sigue teniendo permiso
+
+                String sql = """
+                    SELECT id FROM Usuario
+                    WHERE id = ? AND admin = 1 AND activo = 1
+                    AND debeCambiarContraseña = 0""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setInt(1, Sesion.getIdUsuario());
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+                            con.rollback();
+                            return 0;
+                        }
+                    }
+                }
+
+                // Consultar el usuario que se quiere desactivar
+
+                sql = """
+                    SELECT admin, activo FROM Usuario
+                    WHERE id = ?""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setInt(1, idObjetivo);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+                            con.rollback();
+                            return 2;
+                        }
+
+                        if (rs.getBoolean("admin")) {
+                            con.rollback();
+                            return 3;
+                        }
+
+                        if (!rs.getBoolean("activo")) {
+                            con.rollback();
+                            return 4;
+                        }
+                    }
+                }
+
+                // Desactivar la cuenta sin eliminar sus datos
+
+                sql = """
+                    UPDATE Usuario
+                    SET activo = 0
+                    WHERE id = ? AND admin = 0 AND activo = 1""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setInt(1, idObjetivo);
+
+                    if (ps.executeUpdate() != 1) {
+                        con.rollback();
+                        return 0;
+                    }
+                }
+
+                con.commit();
+                return 1;
+
+            } catch (SQLException e) {
+
+                con.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+
+            System.err.println("Error al desactivar el usuario: " + e.getMessage());
+            return 0;
+        }
     }
 
     private boolean verificarHash(String pwd, String hash) {
