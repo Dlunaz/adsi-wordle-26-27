@@ -116,7 +116,136 @@ public class PanelPerfil extends PanelBase {
             // Botones
 
             JButton modificar = new JButton("Modificar datos personales");
-            modificar.setEnabled(false); // Se activará en el siguiente CU
+
+            modificar.addActionListener(e -> {
+
+                // Reutilizar los datos del perfil que ya está abierto
+
+                JTextField usuarioEdicion = new JTextField(username.getText(), 22);
+                JTextField correoEdicion = new JTextField(mail.getText(), 22);
+                JTextField nombreEdicion = new JTextField(nombre.getText(), 22);
+                JTextField apellidosEdicion = new JTextField(apellidos.getText(), 22);
+
+                // La edición de estos campos se activará en el siguiente CU
+
+                usuarioEdicion.setEditable(false);
+                correoEdicion.setEditable(false);
+                nombreEdicion.setEditable(false);
+                apellidosEdicion.setEditable(false);
+
+                JPanel formularioEdicion =
+                        new JPanel(new GridLayout(0, 2, 10, 10));
+
+                formularioEdicion.add(new JLabel("Nombre de usuario"));
+                formularioEdicion.add(usuarioEdicion);
+
+                formularioEdicion.add(new JLabel("Correo electrónico"));
+                formularioEdicion.add(correoEdicion);
+
+                formularioEdicion.add(new JLabel("Nombre"));
+                formularioEdicion.add(nombreEdicion);
+
+                formularioEdicion.add(new JLabel("Apellidos"));
+                formularioEdicion.add(apellidosEdicion);
+
+                String[] opcionesEdicion = {"Cambiar contraseña", "Volver"};
+
+                while (true) {
+
+                    int opcionEdicion = JOptionPane.showOptionDialog(
+                            ventana, formularioEdicion,
+                            "Modificar datos personales",
+                            JOptionPane.DEFAULT_OPTION,
+                            JOptionPane.PLAIN_MESSAGE,
+                            null, opcionesEdicion, opcionesEdicion[0]);
+
+                    if (opcionEdicion != 0) {
+                        return;
+                    }
+
+                    // Formulario para cambiar la contraseña
+
+                    JPasswordField actual = new JPasswordField(22);
+                    JPasswordField nueva = new JPasswordField(22);
+                    JPasswordField confirmacion = new JPasswordField(22);
+
+                    JPanel formularioCambio =
+                            new JPanel(new GridLayout(0, 1, 0, 10));
+
+                    formularioCambio.add(new JLabel("Contraseña actual"));
+                    formularioCambio.add(actual);
+
+                    formularioCambio.add(new JLabel("Nueva contraseña"));
+                    formularioCambio.add(nueva);
+
+                    formularioCambio.add(new JLabel("Confirmar nueva contraseña"));
+                    formularioCambio.add(confirmacion);
+
+                    String[] opcionesCambio = {"Guardar", "Cancelar"};
+
+                    while (true) {
+
+                        int opcionCambio = JOptionPane.showOptionDialog(
+                                ventana, formularioCambio,
+                                "Cambiar contraseña",
+                                JOptionPane.DEFAULT_OPTION,
+                                JOptionPane.PLAIN_MESSAGE,
+                                null, opcionesCambio, opcionesCambio[0]);
+
+                        if (opcionCambio != 0) {
+                            break;
+                        }
+
+                        String pwdActual = new String(actual.getPassword());
+                        String pwdNueva = new String(nueva.getPassword());
+                        String pwdConfirmada = new String(confirmacion.getPassword());
+
+                        // Validar los campos antes de llamar a Wordle
+
+                        if (pwdActual.isBlank() || pwdNueva.isBlank()
+                                || pwdConfirmada.isBlank()) {
+
+                            JOptionPane.showMessageDialog(
+                                    ventana, "Rellena todos los campos.");
+                            continue;
+                        }
+
+                        if (!pwdNueva.equals(pwdConfirmada)) {
+
+                            JOptionPane.showMessageDialog(
+                                    ventana, "Las contraseñas no coinciden.");
+                            continue;
+                        }
+
+                        int codigo = ventana.getWordle()
+                                .cambiarContrasena(idUsuario, pwdActual, pwdNueva);
+
+                        if (codigo == 1) {
+
+                            JOptionPane.showMessageDialog(
+                                    ventana, "Contraseña modificada correctamente.");
+
+                            return;
+                        }
+
+                        // Mostrar el error correspondiente
+
+                        String texto;
+
+                        if (codigo == 2) {
+                            texto = "La contraseña actual es incorrecta.";
+                        } else if (codigo == 3) {
+                            texto = "La nueva contraseña es igual a la actual.";
+                        } else if (codigo == 4) {
+                            texto = "La contraseña ya ha sido utilizada anteriormente.";
+                        } else {
+                            texto = "No se ha podido cambiar la contraseña.";
+                        }
+
+                        JOptionPane.showMessageDialog(ventana, texto);
+                    }
+                }
+            });
 
             JButton volver = new JButton("Volver");
 

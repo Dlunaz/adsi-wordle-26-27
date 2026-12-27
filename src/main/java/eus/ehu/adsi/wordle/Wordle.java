@@ -217,7 +217,16 @@ public class Wordle {
     }
 
     public int cambiarContrasena(int idUsuario, String pwdActual, String pwdNueva) {
-        return 0;
+
+        if (!Sesion.estaIdentificado()
+                || Sesion.getIdUsuario() != idUsuario) {
+
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        return gestor.cambiarContrasena(idUsuario, pwdActual, pwdNueva);
     }
 
     public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre,

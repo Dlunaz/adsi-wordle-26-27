@@ -553,7 +553,141 @@ public class GestorUsuarios {
     }
 
     public int cambiarContrasena(int idUsuario, String pwdActual, String pwdNueva) {
-        return 0;
+
+        if (pwdNueva == null || pwdNueva.isBlank()) {
+            return 0;
+        }
+
+        try (Connection con = BaseDatos.conectar()) {
+
+            con.setAutoCommit(false);
+
+            try {
+
+                // Recuperar la contraseña actual y comprobar la cuenta
+
+                String sql = """
+                    SELECT contraseña, activo, debeCambiarContraseña
+                    FROM Usuario
+                    WHERE id = ?""";
+
+                String hashActual;
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setInt(1, idUsuario);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next() || !rs.getBoolean("activo")
+                                || rs.getBoolean("debeCambiarContraseña")) {
+
+                            con.rollback();
+                            return 0;
+                        }
+
+                        hashActual = rs.getString("contraseña");
+                    }
+                }
+
+                // Comprobar la contraseña actual
+
+                if (!verificarHash(pwdActual, hashActual)) {
+                    con.rollback();
+                    return 2;
+                }
+
+                // La nueva contraseña no puede ser igual a la actual
+
+                if (verificarHash(pwdNueva, hashActual)) {
+                    con.rollback();
+                    return 3;
+                }
+
+                // Comprobar las contraseñas utilizadas anteriormente
+
+                sql = """
+                    SELECT contraseña FROM ContraseñaAntigua
+                    WHERE idUsuario = ?
+                    ORDER BY fechaCambio DESC""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setInt(1, idUsuario);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        while (rs.next()) {
+
+                            if (verificarHash(pwdNueva,
+                                    rs.getString("contraseña"))) {
+
+                                con.rollback();
+                                return 4;
+                            }
+                        }
+                    }
+                }
+
+                // Generar el hash de la nueva contraseña
+
+                String hashNueva = hashSeguro(pwdNueva);
+
+                // Guardar el hash actual en el historial
+
+                sql = """
+                    INSERT INTO ContraseñaAntigua
+                        (fechaCambio, idUsuario, contraseña)
+                    VALUES (datetime('now', 'localtime'), ?, ?)""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setInt(1, idUsuario);
+                    ps.setString(2, hashActual);
+
+                    if (ps.executeUpdate() != 1) {
+                        con.rollback();
+                        return 0;
+                    }
+                }
+
+                // Actualizar la contraseña del usuario
+
+                sql = """
+                    UPDATE Usuario
+                    SET contraseña = ?, debeCambiarContraseña = 0
+                    WHERE id = ? AND activo = 1
+                    AND debeCambiarContraseña = 0
+                    AND contraseña = ?""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, hashNueva);
+                    ps.setInt(2, idUsuario);
+                    ps.setString(3, hashActual);
+
+                    if (ps.executeUpdate() != 1) {
+                        con.rollback();
+                        return 0;
+                    }
+                }
+
+                // Confirmar las dos escrituras
+
+                con.commit();
+                return 1;
+
+            } catch (SQLException | IllegalStateException e) {
+
+                con.rollback();
+                throw e;
+            }
+
+        } catch (SQLException | IllegalStateException e) {
+
+            System.err.println("Error al cambiar la contraseña: " + e.getMessage());
+            return 0;
+        }
     }
 
     public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre,
