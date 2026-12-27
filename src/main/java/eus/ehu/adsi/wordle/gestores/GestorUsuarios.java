@@ -80,8 +80,135 @@ public class GestorUsuarios {
         return datosLogin;
     }
 
-    public Object recordarContrasena(String mail) {
-        return null;
+    public JsonObject recordarContrasena(String mail) {
+
+        JsonObject resultado = new JsonObject();
+        resultado.addProperty("correoEnviado", false);
+        resultado.addProperty("errorTecnico", false);
+
+        if (mail == null || mail.isBlank()) {
+            return resultado;
+        }
+
+        try (Connection con = BaseDatos.conectar()) {
+
+            con.setAutoCommit(false);
+
+            try {
+
+                // Buscar el usuario por su correo electrónico
+
+                String sql = """
+                    SELECT id, activo, contraseña
+                    FROM Usuario
+                    WHERE mail = ?""";
+
+                int idUsuario;
+                String hashActual;
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, mail);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next() || !rs.getBoolean("activo")) {
+                            con.rollback();
+                            return resultado;
+                        }
+
+                        idUsuario = rs.getInt("id");
+                        hashActual = rs.getString("contraseña");
+
+                        // Comprobar que el correo no corresponde a varias cuentas
+
+                        if (rs.next()) {
+                            con.rollback();
+                            return resultado;
+                        }
+                    }
+                }
+
+                // Generar una contraseña temporal aleatoria
+
+                byte[] aleatorio = new byte[16];
+                new SecureRandom().nextBytes(aleatorio);
+
+                String pwdTemporal = Base64.getUrlEncoder()
+                        .withoutPadding().encodeToString(aleatorio);
+
+                String hashTemporal = hashSeguro(pwdTemporal);
+
+                // Guardar la contraseña actual en el historial
+
+                sql = """
+                    INSERT INTO ContraseñaAntigua
+                        (fechaCambio, idUsuario, contraseña)
+                    VALUES (datetime('now', 'localtime'), ?, ?)""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setInt(1, idUsuario);
+                    ps.setString(2, hashActual);
+
+                    if (ps.executeUpdate() != 1) {
+                        throw new SQLException(
+                                "No se pudo guardar el historial");
+                    }
+                }
+
+                // Actualizar la contraseña temporal
+
+                sql = """
+                    UPDATE Usuario
+                    SET contraseña = ?, debeCambiarContraseña = 1
+                    WHERE id = ? AND activo = 1 AND contraseña = ?""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, hashTemporal);
+                    ps.setInt(2, idUsuario);
+                    ps.setString(3, hashActual);
+
+                    if (ps.executeUpdate() != 1) {
+                        throw new SQLException(
+                                "No se pudo actualizar la contraseña");
+                    }
+                }
+
+                // Enviar el correo con la contraseña temporal
+
+                if (!enviarContrasenaTemporal(mail, pwdTemporal)) {
+
+                    con.rollback();
+
+                    resultado.addProperty("errorTecnico", true);
+
+                    return resultado;
+                }
+
+                // Confirmar las operaciones
+
+                con.commit();
+
+                resultado.addProperty("correoEnviado", true);
+
+            } catch (SQLException | IllegalStateException e) {
+
+                con.rollback();
+                throw e;
+            }
+
+        } catch (SQLException | IllegalStateException e) {
+
+            System.err.println(
+                    "Error al recuperar la contraseña: " + e.getMessage());
+
+            resultado.addProperty("correoEnviado", false);
+            resultado.addProperty("errorTecnico", true);
+        }
+
+        return resultado;
     }
 
     public Object registrarUsuario(String username, String mail, String nombre, String apellidos, String pwd) {
@@ -300,5 +427,27 @@ public class GestorUsuarios {
         } finally {
             spec.clearPassword();
         }
+    }
+
+    private boolean enviarContrasenaTemporal(String mail, String pwdTemporal) {
+        System.out.println("Modo de prueba: " 
+        + Boolean.getBoolean("wordle.correoPruebas"));
+        System.out.println("Dominio de prueba válido: "
+        + mail.endsWith("@example.invalid"));
+
+        // Envío simulado (muestra la contraseña temporal en la terminal)
+
+        if (!Boolean.getBoolean("wordle.correoPruebas")
+                || !mail.endsWith("@example.invalid")) {
+
+            return false;
+        }
+
+        System.out.println("----- CORREO SIMULADO (PRUEBAS) -----");
+        System.out.println("Destinatario: " + mail);
+        System.out.println("Contraseña temporal: " + pwdTemporal);
+        System.out.println("------------------------------------");
+
+        return true;
     }
 }

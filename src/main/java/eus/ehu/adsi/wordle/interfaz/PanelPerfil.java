@@ -44,6 +44,7 @@ public class PanelPerfil extends PanelBase {
             JPasswordField contrasena = new JPasswordField(22);
 
             JButton entrar = new JButton("Entrar");
+            JButton recordar = new JButton("He olvidado mi contraseña");
 
             JLabel mensaje = new JLabel(" ");
             mensaje.setForeground(Estilo.ROJO);
@@ -54,6 +55,7 @@ public class PanelPerfil extends PanelBase {
             formulario.add(new JLabel("Contraseña"));
             formulario.add(contrasena);
             formulario.add(entrar);
+            formulario.add(recordar);
             formulario.add(mensaje);
 
             entrar.addActionListener(e -> {
@@ -157,6 +159,73 @@ public class PanelPerfil extends PanelBase {
                 } else {
 
                     mensaje.setText("Credenciales no válidas.");
+                }
+            });
+
+            recordar.addActionListener(e -> {
+
+                JTextField correo = new JTextField(25);
+
+                JPanel formularioRecuperacion =
+                        new JPanel(new GridLayout(0, 1, 0, 10));
+
+                formularioRecuperacion.add(new JLabel("Correo electrónico"));
+                formularioRecuperacion.add(correo);
+
+                String[] opciones = {"Enviar", "Volver al login"};
+
+                while (true) {
+
+                    int opcion = JOptionPane.showOptionDialog(
+                            ventana,
+                            formularioRecuperacion,
+                            "Recordar contraseña",
+                            JOptionPane.DEFAULT_OPTION,
+                            JOptionPane.PLAIN_MESSAGE,
+                            null,
+                            opciones,
+                            opciones[0]
+                    );
+
+                    if (opcion != 0) {
+                        return;
+                    }
+
+                    String mail = correo.getText().trim();
+
+                    if (mail.isEmpty()) {
+
+                        JOptionPane.showMessageDialog(
+                                ventana, "Introduce tu correo electrónico.");
+
+                        continue;
+                    }
+
+                    int codigo = ventana.getWordle().recordarContrasena(mail);
+
+                    String texto;
+
+                    if (codigo == 1) {
+
+                        texto = "Si el correo está registrado y activo, recibirás instrucciones.";
+
+                    } else {
+
+                        texto = "No se ha podido procesar la solicitud. Inténtalo más tarde.";
+                    }
+
+                    JOptionPane.showOptionDialog(
+                            ventana,
+                            texto,
+                            "Recordar contraseña",
+                            JOptionPane.DEFAULT_OPTION,
+                            JOptionPane.INFORMATION_MESSAGE,
+                            null,
+                            new String[]{"Volver al login"},
+                            "Volver al login"
+                    );
+
+                    return;
                 }
             });
 

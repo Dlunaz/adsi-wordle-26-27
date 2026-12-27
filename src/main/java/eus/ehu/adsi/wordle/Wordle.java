@@ -20,6 +20,7 @@ public class Wordle {
     // Arranque de la aplicación
     public static void main(String[] args) throws SQLException {
         // Inicializa la base de datos
+ //       System.setProperty("wordle.correoPruebas", "true"); // Para simulación
         BaseDatos.inicializar();
         // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
         // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
@@ -140,7 +141,18 @@ public class Wordle {
     }
 
     public int recordarContrasena(String mail) {
-        return 0;
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        JsonObject resultado = gestor.recordarContrasena(mail);
+
+        System.out.println("Resultado de recuperación: " + resultado);
+
+        if (resultado.get("errorTecnico").getAsBoolean()) {
+            return 0;
+        }
+
+        return 1;
     }
 
     public int registrarUsuario(String username, String mail, String nombre, String apellidos, String pwd) {
