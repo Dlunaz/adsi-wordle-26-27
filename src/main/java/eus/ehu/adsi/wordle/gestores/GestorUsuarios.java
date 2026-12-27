@@ -690,9 +690,105 @@ public class GestorUsuarios {
         }
     }
 
-    public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre,
-            String apellidos) {
-        return 0;
+    public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre, String apellidos) {
+
+        // Aplicar las mismas validaciones que en Registrarse
+
+        if (username == null || username.isBlank()
+                || mail == null || !mail.trim().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
+                || nombre == null || nombre.isBlank()
+                || apellidos == null || apellidos.isBlank()) {
+
+            return 0;
+        }
+
+        username = username.trim();
+        mail = mail.trim();
+        nombre = nombre.trim();
+        apellidos = apellidos.trim();
+
+        try (Connection con = BaseDatos.conectar()) {
+
+            con.setAutoCommit(false);
+
+            try {
+
+                // Comprobar si el nombre de usuario pertenece a otra cuenta
+
+                String sql = """
+                    SELECT id FROM Usuario
+                    WHERE nombreusuario = ? AND id <> ?""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, username);
+                    ps.setInt(2, idUsuario);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+                            con.rollback();
+                            return 2;
+                        }
+                    }
+                }
+
+                // Comprobar si el correo pertenece a otra cuenta
+
+                sql = """
+                    SELECT id FROM Usuario
+                    WHERE mail = ? AND id <> ?""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, mail);
+                    ps.setInt(2, idUsuario);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+                            con.rollback();
+                            return 3;
+                        }
+                    }
+                }
+
+                // Actualizar únicamente los datos personales
+
+                sql = """
+                    UPDATE Usuario
+                    SET nombreusuario = ?, mail = ?, nombre = ?, apellidos = ?
+                    WHERE id = ? AND activo = 1
+                    AND debeCambiarContraseña = 0""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, username);
+                    ps.setString(2, mail);
+                    ps.setString(3, nombre);
+                    ps.setString(4, apellidos);
+                    ps.setInt(5, idUsuario);
+
+                    if (ps.executeUpdate() != 1) {
+                        con.rollback();
+                        return 0;
+                    }
+                }
+
+                con.commit();
+                return 1;
+
+            } catch (SQLException e) {
+
+                con.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+
+            System.err.println("Error al modificar los datos personales: " + e.getMessage());
+            return 0;
+        }
     }
 
     public Object obtenerUsuarios() {

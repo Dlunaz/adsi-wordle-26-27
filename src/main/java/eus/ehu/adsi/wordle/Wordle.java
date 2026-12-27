@@ -229,9 +229,27 @@ public class Wordle {
         return gestor.cambiarContrasena(idUsuario, pwdActual, pwdNueva);
     }
 
-    public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre,
-            String apellidos) {
-        return 0;
+    public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre, String apellidos) {
+
+        if (!Sesion.estaIdentificado()
+                || Sesion.getIdUsuario() != idUsuario) {
+
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        int codigo = gestor.modificarDatosPersonales(
+                idUsuario, username, mail, nombre, apellidos);
+
+        if (codigo == 1) {
+
+            // Actualizar el nombre de usuario sin cambiar el id ni el rol
+
+            Sesion.iniciar(idUsuario, username.trim(), Sesion.esAdmin());
+        }
+
+        return codigo;
     }
 
     public Object obtenerUsuarios() {

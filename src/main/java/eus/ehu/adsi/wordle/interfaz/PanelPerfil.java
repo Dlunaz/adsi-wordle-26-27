@@ -126,13 +126,6 @@ public class PanelPerfil extends PanelBase {
                 JTextField nombreEdicion = new JTextField(nombre.getText(), 22);
                 JTextField apellidosEdicion = new JTextField(apellidos.getText(), 22);
 
-                // La edición de estos campos se activará en el siguiente CU
-
-                usuarioEdicion.setEditable(false);
-                correoEdicion.setEditable(false);
-                nombreEdicion.setEditable(false);
-                apellidosEdicion.setEditable(false);
-
                 JPanel formularioEdicion =
                         new JPanel(new GridLayout(0, 2, 10, 10));
 
@@ -148,7 +141,7 @@ public class PanelPerfil extends PanelBase {
                 formularioEdicion.add(new JLabel("Apellidos"));
                 formularioEdicion.add(apellidosEdicion);
 
-                String[] opcionesEdicion = {"Cambiar contraseña", "Volver"};
+                String[] opcionesEdicion = {"Guardar cambios", "Cambiar contraseña", "Volver"};
 
                 while (true) {
 
@@ -159,10 +152,72 @@ public class PanelPerfil extends PanelBase {
                             JOptionPane.PLAIN_MESSAGE,
                             null, opcionesEdicion, opcionesEdicion[0]);
 
-                    if (opcionEdicion != 0) {
-                        return;
+                    if (opcionEdicion == 0) {
+
+                        String usernameNuevo = usuarioEdicion.getText().trim();
+                        String mailNuevo = correoEdicion.getText().trim();
+                        String nombreNuevo = nombreEdicion.getText().trim();
+                        String apellidosNuevos = apellidosEdicion.getText().trim();
+
+                        // Comprobar que no hay campos vacíos
+
+                        if (usernameNuevo.isBlank() || mailNuevo.isBlank()
+                                || nombreNuevo.isBlank() || apellidosNuevos.isBlank()) {
+
+                            JOptionPane.showMessageDialog(
+                                    ventana, "Rellena todos los campos.");
+                            continue;
+                        }
+
+                        // Comprobar el formato del correo electrónico
+
+                        if (!mailNuevo.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+
+                            JOptionPane.showMessageDialog(
+                                    ventana, "Introduce un correo electrónico válido.");
+                            continue;
+                        }
+
+                        int codigo = ventana.getWordle().modificarDatosPersonales(
+                                idUsuario, usernameNuevo, mailNuevo,
+                                nombreNuevo, apellidosNuevos);
+
+                        if (codigo == 1) {
+
+                            // Actualizar el perfil que ya está abierto
+
+                            username.setText(usernameNuevo);
+                            mail.setText(mailNuevo);
+                            nombre.setText(nombreNuevo);
+                            apellidos.setText(apellidosNuevos);
+
+                            JOptionPane.showMessageDialog(
+                                    ventana, "Datos personales modificados correctamente.");
+
+                            return;
+                        }
+
+                        // Mostrar el error correspondiente
+
+                        String texto;
+
+                        if (codigo == 2) {
+                            texto = "El nombre de usuario ya está ocupado.";
+                        } else if (codigo == 3) {
+                            texto = "El correo electrónico ya está registrado.";
+                        } else {
+                            texto = "No se han podido modificar los datos personales.";
+                        }
+
+                        JOptionPane.showMessageDialog(ventana, texto);
+
+                        continue;
                     }
 
+                    if (opcionEdicion != 1) {
+                        return;
+                    }
+                    
                     // Formulario para cambiar la contraseña
 
                     JPasswordField actual = new JPasswordField(22);
