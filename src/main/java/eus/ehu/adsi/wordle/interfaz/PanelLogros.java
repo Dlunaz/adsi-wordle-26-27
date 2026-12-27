@@ -22,6 +22,8 @@ import javax.swing.SwingConstants;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
+import eus.ehu.adsi.wordle.Sesion;
+
 // Funcionalidad 6
 public class PanelLogros extends PanelBase {
 
@@ -37,7 +39,9 @@ public class PanelLogros extends PanelBase {
         GridBagConstraints restricciones = new GridBagConstraints();
 
         try {
-            JsonArray logros = ventana.getWordle().mostrarLogros();
+            JsonArray logros = Sesion.estaIdentificado()
+                    ? ventana.getWordle().mostrarLogrosPersonales(Sesion.getIdUsuario())
+                    : ventana.getWordle().mostrarLogros();
             for (int i = 0; i < logros.size(); i++) {
                 JsonObject logro = logros.get(i).getAsJsonObject();
                 fila.add(crearTarjeta(logro));
@@ -121,6 +125,12 @@ public class PanelLogros extends PanelBase {
         descripcion.setFont(Estilo.normal(14));
         descripcion.setHorizontalAlignment(SwingConstants.CENTER);
         descripcion.setAlignmentX(CENTER_ALIGNMENT);
+        JLabel estado = new JLabel(logro.has("fechaObtencion")
+                ? "Conseguido el: " + logro.get("fechaObtencion").getAsString()
+                : "Aún no conseguido");
+        estado.setFont(Estilo.normal(12));
+        estado.setHorizontalAlignment(SwingConstants.CENTER);
+        estado.setAlignmentX(CENTER_ALIGNMENT);
 
         tarjeta.add(Box.createVerticalGlue());
         tarjeta.add(icono);
@@ -128,6 +138,8 @@ public class PanelLogros extends PanelBase {
         tarjeta.add(nombre);
         tarjeta.add(Box.createVerticalStrut(12));
         tarjeta.add(descripcion);
+        tarjeta.add(Box.createVerticalStrut(8));
+        tarjeta.add(estado);
         tarjeta.add(Box.createVerticalGlue());
         return tarjeta;
     }

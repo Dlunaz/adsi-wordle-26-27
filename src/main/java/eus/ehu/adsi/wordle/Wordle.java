@@ -59,12 +59,12 @@ public class Wordle {
         return new GestorLogros().mostrarUsuarios(nombre);
     }
 
-    public Object mostrarLogrosPersonales(int id) {
-        return null;
+    public JsonArray mostrarLogrosPersonales(int id) throws SQLException {
+        return new GestorLogros().mostrarLogrosPersonales(id);
     }
 
-    public Object comprobarLogrosConseguidos(int id) {
-        return null;
+    public JsonArray comprobarLogrosConseguidos() throws SQLException {
+        return new GestorLogros().comprobarLogrosConseguidos();
     }
 
     public Object comprobarDiaria(int idUsuario) {
