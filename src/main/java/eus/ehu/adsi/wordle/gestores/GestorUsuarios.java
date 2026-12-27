@@ -211,8 +211,151 @@ public class GestorUsuarios {
         return resultado;
     }
 
-    public Object registrarUsuario(String username, String mail, String nombre, String apellidos, String pwd) {
-        return null;
+    public JsonObject registrarUsuario(String username, String mail, String nombre, String apellidos, String pwd) {
+
+        JsonObject resultado = new JsonObject();
+        resultado.addProperty("codigo", 0);
+
+        // Comprobar que los datos son válidos
+
+        if (username == null || username.isBlank()
+                || mail == null || !mail.trim().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
+                || nombre == null || nombre.isBlank()
+                || apellidos == null || apellidos.isBlank()
+                || pwd == null || pwd.isBlank()) {
+
+            return resultado;
+        }
+
+        username = username.trim();
+        mail = mail.trim();
+        nombre = nombre.trim();
+        apellidos = apellidos.trim();
+
+        try (Connection con = BaseDatos.conectar()) {
+
+            con.setAutoCommit(false);
+
+            try {
+
+                // Comprobar si el nombre de usuario ya existe
+
+                String sql = """
+                    SELECT id FROM Usuario
+                    WHERE nombreusuario = ?""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, username);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+
+                            con.rollback();
+                            resultado.addProperty("codigo", 2);
+
+                            return resultado;
+                        }
+                    }
+                }
+
+                // Comprobar si el correo electrónico ya existe
+
+                sql = """
+                    SELECT id FROM Usuario
+                    WHERE mail = ?""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, mail);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+
+                            con.rollback();
+                            resultado.addProperty("codigo", 3);
+
+                            return resultado;
+                        }
+                    }
+                }
+
+                // Generar el hash de la contraseña
+
+                String hashPwd = hashSeguro(pwd);
+
+                // Crear el nuevo usuario
+
+                sql = """
+                    INSERT INTO Usuario
+                        (nombreusuario, mail, nombre, apellidos, contraseña,
+                        admin, activo, debeCambiarContraseña, rachaAct, rachaMax)
+                    VALUES (?, ?, ?, ?, ?, 0, 1, 0, 0, 0)""";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, username);
+                    ps.setString(2, mail);
+                    ps.setString(3, nombre);
+                    ps.setString(4, apellidos);
+                    ps.setString(5, hashPwd);
+
+                    if (ps.executeUpdate() != 1) {
+
+                        throw new SQLException(
+                                "No se pudo registrar el usuario");
+                    }
+                }
+
+                // Recuperar el identificador generado
+
+                sql = """
+                    SELECT id FROM Usuario
+                    WHERE nombreusuario = ?""";
+
+                int idNuevo;
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, username);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+
+                            throw new SQLException(
+                                    "No se pudo recuperar el id del usuario");
+                        }
+
+                        idNuevo = rs.getInt("id");
+                    }
+                }
+
+                // Confirmar el registro
+
+                con.commit();
+
+                resultado.addProperty("codigo", 1);
+                resultado.addProperty("id", idNuevo);
+
+            } catch (SQLException | IllegalStateException e) {
+
+                con.rollback();
+                throw e;
+            }
+
+        } catch (SQLException | IllegalStateException e) {
+
+            System.err.println(
+                    "Error al registrar el usuario: " + e.getMessage());
+
+            resultado = new JsonObject();
+            resultado.addProperty("codigo", 0);
+        }
+
+        return resultado;
     }
 
     public int cambiarContrasenaTemporal(int idUsuario, String pwdNueva) {
@@ -430,11 +573,7 @@ public class GestorUsuarios {
     }
 
     private boolean enviarContrasenaTemporal(String mail, String pwdTemporal) {
-        System.out.println("Modo de prueba: " 
-        + Boolean.getBoolean("wordle.correoPruebas"));
-        System.out.println("Dominio de prueba válido: "
-        + mail.endsWith("@example.invalid"));
-
+        
         // Envío simulado (muestra la contraseña temporal en la terminal)
 
         if (!Boolean.getBoolean("wordle.correoPruebas")

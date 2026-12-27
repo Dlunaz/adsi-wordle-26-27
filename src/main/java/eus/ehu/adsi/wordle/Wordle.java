@@ -20,7 +20,7 @@ public class Wordle {
     // Arranque de la aplicación
     public static void main(String[] args) throws SQLException {
         // Inicializa la base de datos
- //       System.setProperty("wordle.correoPruebas", "true"); // Para simulación
+// System.setProperty("wordle.correoPruebas", "true"); // Línea clave para la simulación de envío de correos en pruebas.
         BaseDatos.inicializar();
         // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
         // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
@@ -156,7 +156,28 @@ public class Wordle {
     }
 
     public int registrarUsuario(String username, String mail, String nombre, String apellidos, String pwd) {
-        return 0;
+
+        if (Sesion.estaIdentificado()) {
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        JsonObject resultado = gestor.registrarUsuario(
+                username, mail, nombre, apellidos, pwd);
+
+        int codigo = resultado.get("codigo").getAsInt();
+
+        if (codigo == 1) {
+
+            Sesion.iniciar(
+                    resultado.get("id").getAsInt(),
+                    username.trim(),
+                    false
+            );
+        }
+
+        return codigo;
     }
 
     public int cambiarContrasenaTemporal(int idUsuario, String pwdNueva) {
