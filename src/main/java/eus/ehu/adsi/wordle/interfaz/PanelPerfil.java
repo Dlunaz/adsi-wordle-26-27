@@ -7,6 +7,9 @@ import javax.swing.*;
 
 import eus.ehu.adsi.wordle.Sesion;
 
+import java.awt.BorderLayout;
+import com.google.gson.JsonObject;
+
 // Funcionalidad 1
 public class PanelPerfil extends PanelBase {
 
@@ -23,11 +26,118 @@ public class PanelPerfil extends PanelBase {
 
         if (Sesion.estaIdentificado()) {
 
-            JLabel mensaje = new JLabel(
-                    "Sesión iniciada: " + Sesion.getNombreUsuario());
+            int idUsuario = Sesion.getIdUsuario();
 
-            mensaje.setFont(Estilo.negrita(18));
-            contenido.add(mensaje);
+            JsonObject datosPerfil = ventana.getWordle().obtenerPerfil(idUsuario);
+
+            // Comprobar si la sesión sigue siendo válida
+
+            if (datosPerfil.get("codigo").getAsInt() == 0) {
+
+                JOptionPane.showMessageDialog(
+                        ventana, "La sesión no es válida. Vuelve a identificarte.");
+
+                Sesion.cerrar();
+                ventana.mostrar(VentanaPrincipal.PERFIL);
+                return;
+            }
+
+            JPanel perfil = new JPanel(new GridLayout(0, 2, 12, 8));
+            perfil.setBackground(Estilo.TARJETA);
+            perfil.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+
+            // Datos personales
+
+            JLabel tituloDatos = new JLabel("Datos personales");
+            tituloDatos.setFont(Estilo.negrita(18));
+
+            JTextField username = new JTextField(
+                    datosPerfil.get("username").getAsString(), 22);
+
+            JTextField mail = new JTextField(
+                    datosPerfil.get("mail").getAsString(), 22);
+
+            JTextField nombre = new JTextField(
+                    datosPerfil.get("nombre").getAsString(), 22);
+
+            JTextField apellidos = new JTextField(
+                    datosPerfil.get("apellidos").getAsString(), 22);
+
+            // Los datos se pueden consultar, pero no modificar desde aquí
+
+            username.setEditable(false);
+            mail.setEditable(false);
+            nombre.setEditable(false);
+            apellidos.setEditable(false);
+
+            perfil.add(tituloDatos);
+            perfil.add(new JLabel());
+
+            perfil.add(new JLabel("Nombre de usuario"));
+            perfil.add(username);
+
+            perfil.add(new JLabel("Correo electrónico"));
+            perfil.add(mail);
+
+            perfil.add(new JLabel("Nombre"));
+            perfil.add(nombre);
+
+            perfil.add(new JLabel("Apellidos"));
+            perfil.add(apellidos);
+
+            // Estadísticas personales
+
+            JLabel tituloEstadisticas = new JLabel("Estadísticas personales");
+            tituloEstadisticas.setFont(Estilo.negrita(18));
+
+            perfil.add(tituloEstadisticas);
+            perfil.add(new JLabel());
+
+            perfil.add(new JLabel("Partidas jugadas"));
+            perfil.add(new JLabel(
+                    datosPerfil.get("partidasJugadas").getAsString()));
+
+            perfil.add(new JLabel("Partidas ganadas"));
+            perfil.add(new JLabel(
+                    datosPerfil.get("partidasGanadas").getAsString()));
+
+            perfil.add(new JLabel("Porcentaje de victorias"));
+            perfil.add(new JLabel(String.format("%.2f %%",
+                    datosPerfil.get("pctVictorias").getAsDouble())));
+
+            perfil.add(new JLabel("Racha actual"));
+            perfil.add(new JLabel(
+                    datosPerfil.get("rachaActual").getAsString()));
+
+            perfil.add(new JLabel("Racha máxima"));
+            perfil.add(new JLabel(
+                    datosPerfil.get("rachaMaxima").getAsString()));
+
+            // Botones
+
+            JButton modificar = new JButton("Modificar datos personales");
+            modificar.setEnabled(false); // Se activará en el siguiente CU
+
+            JButton volver = new JButton("Volver");
+
+            volver.addActionListener(e ->
+                    ventana.mostrar(VentanaPrincipal.INICIO));
+
+            perfil.add(modificar);
+            perfil.add(volver);
+
+            // Permitir desplazarse si la ventana es pequeña
+
+            JPanel centroPerfil = new JPanel(
+                    new FlowLayout(FlowLayout.CENTER, 20, 20));
+
+            centroPerfil.add(perfil);
+
+            JScrollPane scroll = new JScrollPane(centroPerfil);
+            scroll.setBorder(BorderFactory.createEmptyBorder());
+
+            contenido.setLayout(new BorderLayout());
+            contenido.add(scroll, BorderLayout.CENTER);
 
         } else {
 

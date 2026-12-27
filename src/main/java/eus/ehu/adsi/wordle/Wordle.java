@@ -199,8 +199,21 @@ public class Wordle {
         return codigo;
     }
 
-    public Object obtenerPerfil(int idUsuario) {
-        return null;
+    public JsonObject obtenerPerfil(int idUsuario) {
+
+        // Comprobar que el usuario está consultando su propio perfil
+
+        if (!Sesion.estaIdentificado()
+                || Sesion.getIdUsuario() != idUsuario) {
+
+            JsonObject resultado = new JsonObject();
+            resultado.addProperty("codigo", 0);
+            return resultado;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        return gestor.obtenerPerfil(idUsuario);
     }
 
     public int cambiarContrasena(int idUsuario, String pwdActual, String pwdNueva) {

@@ -484,8 +484,72 @@ public class GestorUsuarios {
         }
     }
 
-    public Object obtenerPerfil(int idUsuario) {
-        return null;
+    public JsonObject obtenerPerfil(int idUsuario) {
+
+        JsonObject datosPerfil = new JsonObject();
+        datosPerfil.addProperty("codigo", 0);
+
+        String sql = """
+            SELECT u.id, u.nombreusuario, u.mail,
+                COALESCE(u.nombre, '') AS nombre,
+                COALESCE(u.apellidos, '') AS apellidos,
+                u.rachaAct, u.rachaMax,
+                (SELECT COUNT(*) FROM Partida p
+                    WHERE p.id = u.id AND p.ganada IN (0, 1)) AS partidasJugadas,
+                (SELECT COUNT(*) FROM Partida p
+                    WHERE p.id = u.id AND p.ganada = 1) AS partidasGanadas
+            FROM Usuario u
+            WHERE u.id = ? AND u.activo = 1""";
+
+        try (Connection con = BaseDatos.conectar();
+            PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idUsuario);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    int partidasJugadas = rs.getInt("partidasJugadas");
+                    int partidasGanadas = rs.getInt("partidasGanadas");
+
+                    // Calcular el porcentaje de victorias
+
+                    double pctVictorias = 0.0;
+
+                    if (partidasJugadas > 0) {
+                        pctVictorias = 100.0 * partidasGanadas / partidasJugadas;
+                    }
+
+                    // Recuperar los datos personales
+
+                    datosPerfil.addProperty("id", rs.getInt("id"));
+                    datosPerfil.addProperty("username", rs.getString("nombreusuario"));
+                    datosPerfil.addProperty("mail", rs.getString("mail"));
+                    datosPerfil.addProperty("nombre", rs.getString("nombre"));
+                    datosPerfil.addProperty("apellidos", rs.getString("apellidos"));
+
+                    // Recuperar las estadísticas personales
+
+                    datosPerfil.addProperty("partidasJugadas", partidasJugadas);
+                    datosPerfil.addProperty("partidasGanadas", partidasGanadas);
+                    datosPerfil.addProperty("rachaActual", rs.getInt("rachaAct"));
+                    datosPerfil.addProperty("rachaMaxima", rs.getInt("rachaMax"));
+                    datosPerfil.addProperty("pctVictorias", pctVictorias);
+
+                    datosPerfil.addProperty("codigo", 1);
+                }
+            }
+
+        } catch (SQLException e) {
+
+            System.err.println("Error al consultar el perfil: " + e.getMessage());
+
+            datosPerfil = new JsonObject();
+            datosPerfil.addProperty("codigo", 0);
+        }
+
+        return datosPerfil;
     }
 
     public int cambiarContrasena(int idUsuario, String pwdActual, String pwdNueva) {
