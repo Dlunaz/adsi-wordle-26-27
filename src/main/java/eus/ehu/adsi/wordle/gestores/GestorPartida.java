@@ -6,10 +6,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ArrayList;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
 public class GestorPartida {
+
+    private final GestorPalabra gestorPalabra = new GestorPalabra();
 
     public GestorPartida() {
     }
@@ -50,11 +54,45 @@ public int crearPartida(String palabra, int idUsuario, String modoDeJuego) throw
             ps.executeUpdate();
         }
         return nuevoId;
+    public String obtenerPalabra() {
+        return gestorPalabra.obtenerPalabra();
+    }
+
+    // TODO: el diagrama declara crearPartida(...) con retorno void e int; se conserva la versión int.
+    public int crearPartida(String palabra, int idUsuario, String modoDeJuego) {
+        String fechaHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        try (Connection con = BaseDatos.conectar()) {
+            int nuevoId;
+            try (PreparedStatement ps = con.prepareStatement(
+                    "SELECT COALESCE(MAX(idPartida), 0) + 1 FROM Partida WHERE id = ?")) {
+                ps.setInt(1, idUsuario);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    nuevoId = rs.getInt(1);
+                }
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(
+                    "INSERT INTO Partida (texto, tipo, id, FechaHora, resumenIntentos, ganada, idPartida) "
+                            + "VALUES (?, ?, ?, ?, '', NULL, ?)")) {
+                ps.setString(1, palabra);
+                ps.setString(2, modoDeJuego);
+                ps.setInt(3, idUsuario);
+                ps.setString(4, fechaHora);
+                ps.setInt(5, nuevoId);
+                ps.executeUpdate();
+            }
+            return nuevoId;
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo crear la partida", e);
+        }
     }
 }
 
     public GestorPalabra.Color[] comprobarPalabra(String palabra, String intento) throws SQLException {
         return new GestorPalabra().comprobarPalabra(palabra, intento);
+    public Object comprobarPalabra(String palabra, String intento) {
+        return gestorPalabra.comprobarPalabra(palabra, intento);
     }
 
     public void iniciarTimer() {
