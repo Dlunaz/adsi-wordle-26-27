@@ -1,21 +1,28 @@
 package eus.ehu.adsi.wordle.interfaz;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
-import javax.swing.BorderFactory;
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.InputMap;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
-import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
@@ -24,34 +31,60 @@ import eus.ehu.adsi.wordle.Sesion;
 // Funcionalidad 3
 public class PanelDiaria extends PanelBase {
 
-    private final JLabel[][] casillas = new JLabel[6][5];
-    private final JLabel mensaje = new JLabel();
-    private int fila = 0;
+    private final TituloWordle titulo = new TituloWordle();
+    private final TableroWordle tablero = new TableroWordle(6, 5);
+    private final TecladoWordle teclado = new TecladoWordle();
+    private final JLabel aviso = new JLabel(" ");
+    private final StringBuilder intentoActual = new StringBuilder();
+    private String palabraSecreta;
+    private int filaActual;
+    private boolean partidaTerminada;
 
     public PanelDiaria(VentanaPrincipal ventana) {
         super(ventana, "Palabra diaria");
         contenido.setLayout(new BorderLayout());
+
+        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        tablero.setAlignmentX(Component.CENTER_ALIGNMENT);
+        aviso.setAlignmentX(Component.CENTER_ALIGNMENT);
+        teclado.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titulo.setMaximumSize(titulo.getPreferredSize());
+        tablero.setMaximumSize(tablero.getPreferredSize());
+        aviso.setFont(Estilo.negrita(12));
+        aviso.setForeground(Estilo.TEXTO_SUAVE);
+        aviso.setHorizontalAlignment(SwingConstants.CENTER);
+        aviso.setPreferredSize(new Dimension(320, 18));
+        aviso.setMaximumSize(aviso.getPreferredSize());
+        teclado.setMaximumSize(teclado.getPreferredSize());
+
+        setFocusable(true);
+        registrarTeclado();
+        teclado.setAccionTecla(this::pulsarTecla);
     }
 
     @Override
     public void alMostrar() {
         ventana.getWordle().fijarDiaDeJuego();
         dibujar();
+        SwingUtilities.invokeLater(this::requestFocusInWindow);
     }
 
     private void dibujar() {
         contenido.removeAll();
-        mensaje.setText(" ");
-        mensaje.setFont(Estilo.negrita(18));
-        mensaje.setForeground(Estilo.TINTA);
+        palabraSecreta = null;
+        partidaTerminada = true;
+        intentoActual.setLength(0);
+        filaActual = 0;
+        aviso.setText(" ");
+        aviso.setForeground(Estilo.TEXTO_SUAVE);
 
         if (!Sesion.estaIdentificado()) {
-            JPanel aviso = new JPanel(new GridBagLayout());
+            JPanel avisoLogin = new JPanel(new GridBagLayout());
             JButton login = new JButton("Ir al login");
             login.addActionListener(e -> ventana.mostrar(VentanaPrincipal.PERFIL));
-            anadirDebajo(aviso, new JLabel("Acceso denegado: inicia sesión"));
-            anadirDebajo(aviso, login);
-            contenido.add(aviso);
+            anadirDebajo(avisoLogin, new JLabel("Acceso denegado: inicia sesión"));
+            anadirDebajo(avisoLogin, login);
+            contenido.add(avisoLogin);
         } else {
             try {
                 crearPestanas(Sesion.getIdUsuario());
@@ -65,42 +98,62 @@ public class PanelDiaria extends PanelBase {
     }
 
     private void crearPestanas(int id) throws SQLException {
-        JPanel juego = new JPanel(new GridBagLayout());
-        anadirDebajo(juego, crearCuadricula());
-        fila = 0;
+        JPanel juego = new JPanel();
+        juego.setLayout(new BoxLayout(juego, BoxLayout.Y_AXIS));
+        juego.setOpaque(false);
+        juego.add(Box.createVerticalGlue());
+        juego.add(titulo);
+        juego.add(Box.createRigidArea(new Dimension(0, 12)));
+        juego.add(tablero);
+        juego.add(Box.createRigidArea(new Dimension(0, 8)));
+        juego.add(aviso);
+        juego.add(Box.createRigidArea(new Dimension(0, 8)));
+        juego.add(teclado);
+        juego.add(Box.createVerticalGlue());
 
-        String secreta = ventana.getWordle().obtenerPalabraDiaria();
-        ventana.getWordle().crearPartida(secreta, id, "DIARIA");
-        String progreso = ventana.getWordle().obtenerResumen(id);
-        if (!progreso.isEmpty()) {
-            for (String intento : progreso.split(",")) {
-                pintarFila(intento, ventana.getWordle().jugarPartida(secreta, intento));
+        filaActual = 0;
+        partidaTerminada = false;
+        intentoActual.setLength(0);
+        aviso.setText(" ");
+        aviso.setForeground(Estilo.TEXTO_SUAVE);
+        tablero.vaciar();
+        teclado.reiniciar();
+
+        palabraSecreta = ventana.getWordle().obtenerPalabraDiaria();
+        if (palabraSecreta == null) {
+            partidaTerminada = true;
+            aviso.setForeground(Estilo.ROJO);
+            aviso.setText("No se pudo cargar la palabra");
+        } else {
+            ventana.getWordle().crearPartida(palabraSecreta, id, "DIARIA");
+            String progreso = ventana.getWordle().obtenerResumen(id);
+            if (!progreso.isEmpty()) {
+                for (String intento : progreso.split(",")) {
+                    pintarFila(intento, ventana.getWordle().jugarPartida(palabraSecreta, intento));
+                }
+            }
+
+            Object resultado = ventana.getWordle().comprobarDiaria(id);
+            if (resultado != null) {
+                partidaTerminada = true;
+                if (Boolean.TRUE.equals(resultado)) {
+                    aviso.setForeground(Estilo.VERDE_OSCURO);
+                    aviso.setText("¡Enhorabuena! Has acertado la palabra");
+                } else {
+                    aviso.setForeground(Estilo.ROJO);
+                    aviso.setText("La palabra secreta era: " + palabraSecreta);
+                }
             }
         }
-
-        Object resultado = ventana.getWordle().comprobarDiaria(id);
-        if (resultado == null) {
-            JTextField caja = crearCaja();
-            anadirDebajo(juego, caja);
-            SwingUtilities.invokeLater(caja::requestFocusInWindow); // cursor listo
-        } else if (Boolean.TRUE.equals(resultado)) {
-            mensaje.setText("¡Enhorabuena! Has acertado la palabra");
-            mensaje.setForeground(Estilo.VERDE_OSCURO);
-        } else {
-            mensaje.setText("La palabra secreta era: " + secreta);
-            mensaje.setForeground(Estilo.ROJO);
-        }
-        anadirDebajo(juego, mensaje); // si no hay caja, ocupa su sitio
 
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.setBackground(Estilo.FONDO);
         pestanas.addTab("Jugar", juego);
         var partidas = ventana.getWordle().datosEstadisticasDiarias(id);
-pestanas.addTab("Histórico",
-        new PanelHistorico(partidas, ventana.getWordle().calcularEstadisticasDiaria(partidas)));
+        pestanas.addTab("Histórico",
+                new PanelHistorico(partidas, ventana.getWordle().calcularEstadisticasDiaria(partidas)));
         contenido.add(pestanas);
     }
-    
 
     // Coloca cada componente debajo del anterior, centrado
     private void anadirDebajo(JPanel panel, java.awt.Component componente) {
@@ -110,96 +163,161 @@ pestanas.addTab("Histórico",
         panel.add(componente, c);
     }
 
-    private JPanel crearCuadricula() {
-        JPanel cuadricula = new JPanel(new GridLayout(6, 5, 6, 6));
-        for (int f = 0; f < 6; f++) {
-            for (int col = 0; col < 5; col++) {
-                JLabel casilla = new JLabel("", SwingConstants.CENTER);
-                casilla.setPreferredSize(new Dimension(52, 52));
-                casilla.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 2));
-                casilla.setFont(Estilo.negrita(24));
-                casilla.setOpaque(true);
-                casilla.setBackground(Estilo.TARJETA);
-                casillas[f][col] = casilla;
-                cuadricula.add(casilla);
+    private void registrarTeclado() {
+        InputMap entrada = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap acciones = getActionMap();
+
+        for (char letra = 'A'; letra <= 'Z'; letra++) {
+            registrarLetra(entrada, acciones, letra);
+        }
+        registrarLetra(entrada, acciones, 'Ñ');
+
+        String borrar = "borrar-diaria";
+        entrada.put(KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0), borrar);
+        acciones.put(borrar, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                borrarLetra();
+            }
+        });
+
+        String comprobar = "comprobar-diaria";
+        entrada.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), comprobar);
+        acciones.put(comprobar, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                comprobarIntento();
+            }
+        });
+    }
+
+    private void registrarLetra(InputMap entrada, ActionMap acciones, char letra) {
+        String nombre = "letra-diaria-" + letra;
+        entrada.put(KeyStroke.getKeyStroke(Character.toLowerCase(letra)), nombre);
+        entrada.put(KeyStroke.getKeyStroke(letra), nombre);
+        acciones.put(nombre, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                escribirLetra(letra);
+            }
+        });
+    }
+
+    private void pulsarTecla(String tecla) {
+        if ("ENTER".equals(tecla)) {
+            comprobarIntento();
+            return;
+        }
+        if ("BORRAR".equals(tecla)) {
+            borrarLetra();
+            return;
+        }
+        if (tecla == null || tecla.length() != 1) {
+            return;
+        }
+        char letra = Character.toUpperCase(tecla.charAt(0));
+        if ((letra >= 'A' && letra <= 'Z') || letra == 'Ñ') {
+            escribirLetra(letra);
+        }
+    }
+
+    private void escribirLetra(char letra) {
+        if (partidaTerminada || palabraSecreta == null || filaActual >= tablero.getFilas()
+                || intentoActual.length() >= tablero.getColumnas()) {
+            return;
+        }
+        aviso.setText(" ");
+        tablero.ponerLetra(filaActual, intentoActual.length(), String.valueOf(letra));
+        intentoActual.append(letra);
+    }
+
+    private void borrarLetra() {
+        if (partidaTerminada || palabraSecreta == null || intentoActual.length() == 0) {
+            return;
+        }
+        aviso.setText(" ");
+        intentoActual.deleteCharAt(intentoActual.length() - 1);
+        if (filaActual < tablero.getFilas()) {
+            tablero.ponerLetra(filaActual, intentoActual.length(), "");
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void comprobarIntento() {
+        if (partidaTerminada || palabraSecreta == null) {
+            return;
+        }
+        if (intentoActual.length() != tablero.getColumnas()) {
+            return;
+        }
+
+        String intento = intentoActual.toString();
+        Map<String, Object> resultado = (Map<String, Object>) ventana.getWordle()
+                .jugarPartida(palabraSecreta, intento);
+        if (resultado == null || !Boolean.TRUE.equals(resultado.get("valida"))) {
+            aviso.setForeground(Estilo.ROJO);
+            aviso.setText("Palabra no válida");
+            return;
+        }
+
+        List<Integer> colores = (List<Integer>) resultado.get("resumenIntentoColor");
+        boolean ganado = Boolean.TRUE.equals(resultado.get("ganado"));
+        Boolean ganada = ganado ? Boolean.TRUE
+                : (filaActual == tablero.getFilas() - 1 ? Boolean.FALSE : null);
+
+        try {
+            int id = Sesion.getIdUsuario();
+            String anterior = ventana.getWordle().obtenerResumen(id);
+            String resumen = anterior.isEmpty() ? intento : anterior + "," + intento;
+            ventana.getWordle().guardarPartidaDiaria(palabraSecreta, "DIARIA", id, ganada, resumen);
+        } catch (SQLException e) {
+            aviso.setForeground(Estilo.ROJO);
+            aviso.setText("Error al leer la base de datos");
+            return;
+        }
+
+        tablero.pintarFila(filaActual, colores);
+        teclado.pintarIntento(intento, colores);
+        intentoActual.setLength(0);
+
+        if (ganado) {
+            partidaTerminada = true;
+        } else {
+            filaActual++;
+            if (filaActual >= tablero.getFilas()) {
+                partidaTerminada = true;
             }
         }
-        return cuadricula;
+
+        if (ganada != null) {
+            dibujar();
+        } else {
+            aviso.setForeground(Estilo.TEXTO_SUAVE);
+            aviso.setText("No coincide");
+        }
     }
 
-    private JTextField crearCaja() {
-        JTextField caja = new JTextField();
-        caja.setPreferredSize(new Dimension(284, 46)); // igual de ancha que la matriz
-        caja.setHorizontalAlignment(SwingConstants.CENTER);
-        caja.setFont(Estilo.negrita(22));
-        caja.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 2));
-        caja.putClientProperty("JTextField.placeholderText", "Escribe y pulsa ENTER");
-        caja.addActionListener(e -> enviar(caja));
-        return caja;
-    }
-
-    private List<?> coloresDe(Object resultado) {
+    @SuppressWarnings("unchecked")
+    private List<Integer> coloresDe(Object resultado) {
         if (resultado instanceof Map) {
             Object colores = ((Map<?, ?>) resultado).get("resumenIntentoColor");
             if (colores instanceof List) {
-                return (List<?>) colores;
+                return (List<Integer>) colores;
             }
         }
         return null;
     }
 
     private void pintarFila(String intento, Object resultado) {
-        List<?> colores = coloresDe(resultado);
-        for (int col = 0; col < 5; col++) {
-            JLabel casilla = casillas[fila][col];
-            casilla.setText(String.valueOf(intento.charAt(col)));
-
-            Object valor = colores != null && col < colores.size() ? colores.get(col) : null;
-            int color = valor instanceof Number ? ((Number) valor).intValue() : 0;
-            if (color == 2) {
-                casilla.setBackground(Estilo.VERDE);
-            } else if (color == 1) {
-                casilla.setBackground(Estilo.AMARILLO);
-            } else {
-                casilla.setBackground(java.awt.Color.LIGHT_GRAY);
-            }
-        }
-        fila++;
-    }
-
-    private void enviar(JTextField caja) {
-    String intento = caja.getText().toUpperCase();
-    try {
-        int id = Sesion.getIdUsuario();
-        String secreta = ventana.getWordle().obtenerPalabraDiaria();
-
-        Object resultado = ventana.getWordle().jugarPartida(secreta, intento); // 5.1
-        Map<?, ?> datos = resultado instanceof Map ? (Map<?, ?>) resultado : null;
-        if (datos == null || !Boolean.TRUE.equals(datos.get("valida"))) {
-            mensaje.setText("La palabra no es válida");
-            mensaje.setForeground(Estilo.ROJO);
+        List<Integer> colores = coloresDe(resultado);
+        if (colores == null || filaActual >= tablero.getFilas()) {
             return;
         }
-        mensaje.setText(" ");
-
-        String anterior = ventana.getWordle().obtenerResumen(id); // 5.2
-        String resumen = anterior.isEmpty() ? intento : anterior + "," + intento;
-
-        Boolean ganada = null; // sigue jugando
-        if (Boolean.TRUE.equals(datos.get("ganado"))) {
-            ganada = true;
-        } else if (fila == 5) { // era la sexta fila
-            ganada = false;
+        for (int col = 0; col < tablero.getColumnas() && col < intento.length(); col++) {
+            tablero.ponerLetra(filaActual, col, String.valueOf(intento.charAt(col)));
         }
-        ventana.getWordle().guardarPartidaDiaria(secreta, "DIARIA", id, ganada, resumen); // 5.3
-
-        pintarFila(intento, resultado);
-        caja.setText("");
-        if (ganada != null) {
-            dibujar();
-        }
-    } catch (SQLException e) {
-        mensaje.setText("Error al leer la base de datos");
+        tablero.pintarFila(filaActual, colores);
+        teclado.pintarIntento(intento, colores);
+        filaActual++;
     }
-}
 }
