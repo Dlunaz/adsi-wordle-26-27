@@ -17,12 +17,18 @@ public class GestorPalabra {
     }
 
     public String obtenerPalabra() {
-        String sql = "SELECT palabra FROM Palabra WHERE longitudPalabra = 5 ORDER BY RANDOM() LIMIT 1";
+        return obtenerPalabra(5);
+    }
+
+    public String obtenerPalabra(int longitud) {
+        String sql = "SELECT palabra FROM Palabra WHERE longitudPalabra = ? ORDER BY RANDOM() LIMIT 1";
         try (Connection con = BaseDatos.conectar();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) {
-                return rs.getString("palabra");
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, longitud);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("palabra");
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException("No se pudo obtener una palabra", e);

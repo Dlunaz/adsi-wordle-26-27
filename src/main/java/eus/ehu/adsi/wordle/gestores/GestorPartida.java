@@ -20,6 +20,10 @@ public class GestorPartida {
         return gestorPalabra.obtenerPalabra();
     }
 
+    public String obtenerPalabra7letras() {
+        return gestorPalabra.obtenerPalabra(7);
+    }
+
     public int crearPartida(String palabra, int idUsuario, String modoDeJuego) {
         String fecha = GestorDiaria.diaDeJuego.toString();
 

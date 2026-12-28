@@ -76,7 +76,7 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
 }
 
     public String obtenerPalabra7letras() {
-        return null;
+        return gestorPartida.obtenerPalabra7letras();
     }
 
     public Object jugarPartida(String palabra, String intento) {
