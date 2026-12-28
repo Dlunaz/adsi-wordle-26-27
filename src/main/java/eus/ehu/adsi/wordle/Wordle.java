@@ -4,6 +4,8 @@ import java.sql.SQLException;
 
 import javax.swing.SwingUtilities;
 
+import com.google.gson.JsonArray;
+import eus.ehu.adsi.wordle.gestores.GestorLogros;
 import eus.ehu.adsi.wordle.gestores.GestorPartida;
 import eus.ehu.adsi.wordle.gestores.GestorRankings;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
@@ -61,20 +63,20 @@ public class Wordle {
         return 0;
     }
 
-    public Object mostrarLogros() {
-        return null;
+    public JsonArray mostrarLogros() throws SQLException {
+        return new GestorLogros().mostrarLogros();
     }
 
-    public String[] mostrarUsuariosConLogro(String nombre) {
-        return null;
+    public String[] mostrarUsuariosConLogro(String nombre) throws SQLException {
+        return new GestorLogros().mostrarUsuarios(nombre);
     }
 
-    public Object mostrarLogrosPersonales(int id) {
-        return null;
+    public JsonArray mostrarLogrosPersonales(int id) throws SQLException {
+        return new GestorLogros().mostrarLogrosPersonales(id);
     }
 
-    public Object comprobarLogrosConseguidos(int id) {
-        return null;
+    public JsonArray comprobarLogrosConseguidos() throws SQLException {
+        return new GestorLogros().comprobarLogrosConseguidos();
     }
 
     public Object comprobarDiaria(int idUsuario) {
