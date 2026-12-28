@@ -356,7 +356,11 @@ public class PanelPerfil extends PanelBase {
             JButton recordar = new JButton("He olvidado mi contraseña");
             JButton registrar = new JButton("Registrarse");
 
-            JPanel botonesLogin = new JPanel(new GridLayout(1, 3, 10, 0));
+            Estilo.primario(entrar);
+            Estilo.secundario(recordar);
+            Estilo.secundario(registrar);
+
+            JPanel botonesLogin = new JPanel(new GridLayout(3, 1, 0, 10));
             botonesLogin.setOpaque(false);
             botonesLogin.add(entrar);
             botonesLogin.add(recordar);
@@ -372,6 +376,9 @@ public class PanelPerfil extends PanelBase {
             formulario.add(contrasena);
             formulario.add(botonesLogin);
             formulario.add(mensaje);
+
+            usuario.addActionListener(e -> entrar.doClick());
+            contrasena.addActionListener(e -> entrar.doClick());
 
             entrar.addActionListener(e -> {
 
