@@ -17,30 +17,34 @@ public class TituloWordle extends JPanel {
     private static final String[] COLORES = { "verde", "oscuro", "oscuro", "oscuro", "amarillo", "verde" };
 
     public TituloWordle() {
-        super(new BorderLayout(0, 6));
+        this(1);
+    }
+
+    public TituloWordle(int escala) {
+        super(new BorderLayout(0, 6 * escala));
         setOpaque(false);
 
-        JPanel letras = new JPanel(new FlowLayout(FlowLayout.CENTER, 7, 0));
+        JPanel letras = new JPanel(new FlowLayout(FlowLayout.CENTER, 7 * escala, 0));
         letras.setOpaque(false);
         String palabra = "WORDLE";
         for (int i = 0; i < palabra.length(); i++) {
-            letras.add(crearLetra(String.valueOf(palabra.charAt(i)), COLORES[i]));
+            letras.add(crearLetra(String.valueOf(palabra.charAt(i)), COLORES[i], escala));
         }
         add(letras, BorderLayout.NORTH);
 
         JLabel subtitulo = new JLabel("ADIVINA LA PALABRA EN 6 INTENTOS");
-        subtitulo.setFont(Estilo.negrita(10));
+        subtitulo.setFont(Estilo.negrita(10 * escala));
         subtitulo.setForeground(Estilo.TEXTO_SUAVE);
         subtitulo.setHorizontalAlignment(SwingConstants.CENTER);
         add(subtitulo, BorderLayout.SOUTH);
     }
 
-    private JLabel crearLetra(String letra, String color) {
+    private JLabel crearLetra(String letra, String color, int escala) {
         JLabel casilla = new JLabel(letra, SwingConstants.CENTER);
-        casilla.setPreferredSize(new Dimension(38, 40));
+        casilla.setPreferredSize(new Dimension(38 * escala, 40 * escala));
         casilla.setOpaque(true);
-        casilla.setFont(Estilo.negrita(22));
-        casilla.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 3));
+        casilla.setFont(Estilo.negrita(22 * escala));
+        casilla.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, Math.max(1, 3 * escala)));
 
         if ("verde".equals(color)) {
             casilla.setBackground(Estilo.VERDE);
