@@ -1,5 +1,7 @@
 package eus.ehu.adsi.wordle.interfaz;
 
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 
@@ -34,8 +36,7 @@ public class PanelPerfil extends PanelBase {
 
             if (datosPerfil.get("codigo").getAsInt() == 0) {
 
-                JOptionPane.showMessageDialog(
-                        ventana, "La sesión no es válida. Vuelve a identificarte.");
+                mostrarMensaje("La sesión no es válida. Vuelve a identificarte.");
 
                 Sesion.cerrar();
                 ventana.mostrar(VentanaPrincipal.PERFIL);
@@ -145,12 +146,11 @@ public class PanelPerfil extends PanelBase {
 
                 while (true) {
 
-                    int opcionEdicion = JOptionPane.showOptionDialog(
-                            ventana, formularioEdicion,
+                    int opcionEdicion = mostrarOpciones(
+                            formularioEdicion,
                             "Modificar datos personales",
-                            JOptionPane.DEFAULT_OPTION,
                             JOptionPane.PLAIN_MESSAGE,
-                            null, opcionesEdicion, opcionesEdicion[0]);
+                            opcionesEdicion);
 
                     if (opcionEdicion == 1) {
 
@@ -164,8 +164,7 @@ public class PanelPerfil extends PanelBase {
                         if (usernameNuevo.isBlank() || mailNuevo.isBlank()
                                 || nombreNuevo.isBlank() || apellidosNuevos.isBlank()) {
 
-                            JOptionPane.showMessageDialog(
-                                    ventana, "Rellena todos los campos.");
+                            mostrarMensaje("Rellena todos los campos.");
                             continue;
                         }
 
@@ -173,8 +172,7 @@ public class PanelPerfil extends PanelBase {
 
                         if (!mailNuevo.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
 
-                            JOptionPane.showMessageDialog(
-                                    ventana, "Introduce un correo electrónico válido.");
+                            mostrarMensaje("Introduce un correo electrónico válido.");
                             continue;
                         }
 
@@ -191,8 +189,7 @@ public class PanelPerfil extends PanelBase {
                             nombre.setText(nombreNuevo);
                             apellidos.setText(apellidosNuevos);
 
-                            JOptionPane.showMessageDialog(
-                                    ventana, "Datos personales modificados correctamente.");
+                            mostrarMensaje("Datos personales modificados correctamente.");
 
                             return;
                         }
@@ -209,7 +206,7 @@ public class PanelPerfil extends PanelBase {
                             texto = "No se han podido modificar los datos personales.";
                         }
 
-                        JOptionPane.showMessageDialog(ventana, texto);
+                        mostrarMensaje(texto);
 
                         continue;
                     }
@@ -240,12 +237,11 @@ public class PanelPerfil extends PanelBase {
 
                     while (true) {
 
-                        int opcionCambio = JOptionPane.showOptionDialog(
-                                ventana, formularioCambio,
+                        int opcionCambio = mostrarOpciones(
+                                formularioCambio,
                                 "Cambiar contraseña",
-                                JOptionPane.DEFAULT_OPTION,
                                 JOptionPane.PLAIN_MESSAGE,
-                                null, opcionesCambio, opcionesCambio[0]);
+                                opcionesCambio);
 
                         if (opcionCambio != 0) {
                             break;
@@ -260,15 +256,13 @@ public class PanelPerfil extends PanelBase {
                         if (pwdActual.isBlank() || pwdNueva.isBlank()
                                 || pwdConfirmada.isBlank()) {
 
-                            JOptionPane.showMessageDialog(
-                                    ventana, "Rellena todos los campos.");
+                            mostrarMensaje("Rellena todos los campos.");
                             continue;
                         }
 
                         if (!pwdNueva.equals(pwdConfirmada)) {
 
-                            JOptionPane.showMessageDialog(
-                                    ventana, "Las contraseñas no coinciden.");
+                            mostrarMensaje("Las contraseñas no coinciden.");
                             continue;
                         }
 
@@ -277,8 +271,7 @@ public class PanelPerfil extends PanelBase {
 
                         if (codigo == 1) {
 
-                            JOptionPane.showMessageDialog(
-                                    ventana, "Contraseña modificada correctamente.");
+                            mostrarMensaje("Contraseña modificada correctamente.");
 
                             return;
                         }
@@ -297,7 +290,7 @@ public class PanelPerfil extends PanelBase {
                             texto = "No se ha podido cambiar la contraseña.";
                         }
 
-                        JOptionPane.showMessageDialog(ventana, texto);
+                        mostrarMensaje(texto);
                     }
                 }
             });
@@ -314,7 +307,9 @@ public class PanelPerfil extends PanelBase {
                 ventana.mostrar(VentanaPrincipal.PERFIL);
             });
 
+            Estilo.secundario(modificar);
             Estilo.secundario(volver);
+            Estilo.secundario(cerrarSesion);
 
             JPanel botonesPerfil = new JPanel(new GridLayout(1, 3, 12, 0));
             botonesPerfil.setOpaque(false);
@@ -361,6 +356,10 @@ public class PanelPerfil extends PanelBase {
             JButton entrar = new JButton("Entrar");
             JButton recordar = new JButton("He olvidado mi contraseña");
             JButton registrar = new JButton("Registrarse");
+
+            Estilo.secundario(entrar);
+            Estilo.secundario(recordar);
+            Estilo.secundario(registrar);
 
             JPanel botonesLogin = new JPanel(new GridLayout(1, 3, 10, 0));
             botonesLogin.setOpaque(false);
@@ -411,15 +410,13 @@ public class PanelPerfil extends PanelBase {
 
                     while (true) {
 
-                        int opcion = JOptionPane.showConfirmDialog(
-                                ventana,
+                        int opcion = mostrarOpciones(
                                 formularioCambio,
                                 "Cambio obligatorio de contraseña",
-                                JOptionPane.OK_CANCEL_OPTION,
-                                JOptionPane.PLAIN_MESSAGE
-                        );
+                                JOptionPane.PLAIN_MESSAGE,
+                                "Cancelar", "Guardar");
 
-                        if (opcion != JOptionPane.OK_OPTION) {
+                        if (opcion != 1) {
 
                             Sesion.cerrar();
                             mensaje.setText("Cambio de contraseña cancelado.");
@@ -434,10 +431,8 @@ public class PanelPerfil extends PanelBase {
                         if (pwdNueva.isBlank()
                                 || !pwdNueva.equals(pwdConfirmada)) {
 
-                            JOptionPane.showMessageDialog(
-                                    ventana,
-                                    "Las contraseñas deben coincidir y no estar vacías."
-                            );
+                            mostrarMensaje(
+                                    "Las contraseñas deben coincidir y no estar vacías.");
 
                             continue;
                         }
@@ -447,10 +442,8 @@ public class PanelPerfil extends PanelBase {
 
                         if (cambio == 0) {
 
-                            JOptionPane.showMessageDialog(
-                                    ventana,
-                                    "No se ha podido cambiar la contraseña. Prueba otra."
-                            );
+                            mostrarMensaje(
+                                    "No se ha podido cambiar la contraseña. Prueba otra.");
 
                             continue;
                         }
@@ -497,16 +490,11 @@ public class PanelPerfil extends PanelBase {
 
                 while (true) {
 
-                    int opcion = JOptionPane.showOptionDialog(
-                            ventana,
+                    int opcion = mostrarOpciones(
                             formularioRecuperacion,
                             "Recordar contraseña",
-                            JOptionPane.DEFAULT_OPTION,
                             JOptionPane.PLAIN_MESSAGE,
-                            null,
-                            opciones,
-                            opciones[0]
-                    );
+                            opciones);
 
                     if (opcion != 1) {
                         return;
@@ -516,8 +504,7 @@ public class PanelPerfil extends PanelBase {
 
                     if (mail.isEmpty()) {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "Introduce tu correo electrónico.");
+                        mostrarMensaje("Introduce tu correo electrónico.");
 
                         continue;
                     }
@@ -535,16 +522,11 @@ public class PanelPerfil extends PanelBase {
                         texto = "No se ha podido procesar la solicitud. Inténtalo más tarde.";
                     }
 
-                    JOptionPane.showOptionDialog(
-                            ventana,
+                    mostrarOpciones(
                             texto,
                             "Recordar contraseña",
-                            JOptionPane.DEFAULT_OPTION,
                             JOptionPane.INFORMATION_MESSAGE,
-                            null,
-                            new String[]{"Volver al login"},
-                            "Volver al login"
-                    );
+                            "Volver al login");
 
                     return;
                 }
@@ -584,16 +566,11 @@ public class PanelPerfil extends PanelBase {
 
                 while (true) {
 
-                    int opcion = JOptionPane.showOptionDialog(
-                            ventana,
+                    int opcion = mostrarOpciones(
                             formularioRegistro,
                             "Registrarse",
-                            JOptionPane.DEFAULT_OPTION,
                             JOptionPane.PLAIN_MESSAGE,
-                            null,
-                            opciones,
-                            opciones[0]
-                    );
+                            opciones);
 
                     if (opcion != 1) {
                         return;
@@ -616,8 +593,7 @@ public class PanelPerfil extends PanelBase {
                             || contrasenaRegistro.isBlank()
                             || contrasenaConfirmada.isBlank()) {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "Completa todos los campos.");
+                        mostrarMensaje("Completa todos los campos.");
 
                         continue;
                     }
@@ -626,8 +602,7 @@ public class PanelPerfil extends PanelBase {
 
                     if (!mail.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "Introduce un correo electrónico válido.");
+                        mostrarMensaje("Introduce un correo electrónico válido.");
 
                         continue;
                     }
@@ -636,8 +611,7 @@ public class PanelPerfil extends PanelBase {
 
                     if (!contrasenaRegistro.equals(contrasenaConfirmada)) {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "Las contraseñas no coinciden.");
+                        mostrarMensaje("Las contraseñas no coinciden.");
 
                         continue;
                     }
@@ -652,8 +626,7 @@ public class PanelPerfil extends PanelBase {
 
                     if (codigo == 1) {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "Registro realizado correctamente.");
+                        mostrarMensaje("Registro realizado correctamente.");
 
                         ventana.mostrar(VentanaPrincipal.INICIO);
 
@@ -661,18 +634,15 @@ public class PanelPerfil extends PanelBase {
 
                     } else if (codigo == 2) {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "El nombre de usuario ya está en uso.");
+                        mostrarMensaje("El nombre de usuario ya está en uso.");
 
                     } else if (codigo == 3) {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "El correo electrónico ya está en uso.");
+                        mostrarMensaje("El correo electrónico ya está en uso.");
 
                     } else {
 
-                        JOptionPane.showMessageDialog(
-                                ventana, "No se ha podido realizar el registro.");
+                        mostrarMensaje("No se ha podido realizar el registro.");
                     }
                 }
             });
@@ -682,5 +652,45 @@ public class PanelPerfil extends PanelBase {
 
         contenido.revalidate();
         contenido.repaint();
+    }
+
+    // Muestra un diálogo con botones en el estilo secundario común
+    private int mostrarOpciones(Object mensaje, String titulo, int tipoMensaje, String... opciones) {
+        JOptionPane panel = new JOptionPane(
+                mensaje,
+                tipoMensaje,
+                JOptionPane.DEFAULT_OPTION,
+                null,
+                opciones,
+                opciones[0]);
+
+        JDialog dialogo = panel.createDialog(ventana, titulo);
+        estilizarBotones(dialogo);
+        dialogo.setVisible(true);
+        dialogo.dispose();
+
+        Object valor = panel.getValue();
+
+        for (int i = 0; i < opciones.length; i++) {
+            if (opciones[i].equals(valor)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void mostrarMensaje(String mensaje) {
+        mostrarOpciones(mensaje, "Wordle", JOptionPane.INFORMATION_MESSAGE, "Aceptar");
+    }
+
+    private void estilizarBotones(Component componente) {
+        if (componente instanceof JButton) {
+            Estilo.secundario((JButton) componente);
+        }
+        if (componente instanceof Container) {
+            for (Component hijo : ((Container) componente).getComponents()) {
+                estilizarBotones(hijo);
+            }
+        }
     }
 }
