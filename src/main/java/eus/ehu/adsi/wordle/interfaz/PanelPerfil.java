@@ -314,17 +314,29 @@ public class PanelPerfil extends PanelBase {
                 ventana.mostrar(VentanaPrincipal.PERFIL);
             });
 
-            perfil.add(volver);
-            perfil.add(modificar);
-            perfil.add(cerrarSesion);
-            perfil.add(new JLabel());
+            Estilo.secundario(volver);
+
+            JPanel botonesPerfil = new JPanel(new GridLayout(1, 3, 12, 0));
+            botonesPerfil.setOpaque(false);
+            botonesPerfil.add(volver);
+            botonesPerfil.add(modificar);
+            botonesPerfil.add(cerrarSesion);
+
+            perfil.setOpaque(false);
+            perfil.setBorder(BorderFactory.createEmptyBorder());
+
+            JPanel tarjetaPerfil = new JPanel(new BorderLayout(0, 18));
+            tarjetaPerfil.setBackground(Estilo.TARJETA);
+            tarjetaPerfil.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+            tarjetaPerfil.add(perfil, BorderLayout.CENTER);
+            tarjetaPerfil.add(botonesPerfil, BorderLayout.SOUTH);
 
             // Permitir desplazarse si la ventana es pequeña
 
             JPanel centroPerfil = new JPanel(
                     new FlowLayout(FlowLayout.CENTER, 20, 20));
 
-            centroPerfil.add(perfil);
+            centroPerfil.add(tarjetaPerfil);
 
             JScrollPane scroll = new JScrollPane(centroPerfil);
             scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -350,6 +362,12 @@ public class PanelPerfil extends PanelBase {
             JButton recordar = new JButton("He olvidado mi contraseña");
             JButton registrar = new JButton("Registrarse");
 
+            JPanel botonesLogin = new JPanel(new GridLayout(1, 3, 10, 0));
+            botonesLogin.setOpaque(false);
+            botonesLogin.add(entrar);
+            botonesLogin.add(recordar);
+            botonesLogin.add(registrar);
+
             JLabel mensaje = new JLabel(" ");
             mensaje.setForeground(Estilo.ROJO);
 
@@ -358,9 +376,7 @@ public class PanelPerfil extends PanelBase {
             formulario.add(usuario);
             formulario.add(new JLabel("Contraseña"));
             formulario.add(contrasena);
-            formulario.add(entrar);
-            formulario.add(recordar);
-            formulario.add(registrar);
+            formulario.add(botonesLogin);
             formulario.add(mensaje);
 
             entrar.addActionListener(e -> {
