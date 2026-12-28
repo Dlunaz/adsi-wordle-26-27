@@ -105,7 +105,7 @@ public class PanelPerfil extends PanelBase {
 
             if (datosEstadisticas != null) {
                 estadisticas.add(
-                        ResumenEstadisticas.crear(datosEstadisticas, ResumenEstadisticas.GLOBAL),
+                        ResumenEstadisticas.crear(datosEstadisticas, ResumenEstadisticas.GLOBAL, false),
                         BorderLayout.CENTER);
             }
 

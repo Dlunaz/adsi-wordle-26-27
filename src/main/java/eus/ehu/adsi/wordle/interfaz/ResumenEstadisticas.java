@@ -21,6 +21,10 @@ public final class ResumenEstadisticas {
     }
 
     public static JPanel crear(Map<?, ?> datos, String ambito) {
+        return crear(datos, ambito, true);
+    }
+
+    public static JPanel crear(Map<?, ?> datos, String ambito, boolean mostrarPie) {
         JPanel resumen = new JPanel(new BorderLayout());
         resumen.setBackground(Estilo.TARJETA);
 
@@ -64,17 +68,19 @@ public final class ResumenEstadisticas {
         }
         resumen.add(rejilla, BorderLayout.NORTH);
 
-        JLabel pie = new JLabel(String.valueOf(datos.get("nombreUsuario")) + " · ÁMBITO "
-                + ambito.toUpperCase(Locale.ROOT));
-        pie.setFont(Estilo.negrita(10));
-        pie.setForeground(Estilo.TEXTO_SUAVE);
-        pie.setHorizontalAlignment(SwingConstants.CENTER);
-        pie.setOpaque(true);
-        pie.setBackground(Estilo.CAMPO);
-        pie.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, Estilo.TINTA),
-                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
-        resumen.add(pie, BorderLayout.SOUTH);
+        if (mostrarPie) {
+            JLabel pie = new JLabel(String.valueOf(datos.get("nombreUsuario")) + " · ÁMBITO "
+                    + ambito.toUpperCase(Locale.ROOT));
+            pie.setFont(Estilo.negrita(10));
+            pie.setForeground(Estilo.TEXTO_SUAVE);
+            pie.setHorizontalAlignment(SwingConstants.CENTER);
+            pie.setOpaque(true);
+            pie.setBackground(Estilo.CAMPO);
+            pie.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(1, 0, 0, 0, Estilo.TINTA),
+                    BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+            resumen.add(pie, BorderLayout.SOUTH);
+        }
 
         return resumen;
     }
