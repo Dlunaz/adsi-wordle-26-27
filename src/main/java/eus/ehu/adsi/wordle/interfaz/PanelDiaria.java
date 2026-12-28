@@ -14,6 +14,7 @@ import java.util.Map;
 
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.InputMap;
@@ -147,7 +148,13 @@ public class PanelDiaria extends PanelBase {
         }
 
         JTabbedPane pestanas = new JTabbedPane();
-        pestanas.setBackground(Estilo.FONDO);
+        pestanas.setFont(Estilo.negrita(14));
+        pestanas.setForeground(Estilo.TINTA);
+        pestanas.setBackground(Estilo.TARJETA);
+        pestanas.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 2));
+        pestanas.putClientProperty("JTabbedPane.tabHeight", 36);
+        pestanas.putClientProperty("JTabbedPane.tabSelectionHeight", 0);
+        pestanas.putClientProperty("JTabbedPane.showTabSeparators", true);
         pestanas.addTab("Jugar", juego);
         var partidas = ventana.getWordle().datosEstadisticasDiarias(id);
         pestanas.addTab("Histórico",

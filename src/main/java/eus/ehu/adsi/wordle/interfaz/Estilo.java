@@ -39,6 +39,15 @@ public class Estilo {
         UIManager.put("Component.borderColor", TINTA);
         UIManager.put("Button.borderColor", TINTA);
         UIManager.put("Component.focusColor", VERDE);
+        UIManager.put("TabbedPane.background", TARJETA);
+        UIManager.put("TabbedPane.selectedBackground", VERDE);
+        UIManager.put("TabbedPane.hoverBackground", new Color(0x20BC6C));
+        UIManager.put("TabbedPane.foreground", TINTA);
+        UIManager.put("TabbedPane.tabAreaBackground", FONDO);
+        UIManager.put("TabbedPane.contentAreaColor", FONDO);
+        UIManager.put("TabbedPane.borderColor", TINTA);
+        UIManager.put("TabbedPane.focusColor", VERDE);
+        UIManager.put("TabbedPane.underlineColor", TINTA);
         // Esquinas rectas
         UIManager.put("Component.arc", 0);
         UIManager.put("Button.arc", 0);
