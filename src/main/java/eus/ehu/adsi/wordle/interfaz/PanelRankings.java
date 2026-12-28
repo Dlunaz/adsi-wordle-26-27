@@ -8,6 +8,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -142,9 +144,28 @@ public class PanelRankings extends PanelBase {
             cartasSelector.show(panelSegundoSelector, "ambito");
             mostrarEstadisticasPersonales(selectorAmbito.seleccion());
         } else {
+            actualizarOpcionesOrden(clasificacion);
             cartasSelector.show(panelSegundoSelector, "orden");
             mostrarRanking(clasificacion, selectorOrden.seleccion());
         }
+    }
+
+    private void actualizarOpcionesOrden(String clasificacion) {
+        List<String> opciones = new ArrayList<>(Arrays.asList(
+                "% Victorias", "Racha máxima", "Media intentos", "Victorias totales"));
+        if ("Clásico".equals(clasificacion) || "7 Letras".equals(clasificacion)) {
+            opciones.add("Partidas jugadas");
+            opciones.add("Aciertos 1.º");
+        } else if ("Contrarreloj".equals(clasificacion)) {
+            opciones.add("Tiempo medio");
+            opciones.add("Mejor tiempo");
+        } else if ("Infinito".equals(clasificacion)) {
+            opciones.add("Mejor racha");
+            opciones.add("Palabras acertadas");
+        }
+        actualizandoControles = true;
+        selectorOrden.actualizarOpciones(opciones.toArray(new String[0]));
+        actualizandoControles = false;
     }
 
     // TODO: capturar las excepciones al consultar Wordle (GestorRankings lanza RuntimeException)
@@ -153,6 +174,7 @@ public class PanelRankings extends PanelBase {
     private void mostrarRanking(String clasificacion, String orden) {
         tituloRanking.setText("Ranking " + clasificacion);
         etiquetaOrden.setText("ORDEN: " + orden.toUpperCase(Locale.ROOT));
+        actualizarColumnas(clasificacion);
         filaColumnas.setVisible(true);
         pieRanking.setVisible(false);
         cuerpo.removeAll();
@@ -191,7 +213,7 @@ public class PanelRankings extends PanelBase {
                     && ((Number) datos.get("idUsuario")).intValue() == Sesion.getIdUsuario()) {
                 posicionUsuario = posicion;
             }
-            JPanel fila = crearFila(posicion++, datos);
+            JPanel fila = crearFila(posicion++, datos, clasificacion);
             fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, fila.getPreferredSize().height));
             lista.add(fila);
         }
@@ -313,6 +335,19 @@ public class PanelRankings extends PanelBase {
 
     private JPanel crearFilaColumnas() {
         JPanel fila = new JPanel(new BorderLayout());
+        pintarColumnas(fila, GLOBAL);
+        return fila;
+    }
+
+    private void actualizarColumnas(String clasificacion) {
+        pintarColumnas(filaColumnas, clasificacion);
+        filaColumnas.revalidate();
+        filaColumnas.repaint();
+    }
+
+    private void pintarColumnas(JPanel fila, String clasificacion) {
+        fila.removeAll();
+        fila.setLayout(new BorderLayout());
         fila.setBackground(Estilo.CAMPO);
         fila.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Estilo.TINTA),
@@ -326,16 +361,34 @@ public class PanelRankings extends PanelBase {
         jugador.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
         fila.add(jugador, BorderLayout.CENTER);
 
-        JPanel metricas = new JPanel(new GridLayout(1, 4));
+        String[] columnas = columnasDe(clasificacion);
+        JPanel metricas = new JPanel(new GridLayout(1, columnas.length));
         metricas.setOpaque(false);
-        metricas.setPreferredSize(new Dimension(460, 0));
-        metricas.add(etiquetaColumnaCentrada("% VICTORIAS"));
-        metricas.add(etiquetaColumnaCentrada("RACHA MÁX."));
-        metricas.add(etiquetaColumnaCentrada("MEDIA INTENTOS"));
-        metricas.add(etiquetaColumnaCentrada("VICTORIAS"));
+        metricas.setPreferredSize(new Dimension(anchoMetricas(columnas.length), 0));
+        for (String columna : columnas) {
+            metricas.add(etiquetaColumnaCentrada(columna));
+        }
         fila.add(metricas, BorderLayout.EAST);
+    }
 
-        return fila;
+    private String[] columnasDe(String clasificacion) {
+        List<String> columnas = new ArrayList<>(Arrays.asList(
+                "% VICTORIAS", "RACHA MÁX.", "MEDIA INTENTOS", "VICTORIAS"));
+        if ("Clásico".equals(clasificacion) || "7 Letras".equals(clasificacion)) {
+            columnas.add("PARTIDAS");
+            columnas.add("ACIERTOS 1.º");
+        } else if ("Contrarreloj".equals(clasificacion)) {
+            columnas.add("TIEMPO MEDIO");
+            columnas.add("MEJOR TIEMPO");
+        } else if ("Infinito".equals(clasificacion)) {
+            columnas.add("MEJOR RACHA");
+            columnas.add("PALABRAS ACERTADAS");
+        }
+        return columnas.toArray(new String[0]);
+    }
+
+    private int anchoMetricas(int numColumnas) {
+        return numColumnas <= 4 ? 460 : 660;
     }
 
     private JLabel etiquetaColumna(String texto) {
@@ -351,7 +404,7 @@ public class PanelRankings extends PanelBase {
         return etiqueta;
     }
 
-    private JPanel crearFila(int posicion, Map<String, Object> datos) {
+    private JPanel crearFila(int posicion, Map<String, Object> datos, String clasificacion) {
         JPanel fila = new JPanel(new BorderLayout());
         fila.setBackground(Estilo.TARJETA);
         fila.setBorder(BorderFactory.createCompoundBorder(
@@ -370,22 +423,48 @@ public class PanelRankings extends PanelBase {
         jugador.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
         fila.add(jugador, BorderLayout.CENTER);
 
-        JPanel metricas = new JPanel(new GridLayout(1, 4));
+        String[] valores = valoresMetricas(datos, clasificacion);
+        JPanel metricas = new JPanel(new GridLayout(1, valores.length));
         metricas.setOpaque(false);
-        metricas.setPreferredSize(new Dimension(460, 0));
-
-        double porcentaje = ((Number) datos.get("porcentajeVictorias")).doubleValue();
-        Object media = datos.get("mediaIntentos");
-
-        metricas.add(valorMetrica(String.format(Locale.ROOT, "%.2f%%", porcentaje), true));
-        metricas.add(valorMetrica(String.valueOf(datos.get("rachaMaxima")), false));
-        metricas.add(valorMetrica(
-                media == null ? "—" : String.format(Locale.ROOT, "%.2f", ((Number) media).doubleValue()),
-                false));
-        metricas.add(valorMetrica(String.valueOf(datos.get("victorias")), false));
+        metricas.setPreferredSize(new Dimension(anchoMetricas(valores.length), 0));
+        for (int i = 0; i < valores.length; i++) {
+            metricas.add(valorMetrica(valores[i], i == 0));
+        }
         fila.add(metricas, BorderLayout.EAST);
 
         return fila;
+    }
+
+    private String[] valoresMetricas(Map<String, Object> datos, String clasificacion) {
+        List<String> valores = new ArrayList<>();
+        double porcentaje = ((Number) datos.get("porcentajeVictorias")).doubleValue();
+        Object media = datos.get("mediaIntentos");
+        valores.add(String.format(Locale.ROOT, "%.2f%%", porcentaje));
+        valores.add(String.valueOf(datos.get("rachaMaxima")));
+        valores.add(media == null
+                ? "—"
+                : String.format(Locale.ROOT, "%.2f", ((Number) media).doubleValue()));
+        valores.add(String.valueOf(datos.get("victorias")));
+
+        if ("Clásico".equals(clasificacion) || "7 Letras".equals(clasificacion)) {
+            valores.add(String.valueOf(datos.get("partidasJugadas")));
+            valores.add(String.valueOf(datos.get("aciertosPrimera")));
+        } else if ("Contrarreloj".equals(clasificacion)) {
+            valores.add(formatearTiempo(datos.get("tiempoMedio")));
+            valores.add(formatearTiempo(datos.get("mejorTiempo")));
+        } else if ("Infinito".equals(clasificacion)) {
+            valores.add(String.valueOf(datos.get("mejorRacha")));
+            valores.add(String.valueOf(datos.get("palabrasAcertadas")));
+        }
+        return valores.toArray(new String[0]);
+    }
+
+    private String formatearTiempo(Object segundos) {
+        if (segundos == null) {
+            return "—";
+        }
+        long total = Math.round(((Number) segundos).doubleValue());
+        return String.format(Locale.ROOT, "%02d:%02d", total / 60, total % 60);
     }
 
     private JLabel valorMetrica(String texto, boolean destacado) {
@@ -400,7 +479,25 @@ public class PanelRankings extends PanelBase {
         JPanel resumen = new JPanel(new BorderLayout());
         resumen.setBackground(Estilo.TARJETA);
 
-        JPanel rejilla = new JPanel(new GridLayout(2, 3, 1, 1));
+        List<String[]> extras = new ArrayList<>();
+        if (!GLOBAL.equals(ambito)) {
+            String modo = tipoModoDe(ambito);
+            if ("Contrarreloj".equals(modo)) {
+                extras.add(new String[] { "TIEMPO MEDIO", formatearTiempo(datos.get("tiempoMedio")) });
+                extras.add(new String[] { "MEJOR TIEMPO", formatearTiempo(datos.get("mejorTiempo")) });
+            } else if ("Infinito".equals(modo)) {
+                extras.add(new String[] { "MEJOR RACHA",
+                        String.valueOf(datos.get("mejorRacha")) });
+                extras.add(new String[] { "PALABRAS ACERTADAS",
+                        String.valueOf(datos.get("palabrasAcertadas")) });
+            } else {
+                extras.add(new String[] { "ACIERTOS 1.º",
+                        String.valueOf(datos.get("aciertosPrimera")) });
+            }
+        }
+
+        int columnas = extras.isEmpty() ? 3 : 4;
+        JPanel rejilla = new JPanel(new GridLayout(0, columnas, 1, 1));
         rejilla.setBackground(Estilo.CAMPO);
 
         double porcentaje = ((Number) datos.get("porcentajeVictorias")).doubleValue();
@@ -417,6 +514,9 @@ public class PanelRankings extends PanelBase {
                 String.valueOf(datos.get("rachaMaxima"))));
         rejilla.add(crearCeldaEstadistica("MEDIA INTENTOS", media == null ? "—"
                 : String.format(Locale.ROOT, "%.2f", ((Number) media).doubleValue())));
+        for (String[] extra : extras) {
+            rejilla.add(crearCeldaEstadistica(extra[0], extra[1]));
+        }
         resumen.add(rejilla, BorderLayout.NORTH);
 
         JLabel pie = new JLabel(String.valueOf(datos.get("nombreUsuario")) + " · ÁMBITO "
