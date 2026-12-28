@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
@@ -114,10 +113,10 @@ public class PanelDiaria extends PanelBase {
         login.addActionListener(e -> ventana.mostrar(VentanaPrincipal.PERFIL));
         agregarTarjeta(tarjeta, login, 44);
 
-        JPanel centrado = new JPanel(new GridBagLayout());
-        centrado.setOpaque(false);
-        centrado.add(tarjeta);
-        contenido.add(centrado, BorderLayout.CENTER);
+        JPanel arriba = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        arriba.setOpaque(false);
+        arriba.add(tarjeta);
+        contenido.add(arriba, BorderLayout.CENTER);
     }
 
     private void agregarTarjeta(JPanel tarjeta, JComponent pieza, int alto) {
