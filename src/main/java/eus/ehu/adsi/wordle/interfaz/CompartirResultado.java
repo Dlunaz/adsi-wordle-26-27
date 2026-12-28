@@ -5,9 +5,14 @@ import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -87,7 +92,7 @@ public final class CompartirResultado {
         JTextArea area = new JTextArea(resumen);
         area.setEditable(false);
         area.setFocusable(false);
-        area.setFont(Estilo.normal(14));
+        area.setFont(fuenteEmoji(14));
         area.setBackground(Estilo.CAMPO);
         area.setForeground(Estilo.TINTA);
         area.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -129,5 +134,24 @@ public final class CompartirResultado {
         dialogo.pack();
         dialogo.setLocationRelativeTo(padre);
         dialogo.setVisible(true);
+    }
+
+    // Consolas no tiene glifos de emoji; buscamos una fuente que sí los muestre
+    private static Font fuenteEmoji(int tamano) {
+        String[] preferidas = {
+                "Segoe UI Emoji", "Segoe UI Symbol", "Apple Color Emoji",
+                "Noto Color Emoji", Font.DIALOG
+        };
+        Set<String> disponibles = new HashSet<>(Arrays.asList(
+                GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
+        for (String nombre : preferidas) {
+            if (disponibles.contains(nombre)) {
+                Font fuente = new Font(nombre, Font.PLAIN, tamano);
+                if (fuente.canDisplayUpTo("\uD83D\uDFE9\uD83D\uDFE8\u2B1B") == -1) {
+                    return fuente;
+                }
+            }
+        }
+        return Estilo.normal(tamano);
     }
 }
