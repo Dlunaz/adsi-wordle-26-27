@@ -4,6 +4,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.util.Map;
 
 import javax.swing.*;
 
@@ -41,6 +42,13 @@ public class PanelPerfil extends PanelBase {
                 Sesion.cerrar();
                 ventana.mostrar(VentanaPrincipal.PERFIL);
                 return;
+            }
+
+            Map<?, ?> datosEstadisticas = null;
+            Object resultadoEstadisticas = ventana.getWordle()
+                    .obtenerEstadisticasDetalladas(idUsuario, null);
+            if (resultadoEstadisticas instanceof Map) {
+                datosEstadisticas = (Map<?, ?>) resultadoEstadisticas;
             }
 
             JPanel perfil = new JPanel(new GridLayout(0, 2, 12, 8));
@@ -86,33 +94,20 @@ public class PanelPerfil extends PanelBase {
             perfil.add(new JLabel("Apellidos"));
             perfil.add(apellidos);
 
-            // Estadísticas personales
+            // Estadísticas personales, con el mismo estilo que en Rankings
+
+            JPanel estadisticas = new JPanel(new BorderLayout(0, 10));
+            estadisticas.setOpaque(false);
 
             JLabel tituloEstadisticas = new JLabel("Estadísticas personales");
             tituloEstadisticas.setFont(Estilo.negrita(18));
+            estadisticas.add(tituloEstadisticas, BorderLayout.NORTH);
 
-            perfil.add(tituloEstadisticas);
-            perfil.add(new JLabel());
-
-            perfil.add(new JLabel("Partidas jugadas"));
-            perfil.add(new JLabel(
-                    datosPerfil.get("partidasJugadas").getAsString()));
-
-            perfil.add(new JLabel("Partidas ganadas"));
-            perfil.add(new JLabel(
-                    datosPerfil.get("partidasGanadas").getAsString()));
-
-            perfil.add(new JLabel("Porcentaje de victorias"));
-            perfil.add(new JLabel(String.format("%.2f %%",
-                    datosPerfil.get("pctVictorias").getAsDouble())));
-
-            perfil.add(new JLabel("Racha actual"));
-            perfil.add(new JLabel(
-                    datosPerfil.get("rachaActual").getAsString()));
-
-            perfil.add(new JLabel("Racha máxima"));
-            perfil.add(new JLabel(
-                    datosPerfil.get("rachaMaxima").getAsString()));
+            if (datosEstadisticas != null) {
+                estadisticas.add(
+                        ResumenEstadisticas.crear(datosEstadisticas, ResumenEstadisticas.GLOBAL),
+                        BorderLayout.CENTER);
+            }
 
             // Botones
 
@@ -319,10 +314,15 @@ public class PanelPerfil extends PanelBase {
             perfil.setOpaque(false);
             perfil.setBorder(BorderFactory.createEmptyBorder());
 
+            JPanel contenidoTarjeta = new JPanel(new BorderLayout(0, 18));
+            contenidoTarjeta.setOpaque(false);
+            contenidoTarjeta.add(perfil, BorderLayout.NORTH);
+            contenidoTarjeta.add(estadisticas, BorderLayout.CENTER);
+
             JPanel tarjetaPerfil = new JPanel(new BorderLayout(0, 18));
             tarjetaPerfil.setBackground(Estilo.TARJETA);
             tarjetaPerfil.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
-            tarjetaPerfil.add(perfil, BorderLayout.CENTER);
+            tarjetaPerfil.add(contenidoTarjeta, BorderLayout.CENTER);
             tarjetaPerfil.add(botonesPerfil, BorderLayout.SOUTH);
 
             // Permitir desplazarse si la ventana es pequeña
