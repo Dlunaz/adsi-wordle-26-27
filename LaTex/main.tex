@@ -4041,41 +4041,198 @@ Correcto \\
 \section{Problemas de implementación y soluciones}
 \label{sec:problemas-implementacion}
 
+% =========================================================================
+% FUNCIONALIDAD 1: PROBLEMAS DE IMPLEMENTACIÓN Y SOLUCIONES
+% =========================================================================
+
 \subsection{Funcionalidad 1: Identificación y perfil}
 
-% TODO: problemas encontrados y soluciones adoptadas.
+\textbf{Responsable:} Asier Serrano Arnaiz
+
+Durante la implementación de la funcionalidad de identificación y perfil
+surgieron diferentes problemas relacionados con la gestión de las sesiones,
+la seguridad de las credenciales, la persistencia de los datos y la
+adaptación del diseño inicial a la arquitectura del proyecto.
+
+A continuación, se describen los principales problemas encontrados y las
+soluciones adoptadas.
+
+\paragraph{Gestión de la sesión y comunicación entre funcionalidades}
+
+Uno de los principales problemas consistió en mantener la información
+del usuario identificado al navegar entre las diferentes interfaces
+de la aplicación, evitando tener que transmitir manualmente su
+identificador entre todas las pantallas.
+
+Para resolverlo, se utilizó la clase auxiliar \texttt{Sesion}, que
+mantiene el identificador, nombre de usuario y rol del usuario
+identificado. De esta forma, todas las funcionalidades pueden acceder
+a la información de la sesión mediante una estructura común.
+
+Además, se adaptó el menú lateral para mostrar la opción de gestión
+de usuarios únicamente cuando el usuario identificado dispone de
+permisos de administrador.
+
+\paragraph{Almacenamiento seguro y reutilización de contraseñas}
+
+El almacenamiento de contraseñas en texto plano suponía un problema
+de seguridad. Además, uno de los requisitos de la aplicación era
+impedir que un usuario pudiera reutilizar contraseñas anteriores.
+
+Como solución, se implementaron los métodos auxiliares
+\texttt{hashSeguro()} y \texttt{verificarHash()} en GestorUsuarios,
+utilizando el algoritmo PBKDF2 con una sal aleatoria.
+
+Las contraseñas se almacenan mediante hashes, tanto en la tabla
+Usuario como en ContraseñaAntigua. Durante un cambio de contraseña,
+se comprueba que la nueva contraseña no coincida con la actual ni
+con ninguna de las almacenadas en el historial.
+
+\paragraph{Recuperación de contraseña y envío de correo electrónico}
+
+La recuperación de contraseña requería enviar una contraseña temporal
+al correo electrónico asociado a la cuenta. Sin embargo, la
+configuración inicial del proyecto no incluía un servicio de envío
+de correo electrónico.
+
+Para permitir el desarrollo y la comprobación de este caso de uso
+sin modificar las dependencias del proyecto, se implementó un método
+auxiliar que simula el envío de la contraseña temporal, mostrando
+su contenido en la terminal exclusivamente en el entorno de pruebas
+y para direcciones de correo ficticias.
+
+También fue necesario ampliar la clase Sesion para gestionar los
+cambios obligatorios de contraseña. El usuario no puede iniciar
+sesión hasta establecer una nueva contraseña válida y superar
+nuevamente la identificación.
+
+La integración de un servicio real de correo electrónico queda
+pendiente de realizar.
+
+\paragraph{Consistencia de las operaciones sobre la base de datos}
+
+Algunas operaciones requieren realizar varias modificaciones
+relacionadas sobre la base de datos. Por ejemplo, al cambiar una
+contraseña es necesario actualizar la cuenta y conservar la
+contraseña anterior en el historial.
+
+Si una de estas operaciones se completase y la otra fallase,
+la información almacenada podría quedar en un estado inconsistente.
+
+Para resolver este problema, se utilizaron transacciones mediante
+JDBC. Las operaciones se confirman conjuntamente mediante
+\texttt{commit()} y, si se produce algún error, se revierten los
+cambios mediante \texttt{rollback()}.
+
+Este mecanismo se utiliza en el registro, la recuperación y
+modificación de contraseñas, la modificación de datos personales
+y la desactivación de usuarios.
+
+\paragraph{Validación de nombres de usuario y correos electrónicos}
+
+Durante el registro y la modificación de datos personales fue
+necesario controlar que el nombre de usuario y el correo electrónico
+no estuvieran asociados a otras cuentas.
+
+La base de datos ya establecía una restricción de unicidad para el
+nombre de usuario, pero no para el correo electrónico. Para mantener
+el esquema acordado por el grupo, se incorporaron comprobaciones
+previas de ambos datos en GestorUsuarios.
+
+En el caso de la modificación de datos personales, las consultas
+excluyen el identificador del propio usuario, evitando que sus
+datos actuales sean detectados como duplicados.
+
+\paragraph{Obtención de las estadísticas personales}
+
+Durante la fase de diseño inicial se planteó almacenar directamente
+el número de partidas jugadas y ganadas como atributos de Usuario.
+Sin embargo, el esquema definitivo de la base de datos almacena
+los resultados individuales en la tabla Partida.
+
+Para adaptar la implementación a este esquema, se utilizan
+subconsultas SQL que contabilizan las partidas finalizadas y las
+victorias del usuario. A partir de estos resultados se calcula
+el porcentaje de victorias, mientras que las rachas actual y
+máxima se recuperan directamente de Usuario.
+
+De esta forma se evita duplicar información y se excluyen las
+partidas que todavía no han finalizado. También se contempla el
+caso de usuarios sin partidas jugadas para evitar una división
+entre cero.
+
+\paragraph{Desactivación de usuarios y control de permisos}
+
+La desactivación de una cuenta debía impedir su identificación
+sin eliminar las partidas, estadísticas y demás información
+asociada al usuario.
+
+Se optó por realizar una desactivación lógica mediante el atributo
+\texttt{activo} de Usuario. Además, se incorporaron comprobaciones
+para impedir que usuarios sin permisos de administración pudieran
+realizar esta operación y para evitar la desactivación de cuentas
+administradoras.
+
+Durante las pruebas se detectó que las cuentas desactivadas
+mostraban inicialmente el mismo mensaje que las credenciales
+incorrectas. Este problema se resolvió utilizando un código de
+retorno específico para distinguir ambas situaciones y mostrar
+el mensaje correspondiente.
+
+\paragraph{Persistencia de los datos durante las pruebas}
+
+Durante las pruebas se comprobó que la base de datos SQLite
+conservaba los cambios realizados entre distintas ejecuciones
+de la aplicación, lo que podía alterar las condiciones iniciales
+de algunos casos de prueba.
+
+Para facilitar las comprobaciones, se prepararon cuentas ficticias
+con diferentes estados y permisos, y se utilizó SQLite Viewer
+para consultar los datos almacenados y verificar los efectos de
+las operaciones realizadas.
+
+El archivo local \texttt{wordle.db} se mantiene fuera del
+repositorio mediante el fichero \texttt{.gitignore}, evitando
+compartir los datos generados durante las pruebas.
 
 
+\clearpage
 \subsection{Funcionalidad 2: Modos de juego}
 
 % TODO: responsable de la funcionalidad 2.
 
 
+\clearpage
 \subsection{Funcionalidad 3: Palabra diaria}
 
 % TODO: responsable de la funcionalidad 3.
 
 
+\clearpage
 \subsection{Funcionalidad 4: Retos entre usuarios}
 
 % TODO: responsable de la funcionalidad 4.
 
 
+\clearpage
 \subsection{Funcionalidad 5: Visualización de rankings y estadísticas}
 
 % TODO: responsable de la funcionalidad 5.
 
 
+\clearpage
 \subsection{Funcionalidad 6: Logros}
 
 % TODO: responsable de la funcionalidad 6.
 
 
+\clearpage
 \subsection{Funcionalidad 7: Compartir resultados}
 
 % TODO: responsable de la funcionalidad 7.
 
 
+\clearpage
 \subsection{Integración de las funcionalidades}
 
 % TODO: problemas comunes de integración del proyecto.
