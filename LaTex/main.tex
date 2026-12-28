@@ -2,7 +2,7 @@
 \documentclass[a4paper,11pt]{article}
 
 % --- Metadatos del proyecto --------------------------------------------------
-\newcommand{\projectname}{Modelo de Dominio}
+\newcommand{\projectname}{Memoria final del proyecto Wordle}
 \newcommand{\projectcourse}{ADSI 2026-27}
 \newcommand{\projectauthors}{Los 7}
 \newcommand{\projectdate}{\today}
@@ -385,7 +385,7 @@
         \rule{0.9\textwidth}{0.4pt}\\[0.4cm]
 
         {\large\textbf{Curso 2026-2027}}\\[0.2cm]
-{\large\textbf{Versión 3 (2026-11-29)}}
+{\large\textbf{Memoria Final (2027-01-XX)}}
     \end{center}
 
     % =========================================================
@@ -462,6 +462,13 @@
   \item Descripción del diagrama de comunicación.
 \end{itemize}
 
+\par\vspace{0.5cm}
+\noindent\textbf{Versión 4 - final (2027-01-XX)}
+
+\begin{itemize}
+  \item TODO: Introducción
+\end{itemize}
+
 % ------------------------- INDICES ------------------------------------------
 
 \newpage
@@ -483,18 +490,11 @@
 \section{Introducción}
 \label{sec:introduccion}
 
+FALTA POR HACERLA\\
+
 Este documento recoge la documentación formal de los casos de uso extendidos del proyecto \textbf{Wordle}, desarrollada en el marco de la asignatura Análisis y Diseño de Sistemas de Información (ADSI).\\
 
 Cada caso de uso analizado a lo largo del documento incluye su correspondiente descripción detallada, la identificación de los actores participantes, las precondiciones y poscondiciones asociadas, los requisitos no funcionales específicos, la especificación de los flujos de eventos y un prototipo inicial de la interfaz gráfica correspondiente.\\
-
-A continuación, en la Ilustración~\ref{fig:diagrama_general}, se presenta el \textbf{diagrama general de casos de uso} del sistema, junto con la \textbf{jerarquía de actores}.\\
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{DiagramaGeneral-Final-Los7.drawio (5).png}
-    \caption{Diagrama general de casos de uso del sistema WORDLE.}
-    \label{fig:diagrama_general}
-\end{figure}
 
 A modo de síntesis, las siete funcionalidades descritas en este documento y sus correspondientes responsables son los siguientes:\\
 
@@ -538,7 +538,25 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 % FUNCIONALIDAD 1
 % ===========================================================================
 \clearpage
-\section{Casos de Uso}
+\section{Diagramas de casos de uso y casos de uso extendidos}
+\label{sec:casos-uso}
+
+\subsection*{Diagrama general de casos de uso}
+\phantomsection
+\addcontentsline{toc}{subsection}{Diagrama general de casos de uso}
+
+En la siguiente ilustración se presenta el diagrama general
+de casos de uso del sistema, junto con la jerarquía de actores.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{DiagramaGeneral-Final-Los7.drawio (5).png}
+    \caption{Diagrama general de casos de uso del sistema WORDLE.}
+    \label{fig:diagrama_general}
+\end{figure}
+
+\clearpage
+
 \funcionalidad{1}
 \newcommand{\cduGraficoFuncUno}{%
   \includegraphics[
@@ -552,24 +570,26 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 
 \casoDeUso{\cduGraficoFuncUno}
   {Identificarse}
-  {Permite a un usuario acceder al sistema introduciendo su nombre de usuario y contraseña. También contempla la posibilidad de recuperar la contraseña en caso de que el usuario la haya olvidado.}
+  {Permite a un usuario acceder al sistema introduciendo su nombre de usuario y contraseña. También contempla la posibilidad de recuperar la contraseña en caso de olvido y el cambio obligatorio de una contraseña temporal.}
   {Invitado}
+  {El usuario no debe tener una sesión iniciada.}
   {\begin{itemize}
-    \item El usuario debe estar registrado en el sistema.
-    \item La cuenta del usuario debe estar activa.
+    \item El sistema debe validar las credenciales de acceso.
+    \item Las contraseñas deben almacenarse de forma segura.
+    \item El acceso debe estar restringido a cuentas activas.
+    \item Las opciones disponibles deben corresponder al rol del usuario.
   \end{itemize}}
-  {El sistema debe validar las credenciales de acceso.}
   {\begin{itemize}
-    \item El usuario accede a la opción «Perfil / Login» (Ilustración 2).
-    \item El sistema solicita el nombre de usuario y la contraseña (Ilustración 2).
-    \item El usuario introduce sus credenciales.
-    \item El sistema comprueba que el nombre de usuario existe y que la contraseña es correcta.
+    \item El usuario accede a la opción «Perfil / Login» del menú lateral (Ilustración~\ref{fig:identificarse}).
+    \item El sistema solicita el nombre de usuario y la contraseña.
+    \item El usuario introduce sus credenciales y selecciona «Entrar».
+    \item El sistema comprueba las credenciales introducidas.
   \end{itemize}
 
   \si{Si las credenciales son incorrectas}
 
   \begin{itemize}
-    \item El sistema muestra un mensaje de error indicando que las credenciales no son válidas.
+    \item El sistema muestra un mensaje indicando que las credenciales no son válidas.
     \item El usuario puede volver a introducir sus credenciales.
   \end{itemize}
 
@@ -577,68 +597,138 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 
   \begin{itemize}
     \item El usuario selecciona la opción «He olvidado mi contraseña».
-    \item Se ejecuta el flujo de recuperación de contraseña.
-    \item Una vez finalizado el proceso, el usuario puede volver a identificarse con su nueva contraseña.
+    \item Se ejecuta el caso de uso «Recordar contraseña».
+    \item Si la recuperación se completa correctamente, el usuario podrá identificarse con la contraseña temporal obtenida.
   \end{itemize}
 
-  \si{Si las credenciales son correctas}
+  \si{Si las credenciales son correctas, pero la cuenta está desactivada}
 
   \begin{itemize}
-    \item El sistema comprueba que la cuenta del usuario está activa.
-    \item El sistema inicia la sesión del usuario.
-    \item El sistema muestra el menú principal correspondiente al usuario identificado.
+    \item El sistema informa al usuario de que su cuenta está desactivada.
+    \item El usuario permanece sin identificar.
+  \end{itemize}
+
+  \si{Si las credenciales son correctas y la contraseña es temporal}
+
+  \begin{itemize}
+    \item El sistema muestra el formulario de cambio obligatorio de contraseña (Ilustración~\ref{fig:cambiar-contrasena-obligatorio}).
+    \item El usuario introduce una nueva contraseña y su confirmación.
+    \item El sistema comprueba que las contraseñas coinciden, no están vacías y que la nueva contraseña no coincide con la actual ni con ninguna utilizada anteriormente.
+    \item Si la contraseña no es válida, el sistema informa del error y permite introducir otra.
+    \item Si el usuario cancela la operación, permanece sin identificar.
+    \item Si el cambio se realiza correctamente, el sistema actualiza la contraseña, conserva la anterior en el historial y elimina la obligación de cambiarla.
+    \item El sistema vuelve a validar las credenciales utilizando la nueva contraseña.
+  \end{itemize}
+
+  \si{Si las credenciales son correctas, la cuenta está activa y no se requiere cambiar la contraseña}
+
+  \begin{itemize}
+    \item El sistema inicia la sesión del usuario, conservando su identificador, nombre de usuario y rol.
+    \item El sistema muestra la pantalla de inicio y actualiza la información de la sesión en el menú lateral.
+    \item Si el usuario es administrador, el sistema habilita la opción «Gestión de usuarios».
   \end{itemize}}
   {\begin{itemize}
-    \item Si la identificación es correcta, el usuario tendrá una sesión iniciada.
-    \item Si la identificación falla, el usuario permanecerá sin identificar.
-    \item Si el usuario recupera la contraseña, esta quedará actualizada en el sistema.
+    \item Si la identificación se completa correctamente, el usuario tendrá una sesión iniciada con el rol correspondiente.
+    \item Si la identificación falla o se cancela el cambio obligatorio de contraseña, el usuario permanecerá sin identificar.
+    \item Si se modifica correctamente una contraseña temporal, la nueva contraseña quedará almacenada de forma segura y la anterior se conservará en el historial.
+  \end{itemize}}
+    {
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Login.png}}
+    \caption{Identificarse}
+    \label{fig:identificarse}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{MenuUsuario.png}}
+    \caption{Menú general del usuario identificado}
+    \label{fig:menu-usuario}
+  \end{figure}
+  }
+
+\clearpage
+
+\cduBloque[0.9cm]{Interfaz Gráfica (continuación):}{
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{PantallaPrincipal.png}}
+    \caption{Pantalla principal del sistema}
+    \label{fig:pantalla-principal}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasenaObl.png}}
+    \caption{Pantalla de cambio de contraseña obligatorio}
+    \label{fig:cambiar-contrasena-obligatorio}
+  \end{figure}
+}
+
+% ------------------------- CASO DE USO: RECORDAR CONTRASEÑA -----------------
+
+\clearpage
+
+\casoDeUso{\cduGraficoFuncUno}
+  {Recordar contraseña}
+  {Permite a un usuario recuperar el acceso a su cuenta mediante la generación de una contraseña temporal, que deberá modificar obligatoriamente al identificarse.}
+  {Invitado}
+  {El usuario no debe tener una sesión iniciada.}
+  {\begin{itemize}
+    \item Las contraseñas deben almacenarse de forma segura.
+    \item El sistema no debe revelar si un correo electrónico está asociado a una cuenta.
+    \item La contraseña temporal debe cambiarse obligatoriamente antes de iniciar sesión.
+  \end{itemize}}
+  {\begin{itemize}
+    \item El usuario selecciona la opción «He olvidado mi contraseña» desde la pantalla de identificación.
+    \item El sistema solicita el correo electrónico.
+    \item El usuario introduce su correo y selecciona «Enviar».
+    \item El sistema comprueba si el correo corresponde a una única cuenta activa.
+  \end{itemize}
+
+  \si{Si el correo corresponde a una única cuenta activa}
+
+  \begin{itemize}
+    \item El sistema genera una contraseña temporal aleatoria.
+    \item El sistema conserva la contraseña anterior en el historial de forma segura.
+    \item El sistema actualiza la contraseña y establece la obligación de cambiarla en la siguiente identificación.
+    \item El sistema realiza el envío simulado de la contraseña temporal en el entorno de pruebas.
+  \end{itemize}
+
+  \si{Si el correo no corresponde a una única cuenta activa}
+
+  \begin{itemize}
+    \item El sistema no modifica ninguna cuenta.
+  \end{itemize}
+
+  \si{Si se produce un error durante la recuperación}
+
+  \begin{itemize}
+    \item El sistema conserva los datos originales de la cuenta.
+    \item El sistema informa de que no se ha podido procesar la solicitud.
+  \end{itemize}
+
+  \si{Si no se produce ningún error técnico}
+
+  \begin{itemize}
+    \item El sistema muestra un mensaje informativo genérico, sin revelar si el correo existe.
+  \end{itemize}
+
+  \begin{itemize}
+    \item El usuario vuelve a la pantalla de identificación.
+  \end{itemize}}
+  {\begin{itemize}
+    \item Si la recuperación se completa correctamente, la cuenta dispone de una contraseña temporal.
+    \item El usuario permanece sin identificar hasta que complete el cambio obligatorio de contraseña.
+    \item Si la recuperación falla o se cancela, los datos de la cuenta no se modifican.
   \end{itemize}}
   {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{imagenes/interfaz grafica/Login.png}}
-  \caption{Identificarse}
-  \label{fig:identificarse}
-\end{figure}}
-
-\clearpage
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{MenuUsuario.png}}
-  \caption{Menú general del usuario}
-  \label{fig:menu-usuario}
-\end{figure}}
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{PantallaPrincipal.png}}
-  \caption{Pantalla principal del sistema}
-  \label{fig:pantalla-principal}
-\end{figure}}
-
-\clearpage
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasena.png}}
-  \caption{Cambiar contraseña del usuario}
-  \label{fig:cambiar-contrasena}
-\end{figure}}
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasenaObl.png}}
-  \caption{Pantalla de cambio de contraseña obligatorio}
-  \label{fig:cambiar-contrasena-obligatorio}
-\end{figure}}
-
-
-\clearpage
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{RecordarContrasena.png}}
-  \caption{Recordar contraseña del usuario}
-  \label{fig:recordar-contrasena}
-\end{figure}}
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{RecordarContrasena.png}}
+    \caption{Recordar contraseña del usuario}
+    \label{fig:recordar-contrasena}
+  \end{figure}}
 
 % ------------------------- CASO DE USO: REGISTRARSE -------------------------
 
@@ -646,41 +736,77 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 
 \casoDeUso{\cduGraficoFuncUno}
   {Registrarse}
-  {Permite a un nuevo usuario crear una cuenta en el sistema, indicando el nombre de usuario que desea utilizar y los datos necesarios para su registro.}
+  {Permite a un nuevo usuario crear una cuenta en el sistema introduciendo sus datos personales y sus credenciales de acceso. Una vez completado el registro, el usuario queda identificado automáticamente.}
   {Invitado}
-  {El usuario no debe tener ya una cuenta con el nombre de usuario elegido.}
-  {El sistema debe garantizar que los nombres de usuario sean únicos.}
+  {El usuario no debe tener una sesión iniciada.}
   {\begin{itemize}
+    \item El sistema debe garantizar la unicidad del nombre de usuario y del correo electrónico.
+    \item Las contraseñas deben almacenarse de forma segura.
+    \item El sistema debe garantizar la integridad de los datos almacenados.
+  \end{itemize}}
+  {\begin{itemize}
+    \item El usuario accede a la opción «Perfil / Login» del menú lateral.
     \item El usuario selecciona la opción «Registrarse».
-    \item El sistema muestra el formulario de registro (Ilustración 3).
-    \item El usuario introduce el nombre de usuario, la contraseña y los demás datos requeridos.
+    \item El sistema muestra el formulario de registro (Ilustración~\ref{fig:registrarse}).
+    \item El usuario introduce los siguientes datos:
+    \begin{itemize}
+      \item Nombre de usuario.
+      \item Correo electrónico.
+      \item Nombre.
+      \item Apellidos.
+      \item Contraseña.
+      \item Confirmación de contraseña.
+    \end{itemize}
     \item El usuario confirma el registro.
-    \item El sistema comprueba que todos los datos introducidos son válidos.
+    \item El sistema comprueba que todos los campos están completos, que el correo electrónico tiene un formato válido y que las contraseñas coinciden.
+    \item El sistema comprueba que el nombre de usuario y el correo electrónico no pertenecen a ninguna cuenta existente.
   \end{itemize}
 
-  \si{Si los datos son incorrectos o el nombre de usuario ya existe}
+  \si{Si los datos introducidos no son válidos}
 
   \begin{itemize}
-    \item El sistema muestra un mensaje de error indicando el problema.
-    \item El usuario corrige los datos y vuelve a confirmar el registro.
+    \item El sistema muestra un mensaje indicando el error correspondiente.
+    \item El usuario puede corregir los datos y volver a confirmar el registro.
+  \end{itemize}
+
+  \si{Si el nombre de usuario o el correo electrónico ya están registrados}
+
+  \begin{itemize}
+    \item El sistema informa al usuario de que el dato correspondiente ya está en uso.
+    \item El usuario puede modificar los datos y volver a confirmar el registro.
+  \end{itemize}
+
+  \si{Si el usuario cancela el registro}
+
+  \begin{itemize}
+    \item El sistema vuelve a la pantalla de identificación sin crear ninguna cuenta.
   \end{itemize}
 
   \si{Si los datos son correctos}
 
   \begin{itemize}
-    \item El sistema crea una nueva cuenta con los datos introducidos.
+    \item El sistema crea una nueva cuenta activa con el rol de usuario no administrador y almacena la contraseña de forma segura.
+    \item El sistema inicia la sesión del nuevo usuario.
     \item El sistema confirma que el registro se ha realizado correctamente.
+    \item El sistema muestra la pantalla de inicio y actualiza la información de la sesión en el menú lateral.
+  \end{itemize}
+
+  \si{Si se produce un error durante el registro}
+
+  \begin{itemize}
+    \item El sistema informa de que no se ha podido realizar el registro y permite volver a intentarlo.
   \end{itemize}}
   {\begin{itemize}
-    \item Si el registro se completa correctamente, se crea una nueva cuenta de usuario.
-    \item Si el registro falla, no se crea ninguna cuenta.
+    \item Si el registro se completa correctamente, se crea una nueva cuenta activa con el rol de usuario no administrador.
+    \item El usuario queda identificado automáticamente.
+    \item Si el registro falla o se cancela, no se crea ninguna cuenta y el usuario permanece sin identificar.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Registro.png}}
-  \caption{Registrarse}
-  \label{fig:registrarse}
-\end{figure}}
+  {\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Registro.png}}
+    \caption{Registrarse}
+    \label{fig:registrarse}
+  \end{figure}}
 
 % ------------------------- CASO DE USO: CONSULTAR PERFIL --------------------
 
@@ -688,24 +814,32 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 
 \casoDeUso{\cduGraficoFuncUno}
   {Consultar perfil}
-  {Permite a un usuario identificado acceder a su perfil personal, desde el que podrá consultar sus estadísticas personales y modificar sus datos.}
+  {Permite a un usuario identificado consultar sus datos personales y sus estadísticas de juego desde una misma interfaz, así como acceder a la modificación de los datos asociados a su cuenta.}
   {Usuario identificado}
   {El usuario debe haber iniciado sesión.}
   {\begin{itemize}
-    \item La información mostrada debe corresponder al usuario identificado.
-    \item El acceso al perfil debe estar restringido a usuarios identificados.
+    \item La información mostrada debe corresponder exclusivamente al usuario identificado.
+    \item El acceso a los datos del perfil debe estar restringido a usuarios identificados.
+    \item Los datos personales no podrán editarse directamente desde la pantalla de consulta.
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario accede al menú principal.
-    \item El usuario selecciona la opción «Perfil» (Ilustración 4).
-    \item El sistema recupera los datos asociados a la cuenta del usuario.
-    \item El sistema muestra la información del perfil (Ilustración 4).
+    \item El usuario selecciona la opción «Perfil / Login» del menú lateral.
+    \item El sistema comprueba la validez de la sesión y recupera los datos asociados a la cuenta del usuario.
   \end{itemize}
 
-  \si{Si el usuario selecciona «Consultar estadísticas personales»}
+  \si{Si no se puede recuperar el perfil}
 
   \begin{itemize}
-    \item Se ejecuta el caso de uso «Consultar estadísticas personales».
+    \item El sistema informa al usuario de que la sesión no es válida.
+    \item El sistema cierra la sesión y muestra la pantalla de identificación.
+  \end{itemize}
+
+  \si{Si el perfil se recupera correctamente}
+
+  \begin{itemize}
+    \item El sistema recupera el nombre de usuario, correo electrónico, nombre y apellidos.
+    \item El sistema ejecuta el caso de uso «Consultar estadísticas personales».
+    \item El sistema muestra conjuntamente los datos personales y las estadísticas del usuario (Ilustración~\ref{fig:ver-perfil}).
   \end{itemize}
 
   \si{Si el usuario selecciona «Modificar datos personales»}
@@ -714,40 +848,57 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
     \item Se ejecuta el caso de uso «Modificar datos personales».
   \end{itemize}
 
-  \si{Si el usuario decide salir del perfil}
+  \si{Si el usuario selecciona «Volver»}
 
   \begin{itemize}
-    \item El sistema vuelve al menú principal.
+    \item El sistema vuelve a la pantalla de inicio, manteniendo la sesión del usuario.
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario habrá podido acceder a su perfil.
-    \item No se modificarán datos si el usuario no ejecuta ninguna operación de modificación.
+    \item Si la consulta se completa correctamente, el usuario habrá podido consultar sus datos personales y estadísticas.
+    \item No se modificará ningún dato como consecuencia de la consulta del perfil.
+    \item Si la sesión deja de ser válida, el usuario permanecerá sin identificar.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Perfil.png}}
-  \caption{Ver perfil}
-  \label{fig:ver-perfil}
-\end{figure}}
+  {\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Perfil.png}}
+    \caption{Consultar perfil}
+    \label{fig:ver-perfil}
+  \end{figure}}
 
-% ------------------------- CASO DE USO: ESTADISTICAS ------------------------
+% ------------------------- CASO DE USO: ESTADÍSTICAS ------------------------
 
 \clearpage
 
 \casoDeUso{\cduGraficoFuncUno}
   {Consultar estadísticas personales}
-  {Permite a un usuario identificado consultar sus estadísticas de juego, incluyendo el número de partidas jugadas y ganadas, el porcentaje de victorias, la racha actual de victorias y la racha máxima.}
+  {Permite a un usuario identificado consultar un resumen de sus estadísticas de juego, incluyendo el número de partidas jugadas y ganadas, el porcentaje de victorias y las rachas actual y máxima de victorias. Estas estadísticas se muestran directamente en su perfil personal.}
   {Usuario identificado}
   {\begin{itemize}
     \item El usuario debe haber iniciado sesión.
-    \item El usuario debe acceder a su perfil.
+    \item El usuario debe estar ejecutando el caso de uso «Consultar perfil».
   \end{itemize}}
-  {Las estadísticas mostradas deben corresponder a los resultados registrados del usuario.}
   {\begin{itemize}
-    \item El usuario accede a su perfil.
-    \item El usuario selecciona la opción «Consultar estadísticas personales».
-    \item El sistema recupera las partidas y los resultados asociados al usuario.
-    \item El sistema calcula o recupera las estadísticas correspondientes:
+    \item Las estadísticas mostradas deben corresponder exclusivamente al usuario identificado.
+    \item Los cálculos deben realizarse a partir de los resultados almacenados en el sistema.
+    \item Las partidas no finalizadas no deben contabilizarse en las estadísticas.
+  \end{itemize}}
+  {\begin{itemize}
+    \item El usuario accede a su perfil personal.
+    \item El sistema recupera la información de las partidas finalizadas asociadas al usuario, así como sus rachas actual y máxima.
+    \item El sistema obtiene el número total de partidas jugadas y ganadas.
+    \item El sistema calcula el porcentaje de victorias a partir del número de partidas ganadas y jugadas.
+  \end{itemize}
+
+  \si{Si el usuario no ha finalizado ninguna partida}
+
+  \begin{itemize}
+    \item El sistema muestra un total de cero partidas jugadas, cero partidas ganadas y un porcentaje de victorias del 0\,\%.
+  \end{itemize}
+
+  \si{Si la información se recupera correctamente}
+
+  \begin{itemize}
+    \item El sistema muestra las siguientes estadísticas junto a los datos personales del perfil (Ilustración~\ref{fig:estadisticas-personales}):
     \begin{itemize}
       \item Número de partidas jugadas.
       \item Número de partidas ganadas.
@@ -755,20 +906,23 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
       \item Racha actual de victorias.
       \item Racha máxima de victorias.
     \end{itemize}
-    \item El sistema muestra las estadísticas personales (Ilustración 5).
-    \item El usuario selecciona la opción «Volver».
-    \item El sistema regresa a la pantalla del perfil.
+  \end{itemize}
+
+  \si{Si se produce un error durante la consulta}
+
+  \begin{itemize}
+    \item El error se gestiona desde el caso de uso «Consultar perfil».
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario habrá consultado sus estadísticas personales.
-    \item No se modificará la información almacenada del usuario.
+    \item Si la consulta se completa correctamente, el usuario habrá consultado sus estadísticas personales.
+    \item No se modificará ningún dato almacenado del usuario ni de sus partidas.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Login.png}}
-  \caption{Estadísticas personales}
-  \label{fig:estadisticas-personales}
-\end{figure}}
+  {\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Perfil.png}}
+    \caption{Estadísticas personales integradas en el perfil}
+    \label{fig:estadisticas-personales}
+  \end{figure}}
   
 
 % ------------------------- CASO DE USO: MODIFICAR DATOS ---------------------
@@ -777,66 +931,80 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 
 \casoDeUso{\cduGraficoFuncUno}
   {Modificar datos personales}
-  {Permite a un usuario identificado modificar los datos asociados a su cuenta.}
+  {Permite a un usuario identificado modificar los datos asociados a su cuenta desde su perfil personal. El usuario puede modificar su nombre de usuario, correo electrónico, nombre y apellidos, así como cambiar su contraseña.}
   {Usuario identificado}
   {\begin{itemize}
     \item El usuario debe haber iniciado sesión.
-    \item El usuario debe acceder a su perfil.
+    \item El usuario debe encontrarse dentro de su perfil personal.
   \end{itemize}}
   {\begin{itemize}
-    \item El sistema debe validar los datos introducidos.
-    \item El sistema debe garantizar que los nombres de usuario sean únicos si se permite modificarlos.
+    \item El usuario solo podrá modificar los datos de su propia cuenta.
+    \item El sistema debe garantizar la unicidad del nombre de usuario y del correo electrónico.
+    \item Las contraseñas actuales y anteriores deben almacenarse de forma segura.
+    \item El sistema debe garantizar la integridad de los datos almacenados.
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario accede a su perfil.
-    \item El usuario selecciona la opción «Modificar datos personales».
-    \item El sistema muestra los datos actuales del usuario y permite editarlos (Ilustración 6).
-    \item El usuario selecciona los datos que desea modificar.
-    \item El sistema permite editar los campos seleccionados.
+    \item El usuario selecciona «Modificar datos personales» desde su perfil.
+    \item El sistema muestra un formulario con los datos personales actuales, permitiendo su edición (Ilustración~\ref{fig:modificar-datos-personales}).
   \end{itemize}
 
   \si{Si el usuario desea modificar sus datos personales}
 
   \begin{itemize}
-    \item El usuario modifica los datos personales que desea cambiar.
-    \item El usuario confirma los cambios.
-    \item El sistema comprueba que los datos introducidos son válidos.
+    \item El usuario modifica su nombre de usuario, correo electrónico, nombre o apellidos.
+    \item El usuario selecciona «Guardar cambios».
+    \item El sistema comprueba que todos los campos están completos, que el correo electrónico tiene un formato válido y que el nombre de usuario y el correo no pertenecen a otra cuenta.
+    \item Si los datos son válidos, el sistema actualiza la información de la cuenta y los datos mostrados en el perfil.
+    \item El sistema actualiza el nombre de usuario de la sesión, conservando el identificador y el rol.
+    \item El sistema confirma la modificación y vuelve al perfil.
   \end{itemize}
 
   \si{Si el usuario desea cambiar su contraseña}
 
   \begin{itemize}
-    \item El usuario selecciona la opción «Cambiar contraseña».
+    \item El usuario selecciona la opción «Cambiar contraseña» (Ilustración~\ref{fig:cambiar-contrasena}).
     \item El sistema solicita la contraseña actual, la nueva contraseña y su confirmación.
-    \item El usuario introduce los datos solicitados.
-    \item El sistema comprueba que la contraseña actual es correcta y que la nueva contraseña cumple los requisitos establecidos.
-    \item El usuario confirma el cambio.
+    \item El usuario introduce los datos y selecciona «Guardar».
+    \item El sistema comprueba que los campos están completos y que la nueva contraseña coincide con su confirmación.
+    \item El sistema comprueba que la contraseña actual es correcta y que la nueva es diferente de la actual y de todas las utilizadas anteriormente.
+    \item Si los datos son válidos, el sistema conserva la contraseña anterior en el historial y almacena de forma segura la nueva contraseña.
+    \item El sistema confirma el cambio y vuelve al perfil, manteniendo la sesión iniciada.
   \end{itemize}
 
-  \si{Si los datos introducidos no son válidos}
+  \si{Si los datos introducidos no son válidos o se produce un error}
 
   \begin{itemize}
-    \item El sistema muestra un mensaje de error indicando el problema.
+    \item El sistema muestra el mensaje de error correspondiente.
+    \item Los datos almacenados no se modifican.
+    \item El usuario puede corregir los datos y volver a confirmar la operación.
   \end{itemize}
 
-  \si{Si los datos son válidos}
+  \si{Si el usuario cancela la operación}
 
   \begin{itemize}
-    \item El sistema actualiza los datos personales o la contraseña, según corresponda.
-    \item El sistema confirma que los cambios se han guardado correctamente.
-    \item El sistema vuelve a la pantalla del perfil.
+    \item El sistema abandona el formulario correspondiente sin guardar los cambios pendientes.
   \end{itemize}}
   {\begin{itemize}
-    \item Si la operación finaliza correctamente, los datos personales seleccionados estarán actualizados.
-    \item Si el usuario cambia la contraseña correctamente, la nueva contraseña sustituirá a la anterior.
-    \item Si se produce un error, los datos anteriores se conservarán.
+    \item Si se modifican correctamente los datos personales, estos quedan actualizados en el sistema y en el perfil.
+    \item Si se modifica correctamente la contraseña, la anterior queda almacenada de forma segura en el historial.
+    \item Si la operación falla o se cancela, los datos anteriores se conservan.
+    \item El usuario mantiene su sesión iniciada.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{ModificarDatos.png}}
-  \caption{Modificar datos personales}
-  \label{fig:modificar-datos-personales}
-\end{figure}}
+    {
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{ModificarDatos.png}}
+    \caption{Modificar datos personales}
+    \label{fig:modificar-datos-personales}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasena.png}}
+    \caption{Cambiar contraseña del usuario}
+    \label{fig:cambiar-contrasena}
+  \end{figure}
+  }
 
 % ------------------------- CASO DE USO: DESACTIVAR USUARIOS ---------------
 
@@ -844,67 +1012,101 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 
 \casoDeUso{\cduGraficoFuncUno}
   {Desactivar usuarios}
-  {Permite al administrador desactivar la cuenta de un usuario para impedir que pueda utilizar el sistema.}
+  {Permite a un administrador desactivar la cuenta de un usuario para impedir que pueda volver a identificarse en el sistema, conservando sus datos personales, partidas y estadísticas.}
   {Administrador}
   {\begin{itemize}
-    \item El administrador debe haber iniciado sesión y ser administrador.
-    \item El usuario que se desea desactivar debe existir en el sistema.
+    \item El administrador debe haber iniciado sesión.
+    \item La cuenta del administrador debe estar activa y disponer de permisos de administración.
   \end{itemize}}
   {\begin{itemize}
-    \item El acceso a esta funcionalidad debe estar restringido al administrador.
+    \item El acceso a esta funcionalidad debe estar restringido a administradores.
     \item El sistema debe garantizar la integridad de los datos de los usuarios.
+    \item No se permitirá la desactivación de cuentas administradoras.
   \end{itemize}}
   {\begin{itemize}
-    \item El administrador accede a la opción de gestión de usuarios.
-    \item El sistema muestra la lista de usuarios registrados.
-    \item El administrador selecciona el usuario que desea desactivar.
-    \item El sistema muestra los datos del usuario seleccionado.
-    \item El administrador selecciona la opción «Desactivar usuario».
-    \item El sistema solicita la confirmación de la operación.
+    \item El administrador selecciona la opción «Gestión de usuarios» del menú lateral (Ilustración~\ref{fig:menu-admin}).
+    \item El sistema comprueba los permisos del administrador y recupera la lista de usuarios registrados.
+  \end{itemize}
+
+  \si{Si no se puede recuperar la lista de usuarios}
+
+  \begin{itemize}
+    \item El sistema muestra un mensaje indicando el error correspondiente.
+  \end{itemize}
+
+  \si{Si la lista se recupera correctamente}
+
+  \begin{itemize}
+    \item El sistema muestra una tabla con el identificador, nombre de usuario, correo electrónico, rol y estado de cada cuenta (Ilustración~\ref{fig:gestion-usuarios}).
+    \item El administrador selecciona un usuario y pulsa «Desactivar».
+  \end{itemize}
+
+  \si{Si no se ha seleccionado ningún usuario}
+
+  \begin{itemize}
+    \item El sistema solicita al administrador que seleccione un usuario.
+  \end{itemize}
+
+  \si{Si se ha seleccionado un usuario}
+
+  \begin{itemize}
+    \item El sistema solicita la confirmación de la operación, mostrando el nombre de usuario y su correo electrónico (Ilustración~\ref{fig:confirmacion-desactivacion}).
   \end{itemize}
 
   \si{Si el administrador cancela la operación}
 
   \begin{itemize}
-    \item El sistema cancela la desactivación.
-    \item El sistema vuelve a la lista de usuarios.
+    \item El sistema cancela la desactivación y mantiene la lista de usuarios.
   \end{itemize}
 
   \si{Si el administrador confirma la operación}
 
   \begin{itemize}
-    \item El sistema comprueba que el usuario puede ser desactivado.
-    \item El sistema cambia el estado de la cuenta a desactivada.
-    \item El sistema confirma que la operación se ha realizado correctamente.
-    \item El sistema vuelve a la lista de usuarios.
+    \item El sistema comprueba que el administrador sigue teniendo permisos y que la cuenta seleccionada existe, está activa y no pertenece a otro administrador.
+    \item Si alguna comprobación falla, el sistema muestra el mensaje de error correspondiente y no modifica la cuenta.
+    \item Si todas las comprobaciones son correctas, el sistema cambia el estado de la cuenta a inactiva.
+    \item El sistema confirma que el usuario se ha desactivado correctamente.
+    \item El sistema actualiza la lista de usuarios, mostrando el nuevo estado de la cuenta.
+  \end{itemize}
+
+  \si{Si el administrador selecciona «Volver»}
+
+  \begin{itemize}
+    \item El sistema vuelve a la pantalla de inicio, manteniendo la sesión del administrador.
   \end{itemize}}
   {\begin{itemize}
-    \item Si la operación se completa correctamente, la cuenta del usuario quedará desactivada.
-    \item El usuario desactivado no podrá identificarse en el sistema.
-    \item Los datos y las estadísticas del usuario se conservarán.
+    \item Si la operación se completa correctamente, la cuenta seleccionada queda desactivada.
+    \item El usuario desactivado no podrá volver a identificarse en el sistema.
+    \item Los datos personales, partidas y estadísticas del usuario se conservarán.
+    \item Si la operación falla o se cancela, el estado de la cuenta no se modificará.
+    \item La sesión del administrador permanecerá iniciada.
   \end{itemize}}
+    {
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{MenuAdmin.png}}
+    \caption{Menú del usuario administrador}
+    \label{fig:menu-admin}
+  \end{figure}
 
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{MenuAdmin.png}}
-  \caption{Menú de administración}
-  \label{fig:menu-admin}
-\end{figure}}
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{GestionUsuarios.png}}
-  \caption{Gestión de usuarios}
-  \label{fig:gestion-usuarios}
-\end{figure}}
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{GestionUsuarios.png}}
+    \caption{Gestión de usuarios}
+    \label{fig:gestion-usuarios}
+  \end{figure}
+  }
 
 \clearpage
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{ConfirmacionDesactivacion.png}}
-  \caption{Confirmación de desactivación}
-  \label{fig:confirmacion-desactivacion}
-\end{figure}}
+
+\cduBloque[0.9cm]{Interfaz Gráfica (continuación):}{
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{ConfirmacionDesactivacion.png}}
+    \caption{Confirmación de desactivación}
+    \label{fig:confirmacion-desactivacion}
+  \end{figure}
+}
 
 
 % ===========================================================================
@@ -1595,15 +1797,31 @@ Representa una fecha concreta del calendario. Se utiliza para identificar el dia
 \par\vspace{0.5cm}
 \noindent\textbf{Usuario}
 
-Representa a una persona que utiliza el sistema. Almacena sus datos de identificación y configuración:
+Representa a una persona registrada en el sistema Wordle. Almacena sus datos personales, sus credenciales de acceso, el estado de su cuenta, sus permisos y parte de sus estadísticas de juego. Contiene los siguientes atributos:
 
 \begin{itemize}
     \item \texttt{id}: identificador único del usuario.
-    \item \texttt{admin}: indica si el usuario tiene permisos de administrador.
-    \item \texttt{contraseña}: contraseña asociada a su cuenta.
-    \item \texttt{estadísticas}: contiene las puntuaciones de cada jugador.
-    \item \texttt{activo}: indica si la cuenta del usuario se encuentra activa.
+    \item \texttt{admin}: indica si el usuario dispone de permisos de administrador.
+    \item \texttt{nombreusuario}: nombre único utilizado por el usuario para identificarse en el sistema.
+    \item \texttt{mail}: dirección de correo electrónico asociada a la cuenta, utilizada también para la recuperación de contraseña.
+    \item \texttt{nombre}: nombre del usuario.
+    \item \texttt{apellidos}: apellidos del usuario.
+    \item \texttt{contraseña}: representación segura de la contraseña del usuario mediante un hash.
+    \item \texttt{debeCambiarContraseña}: indica si el usuario debe modificar obligatoriamente su contraseña antes de iniciar sesión.
+    \item \texttt{activo}: indica si la cuenta está habilitada para identificarse en el sistema.
+    \item \texttt{rachaAct}: número de victorias consecutivas del usuario en su racha actual.
+    \item \texttt{rachaMax}: mayor número de victorias consecutivas alcanzado por el usuario.
 \end{itemize}
+
+Además, el usuario dispone de los siguientes atributos derivados, cuyos valores se obtienen a partir de los resultados de sus partidas finalizadas:
+
+\begin{itemize}
+    \item \texttt{/partidasJugadas}: número total de partidas finalizadas por el usuario.
+    \item \texttt{/partidasGanadas}: número total de partidas finalizadas con victoria.
+    \item \texttt{/pctVictorias}: porcentaje de partidas ganadas respecto al total de partidas finalizadas. Si el usuario no ha finalizado ninguna partida, su valor es cero.
+\end{itemize}
+
+El nombre de usuario y el correo electrónico deben ser únicos entre las cuentas registradas. El atributo \texttt{activo} permite realizar una desactivación lógica de la cuenta sin eliminar los datos personales, las partidas ni las estadísticas del usuario.
 
 \par\vspace{0.5cm}
 \noindent\textbf{FechaHora}
@@ -1618,12 +1836,17 @@ Representa una fecha concreta del calendario. Se utiliza para identificar los d�
 \par\vspace{0.5cm}
 \noindent\textbf{ContraseñaAntigua}
 
-Almacena las contraseñas anteriores de un usuario, permitiendo conservar un historial de los cambios de contraseña realizados. Sus atributos son:
+Representa cada registro del historial de contraseñas de un usuario. Permite conservar las contraseñas utilizadas anteriormente e impedir su reutilización cuando el usuario modifica sus credenciales de acceso.
+
+Contiene los siguientes atributos:
 
 \begin{itemize}
-    \item \texttt{contraseña}: contraseña anterior del usuario.
-    \item \texttt{fechaCambio}: fecha en la que se realizó el cambio de contraseña.
+    \item \texttt{idContraseña}: identificador único de cada registro del historial.
+    \item \texttt{contraseña}: representación segura mediante un hash de una contraseña utilizada anteriormente por el usuario.
+    \item \texttt{fechaCambio}: fecha y hora en la que la contraseña dejó de estar vigente.
 \end{itemize}
+
+Cada vez que se modifica una contraseña, ya sea mediante un cambio voluntario o como consecuencia de una recuperación de contraseña, se conserva la contraseña anterior en el historial del usuario. De esta forma, el sistema puede comprobar que la nueva contraseña no ha sido utilizada anteriormente.
 
 \par\vspace{0.5cm}
 \noindent\textbf{Logro}
@@ -1654,7 +1877,11 @@ Relaciona el \texttt{creador} y el \texttt{destinatario} del reto así como la \
 \par\vspace{0.5cm}
 \noindent\textbf{Usuario -- ContraseñaAntigua}
 
-Relaciona cada usuario con las contraseñas que ha utilizado anteriormente. Un usuario puede tener cero o muchas contraseñas antiguas, mientras que cada contraseña antigua pertenece a un único usuario. Esta relación permite mantener un registro de las contraseñas anteriores y de sus fechas de cambio.
+Esta relación asocia a cada usuario con su historial de contraseñas. Un usuario puede tener cero o muchas contraseñas antiguas, mientras que cada registro del historial pertenece a un único usuario.
+
+La relación permite conservar las contraseñas anteriores y las fechas en las que fueron sustituidas, tanto en los cambios voluntarios de contraseña como en los procesos de recuperación y cambio obligatorio de contraseña temporal.
+
+Las contraseñas anteriores se almacenan de forma segura mediante hashes, permitiendo comprobar si una nueva contraseña coincide con alguna que el usuario haya utilizado anteriormente, sin almacenar las contraseñas en texto plano.
 
 \par\vspace{0.5cm}
 \noindent\textbf{Usuario -- Logro}
@@ -1663,14 +1890,1215 @@ Relaciona los usuarios con los logros que consiguen durante el juego. Un usuario
 
 Esta relación tiene asociada \texttt{fechaObtencion}, que almacena la fecha en la que el usuario consiguió el logro. Se trata de un dato propio de la relación entre el usuario y el logro, ya que indica cuándo lo obtuvo ese usuario.
 
+% ===========================================================================
+% 4. DIAGRAMA DE CLASES Y ESQUEMA DE LA BASE DE DATOS
+% ===========================================================================
 
+\clearpage
+\section{Diagrama de clases y esquema de la base de datos}
+\label{sec:clases-bd}
+
+\subsection{Diagrama de clases}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{DiagramaClases.drawio.png}}
+    \caption{Diagrama de clases del sistema Wordle.}
+    \label{fig:diagrama-clases}
+\end{figure}
+
+\subsubsection{Descripción del diagrama de clases}
+
+% TODO: actualizar y explicar el diagrama de clases
+% de acuerdo con la implementación final.
+
+\clearpage
+
+\subsection{Esquema de la base de datos}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Diagrama BD.drawio.png}}
+    \caption{Esquema de la base de datos del sistema Wordle.}
+    \label{fig:diagrama-bd}
+\end{figure}
+
+\subsubsection{Descripción del esquema de la base de datos}
+
+% TODO: explicar las tablas, sus atributos,
+% claves primarias, claves ajenas y restricciones.
+
+
+% ===========================================================================
+% 5. DIAGRAMAS DE COMUNICACIÓN
+% ===========================================================================
+
+\clearpage
+\section{Diagramas de comunicación}
+\label{sec:diagramas-comunicacion}
+
+% TODO: breve introducción a los diagramas de comunicación.
+
+\subsection{Funcionalidad 1: Identificación y perfil}
 
 % =========================================================================
-% 4. PLAN DE PRUEBAS
+% FUNCIONALIDAD 1: DIAGRAMAS DE COMUNICACIÓN
+% =========================================================================
+
+\subsection{Funcionalidad 1: Identificación y perfil}
+
+\textbf{Responsable:} Asier Serrano Arnaiz
+
+Los diagramas de comunicación de esta funcionalidad representan las
+interacciones entre los actores, las interfaces gráficas, las clases
+encargadas de la lógica de la aplicación y los elementos de persistencia
+del sistema.
+
+Se contemplan los casos de uso de identificación, recuperación de
+contraseña, registro, consulta del perfil y estadísticas personales,
+modificación de datos personales y desactivación de usuarios.
+
+Los casos de uso «Consultar perfil» y «Consultar estadísticas personales»
+se representan conjuntamente, ya que ambas operaciones se realizan desde
+una misma interfaz. Por otro lado, el caso de uso «Modificar datos
+personales» se divide en dos diagramas para distinguir el cambio de
+contraseña de la modificación del resto de los datos asociados a la cuenta.
+
+En los diagramas se diferencian el menú principal del usuario identificado
+y el menú del administrador para facilitar la comprensión de las opciones
+disponibles según el rol. En la implementación definitiva, ambos se
+corresponden con una misma ventana principal, cuyo menú lateral se adapta
+a la sesión del usuario.
+
+Las operaciones sobre la base de datos se representan mediante el SGBD
+y los objetos ResultadoSQL. En el código Java, estas interacciones se
+implementan mediante JDBC, utilizando conexiones, sentencias preparadas
+y objetos ResultSet.
+
+Las figuras corresponden a los diagramas elaborados durante la fase
+de diseño. Los pasos y explicaciones incorporan las adaptaciones
+realizadas durante la implementación definitiva.
+
+% Formato local de los diagramas de comunicación.
+
+\begingroup
+
+\newcommand{\pasocom}[3]{%
+    \par
+    \begingroup
+    \raggedright
+    \emergencystretch=3em
+    \hangindent=\dimexpr#1em+2em\relax
+    \hangafter=1
+    \noindent
+    \hspace*{#1em}\textbf{#2}\enspace #3
+    \par
+    \endgroup
+}
+
+\newcommand{\condcom}[2]{%
+    \par
+    \begingroup
+    \raggedright
+    \emergencystretch=3em
+    \hangindent=#1em
+    \hangafter=1
+    \noindent
+    \hspace*{#1em}\textit{#2}
+    \par
+    \endgroup
+}
+
+\newcommand{\figuracom}[3]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[
+            width=0.95\linewidth,
+            height=0.45\textheight,
+            keepaspectratio
+        ]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+% =========================================================================
+% 5.1.1. CU IDENTIFICARSE
 % =========================================================================
 
 \clearpage
-\section{Plan de pruebas}
+
+\subsubsection{CU Identificarse}
+
+\paragraph{Explicación del diagrama}
+
+El caso de uso comienza cuando un invitado selecciona la opción
+«Perfil / Login» del menú lateral de la aplicación. La interfaz de
+identificación solicita el nombre de usuario y la contraseña.
+
+Una vez introducidas las credenciales, la interfaz llama al método
+\texttt{identificar(username, pwd)} de Wordle. Esta clase delega la
+consulta y validación de las credenciales en GestorUsuarios.
+
+GestorUsuarios consulta la tabla Usuario y comprueba la contraseña
+introducida mediante el hash almacenado. También comprueba el estado
+de la cuenta, el rol del usuario y si debe realizarse un cambio
+obligatorio de contraseña.
+
+En función del resultado, Wordle inicia la sesión del usuario o informa
+a la interfaz de la situación correspondiente. Si la contraseña es
+temporal, no se permite iniciar sesión hasta que el usuario establezca
+una nueva contraseña válida.
+
+\paragraph{Diagrama de comunicación}
+
+\figuracom
+    {CU Identificarse.drawio.png}
+    {Diagrama de comunicación del CU Identificarse.}
+    {fig:com-identificarse}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{El invitado selecciona «Perfil / Login».}
+
+\pasocom{1}{1.1.}{Se abre la interfaz de identificación.}
+
+\pasocom{0}{2.}{Introduce el nombre de usuario y la contraseña y pulsa «Entrar».}
+
+\pasocom{1}{2.1.}{\texttt{codigo = identificar(username: String, pwd: String): int}.}
+
+\pasocom{2}{2.1.1.}{\texttt{datosLogin = obtenerDatosIdentificacion(username: String, pwd: String): JsonObject}.}
+
+\pasocom{3}{2.1.1.1.}{Se ejecuta la consulta SQL:
+\texttt{SELECT id, contraseña, admin, activo, debeCambiarContraseña FROM Usuario WHERE nombreusuario = ?}.}
+
+\pasocom{4}{2.1.1.1.1.}{Se obtiene el objeto ResultSet correspondiente al resultado de la consulta.}
+
+\pasocom{3}{2.1.1.2.}{\texttt{next(): boolean}. Comprueba si existe una cuenta con ese nombre de usuario.}
+
+\condcom{3}{[next = false]}
+
+\pasocom{4}{}{Devuelve \texttt{codigo = 0}. El usuario no existe.}
+
+\condcom{3}{[next = true]}
+
+\pasocom{4}{2.1.1.3.}{\texttt{getInt("id"): int}.}
+
+\pasocom{4}{2.1.1.4.}{\texttt{getString("contraseña"): String}. Obtiene el hash de la contraseña.}
+
+\pasocom{4}{2.1.1.5.}{\texttt{getBoolean("admin"): boolean}.}
+
+\pasocom{4}{2.1.1.6.}{\texttt{getBoolean("activo"): boolean}.}
+
+\pasocom{4}{2.1.1.7.}{\texttt{getBoolean("debeCambiarContraseña"): boolean}.}
+
+\pasocom{4}{}{Se comprueba la contraseña mediante
+\texttt{verificarHash(pwd, hashAlmacenado)}.}
+
+\condcom{4}{[Contraseña incorrecta]}
+
+\pasocom{4}{}{Devuelve \texttt{codigo = 0}.}
+
+\condcom{4}{[Contraseña correcta y cuenta desactivada]}
+
+\pasocom{4}{}{Devuelve \texttt{codigo = 4}.}
+
+\condcom{4}{[Contraseña correcta, cuenta activa y contraseña temporal]}
+
+\pasocom{4}{}{Devuelve \texttt{codigo = 3}.}
+
+\condcom{4}{[Contraseña correcta, cuenta activa y usuario administrador]}
+
+\pasocom{4}{}{Si no se requiere cambiar la contraseña, devuelve \texttt{codigo = 2}.}
+
+\condcom{4}{[Contraseña correcta, cuenta activa y usuario no administrador]}
+
+\pasocom{4}{}{Si no se requiere cambiar la contraseña, devuelve \texttt{codigo = 1}.}
+
+\condcom{0}{[codigo = 0]}
+
+\pasocom{1}{}{Se muestra el mensaje «Credenciales no válidas».}
+
+\condcom{0}{[codigo = 4]}
+
+\pasocom{1}{}{Se informa de que la cuenta está desactivada y no se inicia sesión.}
+
+\pasocom{0}{3.}{[codigo = 1] Wordle inicia la sesión mediante \texttt{Sesion.iniciar()} y la interfaz muestra la pantalla de inicio del usuario identificado.}
+
+\pasocom{0}{4.}{[codigo = 2] Wordle inicia la sesión con permisos de administrador y la interfaz habilita la opción «Gestión de usuarios».}
+
+\pasocom{0}{5.}{[codigo = 3] Wordle registra el cambio de contraseña pendiente mediante \texttt{Sesion.prepararCambio(idUsuario)}. Se abre el formulario de cambio obligatorio.}
+
+\pasocom{1}{5.1.}{El usuario introduce la nueva contraseña y su confirmación.}
+
+\condcom{1}{[Los campos están vacíos o las contraseñas no coinciden]}
+
+\pasocom{2}{}{Se informa del error y no se llama a Wordle.}
+
+\condcom{1}{[Las contraseñas son válidas y coinciden]}
+
+\pasocom{1}{5.2.}{\texttt{codigo = cambiarContrasenaTemporal(idUsuario: int, pwdNueva: String): int}.}
+
+\pasocom{2}{5.2.1.}{Wordle comprueba que existe un cambio pendiente para ese usuario y delega la operación en GestorUsuarios. Se inicia una transacción.}
+
+\pasocom{3}{5.2.1.1.}{Se ejecuta:
+\texttt{SELECT contraseña FROM Usuario WHERE id = ? AND activo = 1 AND debeCambiarContraseña = 1}.}
+
+\pasocom{4}{5.2.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{5.2.1.2.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[next = false]}
+
+\pasocom{4}{}{Se revierte la transacción y se devuelve \texttt{codigo = 0}.}
+
+\condcom{3}{[next = true]}
+
+\pasocom{4}{5.2.1.3.}{\texttt{hashTemporal = getString("contraseña"): String}.}
+
+\pasocom{4}{5.2.1.4.}{Se comprueba que la cuenta está activa y requiere el cambio de contraseña, mediante las condiciones de la consulta anterior.}
+
+\pasocom{4}{}{Se verifica que la nueva contraseña no coincida con la contraseña temporal. Si coincide, se revierte la transacción y se devuelve 0.}
+
+\pasocom{3}{5.2.1.5.}{Se ejecuta:
+\texttt{SELECT contraseña FROM ContraseñaAntigua WHERE idUsuario = ? ORDER BY fechaCambio DESC}.}
+
+\pasocom{4}{5.2.1.5.1.}{Se obtiene el ResultSet del historial.}
+
+\pasocom{3}{5.2.1.6.}{\texttt{next(): boolean}. Se recorren las contraseñas antiguas.}
+
+\pasocom{4}{5.2.1.7.}{Se recupera cada hash mediante \texttt{getString("contraseña")} y se comprueba la nueva contraseña con \texttt{verificarHash()}.}
+
+\condcom{4}{[La contraseña ya ha sido utilizada]}
+
+\pasocom{4}{}{Se revierte la transacción y se devuelve \texttt{codigo = 0}.}
+
+\condcom{4}{[No existe ninguna coincidencia]}
+
+\pasocom{4}{}{Se calcula \texttt{hashNueva = hashSeguro(pwdNueva)}.}
+
+\pasocom{3}{5.2.1.8.}{Se realizan las operaciones de escritura dentro de la transacción iniciada antes de las consultas.}
+
+\pasocom{3}{5.2.1.9.}{\texttt{INSERT INTO ContraseñaAntigua (fechaCambio, idUsuario, contraseña) VALUES (datetime('now', 'localtime'), ?, ?)}.}
+
+\pasocom{3}{5.2.1.10.}{\texttt{UPDATE Usuario SET contraseña = ?, debeCambiarContraseña = 0 WHERE id = ? AND activo = 1 AND debeCambiarContraseña = 1 AND contraseña = ?}.}
+
+\condcom{3}{[Alguna operación falla]}
+
+\pasocom{3}{5.2.1.11.}{\texttt{rollback(): void}. Se deshacen las modificaciones y se devuelve 0.}
+
+\condcom{3}{[Las operaciones se completan correctamente]}
+
+\pasocom{3}{5.2.1.12.}{\texttt{commit(): void}. Se confirma el cambio de contraseña y se devuelve 1.}
+
+\condcom{1}{[codigo = 0]}
+
+\pasocom{2}{}{La interfaz muestra el error y permite introducir otra contraseña.}
+
+\condcom{1}{[codigo = 1]}
+
+\pasocom{2}{}{Wordle elimina el estado de cambio pendiente. La interfaz vuelve a llamar a \texttt{identificar()} utilizando la nueva contraseña.}
+
+\pasocom{1}{5.3.}{Si la nueva identificación devuelve 1, se muestra la pantalla de inicio del usuario.}
+
+\pasocom{1}{5.4.}{Si devuelve 2, se muestra la pantalla de inicio con permisos de administrador.}
+
+\condcom{1}{[El usuario cancela el cambio obligatorio]}
+
+\pasocom{2}{}{Se elimina el estado de cambio pendiente y el usuario permanece sin identificar.}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item Los códigos de identificación son 0 para credenciales incorrectas o error, 1 para usuario normal, 2 para administrador, 3 para contraseña temporal y 4 para cuenta desactivada.
+    \item La sesión se mantiene mediante la clase Sesion.
+    \item El cambio de contraseña temporal es obligatorio antes de iniciar sesión.
+    \item Las contraseñas se comparan mediante hashes, sin almacenarlas en texto plano.
+    \item La actualización de la contraseña y la incorporación de la anterior al historial se realizan dentro de una única transacción.
+    \item Tras el cambio obligatorio se vuelven a comprobar las credenciales antes de iniciar sesión.
+\end{itemize}
+
+
+% =========================================================================
+% 5.1.2. CU RECORDAR CONTRASEÑA
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Recordar contraseña}
+
+\paragraph{Explicación del diagrama}
+
+El invitado accede a «Perfil / Login» y selecciona la opción
+«He olvidado mi contraseña». La interfaz muestra un formulario
+en el que debe introducir la dirección de correo electrónico
+asociada a su cuenta.
+
+Wordle delega la solicitud de recuperación en GestorUsuarios,
+que comprueba si el correo corresponde a una única cuenta activa.
+Si la comprobación es satisfactoria, se genera una contraseña
+temporal aleatoria, se conserva la contraseña anterior en el
+historial y se actualiza la cuenta.
+
+La contraseña temporal debe modificarse obligatoriamente durante
+la siguiente identificación.
+
+En la implementación actual, el servicio de correo representado
+en el diagrama se corresponde con un método de envío simulado,
+utilizado exclusivamente durante las pruebas. Si el envío no
+puede realizarse, se revierten los cambios efectuados.
+
+\paragraph{Diagrama de comunicación}
+
+\figuracom
+    {CU Recordar Contraseña.drawio.png}
+    {Diagrama de comunicación del CU Recordar contraseña.}
+    {fig:com-recordar-contrasena}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{El invitado selecciona «Perfil / Login».}
+
+\pasocom{1}{1.1.}{Se abre la interfaz de identificación.}
+
+\pasocom{0}{2.}{Pulsa «He olvidado mi contraseña».}
+
+\pasocom{1}{2.1.}{Se abre el formulario de recuperación.}
+
+\pasocom{0}{3.}{Introduce el correo electrónico y pulsa «Enviar».}
+
+\condcom{0}{[El correo está vacío]}
+
+\pasocom{1}{}{Se solicita introducir el correo electrónico.}
+
+\condcom{0}{[El correo no está vacío]}
+
+\pasocom{1}{3.1.}{\texttt{codigo = recordarContrasena(mail: String): int}.}
+
+\pasocom{2}{3.1.1.}{\texttt{recordarContrasena(mail: String): JsonObject}. Devuelve los campos \texttt{correoEnviado} y \texttt{errorTecnico}. Se inicia una transacción.}
+
+\pasocom{3}{3.1.1.1.}{Se ejecuta:
+\texttt{SELECT id, activo, contraseña FROM Usuario WHERE mail = ?}.}
+
+\pasocom{4}{3.1.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{3.1.1.2.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[No existe ninguna cuenta activa para ese correo]}
+
+\pasocom{4}{}{No se modifica ninguna cuenta y se devuelve una respuesta genérica.}
+
+\condcom{3}{[Existe una cuenta activa]}
+
+\pasocom{4}{3.1.1.3.}{\texttt{getInt("id"): int}.}
+
+\pasocom{4}{3.1.1.4.}{\texttt{getBoolean("activo"): boolean}.}
+
+\pasocom{4}{3.1.1.5.}{\texttt{hashActual = getString("contraseña"): String}.}
+
+\pasocom{4}{}{Se comprueba que no existe otra cuenta asociada al mismo correo. Si existen varias, se cancela la recuperación.}
+
+\pasocom{4}{}{Se genera una contraseña temporal aleatoria y se obtiene su hash mediante \texttt{hashSeguro()}.}
+
+\pasocom{3}{3.1.1.6.}{Las siguientes modificaciones se realizan dentro de la transacción iniciada anteriormente.}
+
+\pasocom{3}{3.1.1.7.}{\texttt{INSERT INTO ContraseñaAntigua (fechaCambio, idUsuario, contraseña) VALUES (datetime('now', 'localtime'), ?, ?)}.}
+
+\pasocom{3}{3.1.1.8.}{\texttt{UPDATE Usuario SET contraseña = ?, debeCambiarContraseña = 1 WHERE id = ? AND activo = 1 AND contraseña = ?}.}
+
+\pasocom{3}{3.1.1.9.}{\texttt{enviado = enviarContrasenaTemporal(mail: String, pwdTemporal: String): boolean}. Se realiza el envío simulado de la contraseña temporal.}
+
+\condcom{3}{[Fallo en las escrituras o enviado = false]}
+
+\pasocom{3}{3.1.1.10.}{\texttt{rollback(): void}. Se revierten las operaciones y se devuelve \texttt{errorTecnico = true}.}
+
+\condcom{3}{[Escrituras correctas y enviado = true]}
+
+\pasocom{3}{3.1.1.11.}{\texttt{commit(): void}. Se confirma la recuperación y se devuelve \texttt{correoEnviado = true}.}
+
+\condcom{0}{[codigo = 0]}
+
+\pasocom{1}{}{Se muestra un mensaje indicando que no se ha podido procesar la solicitud.}
+
+\condcom{0}{[codigo = 1]}
+
+\pasocom{1}{}{Se muestra el mensaje «Si el correo está registrado y activo, recibirás instrucciones».}
+
+\pasocom{0}{4.}{El usuario selecciona «Volver al login».}
+
+\pasocom{1}{4.1.}{Se cierra el formulario de recuperación.}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item La operación devuelve 1 cuando la solicitud ha sido procesada sin errores técnicos, aunque el correo no corresponda a ninguna cuenta.
+    \item No se revela al solicitante si una dirección de correo está registrada.
+    \item La recuperación no modifica cuentas inexistentes, desactivadas o asociadas a un correo ambiguo.
+    \item Se conserva la contraseña anterior en el historial.
+    \item El envío simulado solo está disponible en el entorno de pruebas.
+    \item La integración de un servicio real de correo electrónico queda pendiente.
+\end{itemize}
+
+
+% =========================================================================
+% 5.1.3. CU REGISTRARSE
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Registrarse}
+
+\paragraph{Explicación del diagrama}
+
+El invitado accede a la interfaz de identificación y selecciona
+«Registrarse». El formulario solicita el nombre de usuario,
+correo electrónico, nombre, apellidos, contraseña y confirmación.
+
+La interfaz comprueba que todos los campos estén completos,
+que el correo electrónico tenga un formato válido y que las
+contraseñas coincidan.
+
+Wordle delega la operación de registro en GestorUsuarios. Esta clase
+comprueba la unicidad del nombre de usuario y del correo electrónico.
+Si los datos son correctos, genera el hash de la contraseña e inserta
+la nueva cuenta en la base de datos.
+
+Tras recuperar el identificador de la cuenta creada, Wordle inicia
+automáticamente la sesión del usuario y muestra la pantalla de inicio.
+
+\paragraph{Diagrama de comunicación}
+
+\figuracom
+    {CU Registrarse.drawio.png}
+    {Diagrama de comunicación del CU Registrarse.}
+    {fig:com-registrarse}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{El invitado selecciona «Perfil / Login».}
+
+\pasocom{1}{1.1.}{Se abre la interfaz de identificación.}
+
+\pasocom{0}{2.}{Pulsa «Registrarse».}
+
+\pasocom{1}{2.1.}{Se abre el formulario de registro.}
+
+\pasocom{0}{3.}{Introduce nombre de usuario, correo electrónico, nombre, apellidos, contraseña y confirmación. Pulsa «Registrarse».}
+
+\condcom{0}{[Los datos introducidos no son válidos]}
+
+\pasocom{1}{}{Se muestra el error correspondiente y no se llama a Wordle.}
+
+\condcom{0}{[Los datos introducidos son válidos]}
+
+\pasocom{1}{3.1.}{\texttt{codigo = registrarUsuario(username: String, mail: String, nombre: String, apellidos: String, pwd: String): int}.}
+
+\pasocom{2}{3.1.1.}{\texttt{registrarUsuario(username, mail, nombre, apellidos, pwd): JsonObject}. Se validan los datos y se inicia una transacción.}
+
+\pasocom{3}{3.1.1.1.}{\texttt{SELECT id FROM Usuario WHERE nombreusuario = ?}.}
+
+\pasocom{4}{3.1.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{3.1.1.2.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[next = true]}
+
+\pasocom{4}{}{El nombre de usuario está ocupado. Se revierte la transacción y se devuelve 2.}
+
+\condcom{3}{[next = false]}
+
+\pasocom{3}{3.1.1.3.}{\texttt{SELECT id FROM Usuario WHERE mail = ?}.}
+
+\pasocom{4}{3.1.1.3.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{3.1.1.4.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[next = true]}
+
+\pasocom{4}{}{El correo electrónico está ocupado. Se revierte la transacción y se devuelve 3.}
+
+\condcom{3}{[next = false]}
+
+\pasocom{4}{}{Se calcula \texttt{hashPwd = hashSeguro(pwd)}.}
+
+\pasocom{3}{3.1.1.5.}{\texttt{INSERT INTO Usuario (nombreusuario, mail, nombre, apellidos, contraseña, admin, activo, debeCambiarContraseña, rachaAct, rachaMax) VALUES (?, ?, ?, ?, ?, 0, 1, 0, 0, 0)}.}
+
+\pasocom{3}{3.1.1.6.}{\texttt{SELECT id FROM Usuario WHERE nombreusuario = ?}. Recupera el identificador generado.}
+
+\pasocom{4}{3.1.1.6.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{3.1.1.7.}{\texttt{next(): boolean}.}
+
+\pasocom{3}{3.1.1.8.}{\texttt{getInt("id"): int}. Obtiene el identificador del nuevo usuario.}
+
+\pasocom{3}{}{Se confirma la transacción y se devuelve un JsonObject con los campos \texttt{codigo = 1} e \texttt{id}. Si ocurre un error, se realiza rollback y se devuelve 0.}
+
+\condcom{0}{[codigo = 0, 2 o 3]}
+
+\pasocom{1}{}{Se muestra el error correspondiente y se permite corregir el formulario.}
+
+\pasocom{0}{4.}{[codigo = 1] Wordle inicia la sesión mediante \texttt{Sesion.iniciar(id, username, false)}. La interfaz confirma el registro y muestra la pantalla de inicio.}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item Los códigos de retorno son 1 para registro correcto, 2 para nombre de usuario ocupado, 3 para correo ocupado y 0 para error.
+    \item La cuenta nueva se crea activa, sin permisos de administrador y con las rachas inicializadas a cero.
+    \item El identificador se genera automáticamente mediante SQLite.
+    \item La unicidad del nombre de usuario está garantizada por la base de datos. La del correo electrónico se comprueba desde GestorUsuarios.
+    \item El registro y la recuperación del identificador se realizan dentro de una transacción.
+    \item El usuario queda identificado automáticamente tras completar el registro.
+\end{itemize}
+
+
+% =========================================================================
+% 5.1.4. CU CONSULTAR PERFIL Y ESTADÍSTICAS PERSONALES
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Consultar perfil y estadísticas personales}
+
+\paragraph{Explicación del diagrama}
+
+El usuario identificado accede a su perfil desde el menú lateral.
+La interfaz solicita a Wordle los datos personales y estadísticos
+mediante el método \texttt{obtenerPerfil(idUsuario)}.
+
+Wordle comprueba que el identificador recibido corresponde al
+usuario de la sesión y delega la consulta en GestorUsuarios.
+
+El gestor recupera los datos personales y las rachas almacenadas
+en Usuario. Además, obtiene el número de partidas finalizadas y
+ganadas mediante consultas sobre la tabla Partida y calcula el
+porcentaje de victorias.
+
+La información se devuelve mediante un JsonObject y se presenta
+conjuntamente en el perfil. Si no puede recuperarse la información,
+se cierra la sesión y se muestra la interfaz de identificación.
+
+\paragraph{Diagrama de comunicación}
+
+\figuracom
+    {CU Consultar Perfil.drawio.png}
+    {Diagrama de comunicación del CU Consultar perfil y estadísticas personales.}
+    {fig:com-consultar-perfil}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{El usuario identificado selecciona «Perfil / Login».}
+
+\pasocom{1}{1.1.}{Se abre la interfaz de perfil.}
+
+\pasocom{0}{2.}{\texttt{datosPerfil = obtenerPerfil(idUsuario: int): JsonObject}.}
+
+\pasocom{1}{}{Wordle comprueba que el usuario está identificado y que el identificador corresponde a su propia sesión.}
+
+\pasocom{1}{2.1.}{\texttt{obtenerPerfil(idUsuario: int): JsonObject}.}
+
+\pasocom{2}{2.1.1.}{Se ejecuta una consulta SQL sobre Usuario, incorporando dos subconsultas sobre Partida para obtener las estadísticas.}
+
+\begin{quote}
+\small
+\texttt{SELECT u.id, u.nombreusuario, u.mail,}\\
+\texttt{COALESCE(u.nombre, '') AS nombre,}\\
+\texttt{COALESCE(u.apellidos, '') AS apellidos,}\\
+\texttt{u.rachaAct, u.rachaMax,}\\
+\texttt{(SELECT COUNT(*) FROM Partida p}\\
+\texttt{WHERE p.id = u.id AND p.ganada IN (0, 1))}\\
+\texttt{AS partidasJugadas,}\\
+\texttt{(SELECT COUNT(*) FROM Partida p}\\
+\texttt{WHERE p.id = u.id AND p.ganada = 1)}\\
+\texttt{AS partidasGanadas}\\
+\texttt{FROM Usuario u}\\
+\texttt{WHERE u.id = ? AND u.activo = 1}
+\end{quote}
+
+\pasocom{3}{2.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{2}{2.1.2.}{\texttt{next(): boolean}.}
+
+\condcom{2}{[next = false]}
+
+\pasocom{3}{}{Devuelve un JsonObject con \texttt{codigo = 0}.}
+
+\condcom{2}{[next = true]}
+
+\pasocom{3}{2.1.3.}{\texttt{getInt("id"): int}.}
+
+\pasocom{3}{2.1.4.}{\texttt{getString("nombreusuario"): String}.}
+
+\pasocom{3}{2.1.5.}{\texttt{getString("mail"): String}.}
+
+\pasocom{3}{2.1.6.}{\texttt{getString("nombre"): String}.}
+
+\pasocom{3}{2.1.7.}{\texttt{getString("apellidos"): String}.}
+
+\pasocom{3}{2.1.8.}{\texttt{getInt("partidasJugadas"): int}.}
+
+\pasocom{3}{2.1.9.}{\texttt{getInt("partidasGanadas"): int}.}
+
+\pasocom{3}{2.1.10.}{\texttt{getInt("rachaAct"): int}.}
+
+\pasocom{3}{2.1.11.}{\texttt{getInt("rachaMax"): int}.}
+
+\condcom{3}{[partidasJugadas > 0]}
+
+\pasocom{4}{}{Se calcula el porcentaje de victorias:
+\[
+    pctVictorias =
+    100.0 \cdot
+    \frac{partidasGanadas}{partidasJugadas}
+\]}
+
+\condcom{3}{[partidasJugadas = 0]}
+
+\pasocom{4}{}{Se establece \texttt{pctVictorias = 0.0}.}
+
+\pasocom{3}{}{Se devuelven los datos personales y estadísticos mediante un JsonObject con \texttt{codigo = 1}.}
+
+\condcom{0}{[codigo = 0]}
+
+\pasocom{0}{3.}{Se informa de que la sesión no es válida, se ejecuta \texttt{Sesion.cerrar()} y se muestra la interfaz de identificación.}
+
+\condcom{0}{[codigo = 1]}
+
+\pasocom{1}{}{Se muestran el nombre de usuario, correo electrónico, nombre, apellidos, partidas jugadas, partidas ganadas, porcentaje de victorias y rachas actual y máxima.}
+
+\pasocom{0}{4.}{El usuario selecciona «Volver».}
+
+\pasocom{1}{4.1.}{Se muestra la pantalla de inicio manteniendo la sesión.}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item La consulta del perfil está restringida al usuario identificado.
+    \item Los datos personales y las estadísticas se muestran desde una única interfaz.
+    \item Las partidas jugadas y ganadas se obtienen de la tabla Partida.
+    \item Las rachas actual y máxima se recuperan de Usuario.
+    \item Las partidas que todavía no tienen resultado no se contabilizan.
+    \item El porcentaje de victorias es un dato derivado que no se almacena en la base de datos.
+    \item La consulta no modifica los datos almacenados.
+\end{itemize}
+
+
+% =========================================================================
+% 5.1.5. CU MODIFICAR DATOS PERSONALES (CONTRASEÑA)
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Modificar datos personales (contraseña)}
+
+\paragraph{Explicación del diagrama}
+
+El caso de uso comienza con el usuario identificado dentro de su
+perfil, que ya ha sido cargado mediante el caso de uso «Consultar
+perfil y estadísticas personales».
+
+El usuario selecciona «Modificar datos personales» y, desde el
+formulario de edición, pulsa «Cambiar contraseña».
+
+El sistema solicita la contraseña actual, la nueva contraseña y su
+confirmación. La interfaz comprueba que los campos estén completos
+y que la nueva contraseña coincida con su confirmación.
+
+Wordle comprueba que el usuario está autorizado para modificar su
+propia cuenta y delega la operación en GestorUsuarios.
+
+El gestor verifica la contraseña actual y comprueba que la nueva no
+coincida con la actual ni con ninguna de las utilizadas anteriormente.
+Si todas las comprobaciones son correctas, se conserva la contraseña
+anterior en el historial y se actualiza la cuenta mediante una
+transacción.
+
+\paragraph{Diagrama de comunicación}
+
+\figuracom
+    {CU Modificar Contraseña.drawio.png}
+    {Diagrama de comunicación del CU Modificar datos personales (contraseña).}
+    {fig:com-modificar-contrasena}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{Desde el perfil abierto, el usuario selecciona «Modificar datos personales».}
+
+\pasocom{1}{1.1.}{Se abre el formulario de edición reutilizando los datos del perfil.}
+
+\pasocom{0}{2.}{El usuario selecciona «Cambiar contraseña».}
+
+\pasocom{1}{2.1.}{Se abre el formulario de cambio de contraseña.}
+
+\pasocom{0}{3.}{Introduce la contraseña actual, la nueva y su confirmación. Pulsa «Guardar».}
+
+\condcom{0}{[Los campos están vacíos o las contraseñas no coinciden]}
+
+\pasocom{1}{}{Se muestra el error y no se invoca Wordle.}
+
+\condcom{0}{[Los datos son válidos]}
+
+\pasocom{1}{3.1.}{\texttt{codigo = cambiarContrasena(idUsuario: int, pwdActual: String, pwdNueva: String): int}.}
+
+\pasocom{2}{3.1.1.}{Wordle comprueba el identificador de sesión y llama a \texttt{cambiarContrasena()} de GestorUsuarios. Se inicia una transacción.}
+
+\pasocom{3}{3.1.1.1.}{\texttt{SELECT contraseña, activo, debeCambiarContraseña FROM Usuario WHERE id = ?}.}
+
+\pasocom{4}{3.1.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{3.1.1.2.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[No existe la cuenta]}
+
+\pasocom{4}{}{Se devuelve 0.}
+
+\condcom{3}{[Existe la cuenta]}
+
+\pasocom{4}{3.1.1.3.}{\texttt{hashActual = getString("contraseña"): String}.}
+
+\pasocom{4}{3.1.1.4.}{Se comprueban los atributos \texttt{activo} y \texttt{debeCambiarContraseña} mediante \texttt{getBoolean()}.}
+
+\condcom{4}{[La cuenta no está activa o requiere un cambio obligatorio]}
+
+\pasocom{4}{}{Se revierte la operación y se devuelve 0.}
+
+\condcom{4}{[Contraseña actual incorrecta]}
+
+\pasocom{4}{}{Se devuelve 2.}
+
+\condcom{4}{[La nueva contraseña coincide con la actual]}
+
+\pasocom{4}{}{Se devuelve 3.}
+
+\condcom{4}{[Contraseña actual correcta y nueva contraseña diferente]}
+
+\pasocom{3}{3.1.1.5.}{\texttt{SELECT contraseña FROM ContraseñaAntigua WHERE idUsuario = ? ORDER BY fechaCambio DESC}.}
+
+\pasocom{4}{3.1.1.5.1.}{Se obtiene el ResultSet del historial.}
+
+\pasocom{3}{3.1.1.6.}{\texttt{next(): boolean}. Se recorren todas las contraseñas antiguas.}
+
+\pasocom{3}{3.1.1.7.}{Se recupera cada hash mediante \texttt{getString("contraseña")} y se comprueba la nueva contraseña con \texttt{verificarHash()}.}
+
+\condcom{3}{[La contraseña ya ha sido utilizada]}
+
+\pasocom{4}{}{Se revierte la transacción y se devuelve 4.}
+
+\condcom{3}{[No se encuentra ninguna coincidencia]}
+
+\pasocom{4}{}{Se calcula el nuevo hash mediante \texttt{hashSeguro(pwdNueva)}.}
+
+\pasocom{3}{3.1.1.8.}{Las modificaciones se efectúan dentro de la transacción iniciada antes de las consultas.}
+
+\pasocom{3}{3.1.1.9.}{\texttt{INSERT INTO ContraseñaAntigua (fechaCambio, idUsuario, contraseña) VALUES (datetime('now', 'localtime'), ?, ?)}.}
+
+\pasocom{3}{3.1.1.10.}{\texttt{UPDATE Usuario SET contraseña = ?, debeCambiarContraseña = 0 WHERE id = ? AND activo = 1 AND debeCambiarContraseña = 0 AND contraseña = ?}.}
+
+\condcom{3}{[Alguna modificación falla]}
+
+\pasocom{3}{3.1.1.11.}{\texttt{rollback(): void}. Se deshacen los cambios y se devuelve 0.}
+
+\condcom{3}{[Las dos modificaciones son correctas]}
+
+\pasocom{3}{3.1.1.12.}{\texttt{commit(): void}. Se confirma la transacción y se devuelve 1.}
+
+\condcom{0}{[codigo = 0, 2, 3 o 4]}
+
+\pasocom{1}{}{Se muestra el error específico y se permite corregir los datos.}
+
+\pasocom{0}{4.}{[codigo = 1] Se confirma el cambio, se cierran los formularios y se vuelve al perfil manteniendo la sesión.}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item Los códigos de retorno son 1 para cambio correcto, 2 para contraseña actual incorrecta, 3 para nueva contraseña igual a la actual, 4 para contraseña utilizada anteriormente y 0 para error.
+    \item El caso de uso comienza desde el perfil abierto, evitando repetir la consulta de datos personales.
+    \item Se conserva la consulta de la contraseña y del estado de la cuenta por motivos de seguridad.
+    \item La confirmación de contraseña se valida en la interfaz gráfica.
+    \item Las escrituras en Usuario y ContraseñaAntigua se realizan dentro de una transacción.
+    \item El cambio voluntario de contraseña no requiere volver a iniciar sesión.
+\end{itemize}
+
+
+% =========================================================================
+% 5.1.6. CU MODIFICAR DATOS PERSONALES (OTROS DATOS)
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Modificar datos personales (otros datos)}
+
+\paragraph{Explicación del diagrama}
+
+El usuario identificado se encuentra dentro de su perfil y selecciona
+«Modificar datos personales». La interfaz abre un formulario de
+edición con el nombre de usuario, correo electrónico, nombre y
+apellidos previamente recuperados.
+
+Una vez modificados los campos deseados, el usuario pulsa
+«Guardar cambios». La interfaz comprueba la validez de los datos
+y solicita su actualización a Wordle.
+
+GestorUsuarios comprueba que el nombre de usuario y el correo
+electrónico no pertenezcan a otras cuentas. Las consultas excluyen
+el identificador del propio usuario para evitar detectar sus valores
+actuales como duplicados.
+
+Si las comprobaciones son correctas, se actualizan los cuatro
+atributos personales. Wordle actualiza el nombre de usuario de la
+sesión, conservando el identificador y el rol. Finalmente, la
+interfaz actualiza los datos visibles del perfil.
+
+\paragraph{Diagrama de comunicación}
+
+\figuracom
+    {CU Modificar datos personales.drawio.png}
+    {Diagrama de comunicación del CU Modificar datos personales (otros datos).}
+    {fig:com-modificar-datos}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{El usuario selecciona «Modificar datos personales» desde el perfil abierto.}
+
+\pasocom{1}{1.1.}{Se abre el formulario precargando el nombre de usuario, correo electrónico, nombre y apellidos.}
+
+\pasocom{0}{2.}{El usuario modifica los campos deseados y pulsa «Guardar cambios».}
+
+\condcom{0}{[Los campos están vacíos o el correo tiene un formato incorrecto]}
+
+\pasocom{1}{}{Se informa del error y se mantiene el formulario.}
+
+\condcom{0}{[Los datos son válidos]}
+
+\pasocom{1}{2.1.}{\texttt{codigo = modificarDatosPersonales(idUsuario: int, username: String, mail: String, nombre: String, apellidos: String): int}.}
+
+\pasocom{2}{2.1.1.}{Wordle comprueba que el identificador corresponde al usuario de la sesión y delega la operación en GestorUsuarios. Se inicia una transacción.}
+
+\pasocom{3}{2.1.1.1.}{\texttt{SELECT id FROM Usuario WHERE nombreusuario = ? AND id \textless\textgreater\ ?}.}
+
+\pasocom{4}{2.1.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{2.1.1.2.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[next = true]}
+
+\pasocom{4}{}{El nombre de usuario pertenece a otra cuenta. Se devuelve 2.}
+
+\condcom{3}{[next = false]}
+
+\pasocom{3}{2.1.1.3.}{\texttt{SELECT id FROM Usuario WHERE mail = ? AND id \textless\textgreater\ ?}.}
+
+\pasocom{4}{2.1.1.3.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{2.1.1.4.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[next = true]}
+
+\pasocom{4}{}{El correo electrónico pertenece a otra cuenta. Se devuelve 3.}
+
+\condcom{3}{[next = false]}
+
+\pasocom{3}{2.1.1.5.}{\texttt{UPDATE Usuario SET nombreusuario = ?, mail = ?, nombre = ?, apellidos = ? WHERE id = ? AND activo = 1 AND debeCambiarContraseña = 0}.}
+
+\condcom{3}{[Se modifica correctamente una fila]}
+
+\pasocom{4}{}{Se confirma la transacción y se devuelve 1.}
+
+\condcom{3}{[Error o número de filas afectadas incorrecto]}
+
+\pasocom{4}{}{Se revierte la transacción y se devuelve 0.}
+
+\condcom{0}{[codigo = 0, 2 o 3]}
+
+\pasocom{1}{}{Se muestra el error correspondiente y se permite corregir los datos.}
+
+\pasocom{0}{3.}{[codigo = 1] Wordle actualiza el nombre de usuario de la sesión, conservando el identificador y el rol. La interfaz confirma la operación, cierra el formulario y actualiza los datos visibles del perfil.}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item Los códigos de retorno son 1 para modificación correcta, 2 para nombre de usuario ocupado, 3 para correo ocupado y 0 para error.
+    \item El formulario reutiliza los datos recuperados durante la consulta del perfil.
+    \item Las consultas de unicidad excluyen el identificador del propio usuario.
+    \item Solo se modifican los cuatro atributos personales.
+    \item La contraseña, las estadísticas, el rol y el estado de la cuenta no se modifican.
+    \item La sesión se mantiene iniciada después de guardar los cambios.
+\end{itemize}
+
+
+% =========================================================================
+% 5.1.7. CU DESACTIVAR USUARIOS
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Desactivar usuarios}
+
+\paragraph{Explicación del diagrama}
+
+El administrador selecciona la opción «Gestión de usuarios» del
+menú lateral. Esta opción solo está disponible para usuarios
+identificados con permisos de administrador.
+
+La interfaz solicita a Wordle la lista de usuarios registrados.
+GestorUsuarios comprueba que el administrador continúa teniendo
+permisos y recupera el identificador, nombre de usuario, correo,
+rol y estado de cada cuenta.
+
+El administrador selecciona el usuario que desea desactivar.
+La interfaz muestra un diálogo de confirmación. Si cancela la
+operación, no se modifica la base de datos.
+
+Si confirma la operación, Wordle llama a GestorUsuarios, que
+comprueba los permisos del administrador y el estado de la cuenta
+seleccionada.
+
+Solo se permite desactivar cuentas activas que no posean permisos
+de administrador. Tras completar la operación, la interfaz vuelve
+a solicitar la lista de usuarios para mostrar el estado actualizado.
+
+\paragraph{Diagrama de comunicación}
+
+\figuracom
+    {CU Desactivar usuarios.drawio.png}
+    {Diagrama de comunicación del CU Desactivar usuarios.}
+    {fig:com-desactivar-usuarios}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{El administrador selecciona «Gestión de usuarios».}
+
+\pasocom{1}{1.1.}{Se abre la interfaz de gestión de usuarios.}
+
+\pasocom{0}{2.}{\texttt{listaUsuarios = obtenerUsuarios(): JsonObject}.}
+
+\pasocom{1}{2.1.}{Wordle comprueba los permisos de administrador y llama a \texttt{obtenerUsuarios()} de GestorUsuarios.}
+
+\pasocom{2}{2.1.1.}{Se ejecuta una consulta que recupera los usuarios únicamente si la cuenta del administrador sigue siendo válida.}
+
+\begin{quote}
+\small
+\texttt{SELECT id, nombreusuario, mail, admin, activo}\\
+\texttt{FROM Usuario}\\
+\texttt{WHERE EXISTS (}\\
+\texttt{SELECT 1 FROM Usuario}\\
+\texttt{WHERE id = ? AND admin = 1 AND activo = 1}\\
+\texttt{AND debeCambiarContraseña = 0)}\\
+\texttt{ORDER BY nombreusuario}
+\end{quote}
+
+\pasocom{3}{2.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{2}{2.1.2.}{\texttt{next(): boolean}. Se recorren todos los usuarios.}
+
+\condcom{2}{[next = true]}
+
+\pasocom{3}{2.1.3.}{\texttt{getInt("id"): int}.}
+
+\pasocom{3}{2.1.4.}{\texttt{getString("nombreusuario"): String}.}
+
+\pasocom{3}{2.1.5.}{\texttt{getString("mail"): String}.}
+
+\pasocom{3}{2.1.6.}{\texttt{getBoolean("admin"): boolean}.}
+
+\pasocom{3}{2.1.7.}{\texttt{getBoolean("activo"): boolean}.}
+
+\pasocom{3}{}{Se incorpora el usuario al JsonArray y se continúa recorriendo el resultado.}
+
+\condcom{0}{[codigo = 0]}
+
+\pasocom{1}{}{Se informa del error al recuperar la lista de usuarios.}
+
+\condcom{0}{[codigo = 1]}
+
+\pasocom{1}{}{Se muestra la tabla de usuarios.}
+
+\pasocom{0}{3.}{El administrador selecciona una cuenta y pulsa «Desactivar».}
+
+\condcom{0}{[No se ha seleccionado ningún usuario]}
+
+\pasocom{1}{}{Se solicita seleccionar un usuario.}
+
+\condcom{0}{[Se ha seleccionado un usuario]}
+
+\pasocom{1}{3.1.}{Se abre el diálogo de confirmación mostrando sus datos.}
+
+\pasocom{0}{4.}{El administrador pulsa «Cancelar».}
+
+\pasocom{1}{4.1.}{Se cierra el diálogo sin modificar la base de datos.}
+
+\pasocom{0}{5.}{El administrador pulsa «Confirmar desactivación».}
+
+\pasocom{1}{5.1.}{\texttt{codigo = desactivarUsuario(idObjetivo: int): int}.}
+
+\pasocom{2}{5.1.1.}{Wordle comprueba los permisos de administración y delega la operación en GestorUsuarios. Se inicia una transacción y se comprueba que la cuenta del administrador sigue activa.}
+
+\pasocom{3}{5.1.1.1.}{\texttt{SELECT admin, activo FROM Usuario WHERE id = ?}.}
+
+\pasocom{4}{5.1.1.1.1.}{Se obtiene el ResultSet.}
+
+\pasocom{3}{5.1.1.2.}{\texttt{next(): boolean}.}
+
+\condcom{3}{[next = false]}
+
+\pasocom{4}{}{Se devuelve 2. El usuario no existe.}
+
+\condcom{3}{[next = true]}
+
+\pasocom{4}{5.1.1.3.}{\texttt{getBoolean("admin"): boolean}.}
+
+\pasocom{4}{5.1.1.4.}{\texttt{getBoolean("activo"): boolean}.}
+
+\condcom{4}{[admin = true]}
+
+\pasocom{4}{}{Se devuelve 3. No se puede desactivar una cuenta administradora.}
+
+\condcom{4}{[admin = false y activo = false]}
+
+\pasocom{4}{}{Se devuelve 4. La cuenta ya está desactivada.}
+
+\condcom{4}{[admin = false y activo = true]}
+
+\pasocom{3}{5.1.1.5.}{\texttt{UPDATE Usuario SET activo = 0 WHERE id = ? AND admin = 0 AND activo = 1}.}
+
+\condcom{3}{[Se modifica correctamente una fila]}
+
+\pasocom{4}{}{Se confirma la transacción y se devuelve 1.}
+
+\condcom{3}{[Error o desactivación fallida]}
+
+\pasocom{4}{}{Se revierte la transacción y se devuelve 0.}
+
+\pasocom{0}{6.}{[codigo = 1] La interfaz muestra una confirmación.}
+
+\pasocom{1}{6.1.}{\texttt{listaUsuariosActualizada = obtenerUsuarios(): JsonObject}.}
+
+\pasocom{2}{6.1.1.}{GestorUsuarios vuelve a obtener la lista actualizada.}
+
+\pasocom{3}{6.1.1.1.}{Se repite la consulta del paso 2.1.1.}
+
+\pasocom{4}{6.1.1.1.1.}{Se obtiene el ResultSet actualizado.}
+
+\pasocom{3}{6.1.1.2.}{\texttt{next(): boolean}.}
+
+\pasocom{3}{6.1.1.3.}{\texttt{getInt("id"): int}.}
+
+\pasocom{3}{6.1.1.4.}{\texttt{getString("nombreusuario"): String}.}
+
+\pasocom{3}{6.1.1.5.}{\texttt{getString("mail"): String}.}
+
+\pasocom{3}{6.1.1.6.}{\texttt{getBoolean("admin"): boolean}.}
+
+\pasocom{3}{6.1.1.7.}{\texttt{getBoolean("activo"): boolean}.}
+
+\pasocom{3}{}{Se construye la lista actualizada y se muestra la cuenta desactivada con estado inactivo.}
+
+\pasocom{0}{7.}{[codigo = 0, 2, 3 o 4] Se muestra el mensaje de error correspondiente y se conserva la lista de usuarios.}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item Los códigos de retorno son 1 para desactivación correcta, 2 para usuario inexistente, 3 para cuenta administradora, 4 para cuenta previamente desactivada y 0 para error o falta de permisos.
+    \item La operación está restringida a administradores con una cuenta activa.
+    \item No se permite desactivar ninguna cuenta administradora.
+    \item La desactivación es lógica: se modifica el atributo activo sin eliminar la cuenta.
+    \item Los datos personales, partidas y estadísticas se conservan.
+    \item La lista de usuarios se actualiza después de cada desactivación correcta.
+\end{itemize}
+
+\endgroup
+
+\clearpage
+\subsection{Funcionalidad 2: Modos de juego}
+
+% TODO: responsable de la funcionalidad 2.
+
+
+\clearpage
+\subsection{Funcionalidad 3: Palabra diaria}
+
+% TODO: responsable de la funcionalidad 3.
+
+
+\clearpage
+\subsection{Funcionalidad 4: Retos entre usuarios}
+
+% TODO: responsable de la funcionalidad 4.
+
+\clearpage
+\subsection{Funcionalidad 5: Visualización de rankings y estadísticas}
+
+% TODO: responsable de la funcionalidad 5.
+
+
+\clearpage
+\subsection{Funcionalidad 6: Logros}
+
+% TODO: responsable de la funcionalidad 6.
+
+
+\clearpage
+\subsection{Funcionalidad 7: Compartir resultados}
+
+% TODO: responsable de la funcionalidad 7.
+
+% ===========================================================================
+% 6. DIAGRAMAS DE SECUENCIA
+% ===========================================================================
+
+\clearpage
+\section{Diagramas de secuencia}
+\label{sec:diagramas-secuencia}
+
+% TODO: breve introducción a los diagramas de secuencia.
+
+\clearpage
+\subsection{Funcionalidad 1: Identificación y perfil}
+
+% TODO: incorporar los diagramas de secuencia
+% correspondientes a la funcionalidad 1.
+
+
+\clearpage
+\subsection{Funcionalidad 2: Modos de juego}
+
+% TODO: responsable de la funcionalidad 2.
+
+
+\clearpage
+\subsection{Funcionalidad 3: Palabra diaria}
+
+% TODO: responsable de la funcionalidad 3.
+
+
+\clearpage
+\subsection{Funcionalidad 4: Retos entre usuarios}
+
+% TODO: responsable de la funcionalidad 4.
+
+
+\clearpage
+\subsection{Funcionalidad 5: Visualización de rankings y estadísticas}
+
+% TODO: responsable de la funcionalidad 5.
+
+
+\clearpage
+\subsection{Funcionalidad 6: Logros}
+
+% TODO: responsable de la funcionalidad 6.
+
+\clearpage
+\subsection{Funcionalidad 7: Compartir resultados}
+
+% TODO: responsable de la funcionalidad 7.
+
+% ===========================================================================
+% 7. PLANES DE PRUEBAS
+% ===========================================================================
+
+\clearpage
+\section{Planes de pruebas}
+\label{sec:plan-pruebas}
 
 En este apartado se recoge el plan de pruebas diseñado para comprobar
 el correcto funcionamiento de las distintas funcionalidades del sistema
@@ -1697,13 +3125,13 @@ obtenido.
 \hline
 \textbf{ID} & \textbf{Descripción} &
 \textbf{Resultado esperado} & \textbf{Resultado obtenido} &
-\textbf{Observaciones} \\
+\textbf{Observ.} \\
 \hline
 \endfirsthead
 \hline
 \textbf{ID} & \textbf{Descripción} &
 \textbf{Resultado esperado} & \textbf{Resultado obtenido} &
-\textbf{Observaciones} \\
+\textbf{Observ.} \\
 \hline
 \endhead
 }
@@ -2604,32 +4032,228 @@ Correcto \\
 
 \end{longtable}
 
-% ===========================================================================
-% Diagramas E/R y Objetos
-% ===========================================================================
-\section{Tablas de la Base de Datos}
-\label{sec:introduccion}
 
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Diagrama BD.drawio.png}}
-  \caption{Tablas de la base de datos del sistema Wordle.}
-  \label{fig:gestion-usuarios}
-\end{figure}}
+% ===========================================================================
+% 8. PROBLEMAS DE IMPLEMENTACIÓN Y SOLUCIONES
+% ===========================================================================
 
 \clearpage
+\section{Problemas de implementación y soluciones}
+\label{sec:problemas-implementacion}
 
-\section{Diagrama de Clases}
-\label{sec:introduccion}
+% =========================================================================
+% FUNCIONALIDAD 1: PROBLEMAS DE IMPLEMENTACIÓN Y SOLUCIONES
+% =========================================================================
 
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{DiagramaClases.drawio.png}}
-  \caption{Diagrama de Clases del sistema Wordle.}
-  \label{fig:diagrama-clases}
-\end{figure}}
+\subsection{Funcionalidad 1: Identificación y perfil}
+
+\textbf{Responsable:} Asier Serrano Arnaiz
+
+Durante la implementación de la funcionalidad de identificación y perfil
+surgieron diferentes problemas relacionados con la gestión de las sesiones,
+la seguridad de las credenciales, la persistencia de los datos y la
+adaptación del diseño inicial a la arquitectura del proyecto.
+
+A continuación, se describen los principales problemas encontrados y las
+soluciones adoptadas.
+
+\paragraph{Gestión de la sesión y comunicación entre funcionalidades}
+
+Uno de los principales problemas consistió en mantener la información
+del usuario identificado al navegar entre las diferentes interfaces
+de la aplicación, evitando tener que transmitir manualmente su
+identificador entre todas las pantallas.
+
+Para resolverlo, se utilizó la clase auxiliar \texttt{Sesion}, que
+mantiene el identificador, nombre de usuario y rol del usuario
+identificado. De esta forma, todas las funcionalidades pueden acceder
+a la información de la sesión mediante una estructura común.
+
+Además, se adaptó el menú lateral para mostrar la opción de gestión
+de usuarios únicamente cuando el usuario identificado dispone de
+permisos de administrador.
+
+\paragraph{Almacenamiento seguro y reutilización de contraseñas}
+
+El almacenamiento de contraseñas en texto plano suponía un problema
+de seguridad. Además, uno de los requisitos de la aplicación era
+impedir que un usuario pudiera reutilizar contraseñas anteriores.
+
+Como solución, se implementaron los métodos auxiliares
+\texttt{hashSeguro()} y \texttt{verificarHash()} en GestorUsuarios,
+utilizando el algoritmo PBKDF2 con una sal aleatoria.
+
+Las contraseñas se almacenan mediante hashes, tanto en la tabla
+Usuario como en ContraseñaAntigua. Durante un cambio de contraseña,
+se comprueba que la nueva contraseña no coincida con la actual ni
+con ninguna de las almacenadas en el historial.
+
+\paragraph{Recuperación de contraseña y envío de correo electrónico}
+
+La recuperación de contraseña requería enviar una contraseña temporal
+al correo electrónico asociado a la cuenta. Sin embargo, la
+configuración inicial del proyecto no incluía un servicio de envío
+de correo electrónico.
+
+Para permitir el desarrollo y la comprobación de este caso de uso
+sin modificar las dependencias del proyecto, se implementó un método
+auxiliar que simula el envío de la contraseña temporal, mostrando
+su contenido en la terminal exclusivamente en el entorno de pruebas
+y para direcciones de correo ficticias.
+
+También fue necesario ampliar la clase Sesion para gestionar los
+cambios obligatorios de contraseña. El usuario no puede iniciar
+sesión hasta establecer una nueva contraseña válida y superar
+nuevamente la identificación.
+
+La integración de un servicio real de correo electrónico queda
+pendiente de realizar.
+
+\paragraph{Consistencia de las operaciones sobre la base de datos}
+
+Algunas operaciones requieren realizar varias modificaciones
+relacionadas sobre la base de datos. Por ejemplo, al cambiar una
+contraseña es necesario actualizar la cuenta y conservar la
+contraseña anterior en el historial.
+
+Si una de estas operaciones se completase y la otra fallase,
+la información almacenada podría quedar en un estado inconsistente.
+
+Para resolver este problema, se utilizaron transacciones mediante
+JDBC. Las operaciones se confirman conjuntamente mediante
+\texttt{commit()} y, si se produce algún error, se revierten los
+cambios mediante \texttt{rollback()}.
+
+Este mecanismo se utiliza en el registro, la recuperación y
+modificación de contraseñas, la modificación de datos personales
+y la desactivación de usuarios.
+
+\paragraph{Validación de nombres de usuario y correos electrónicos}
+
+Durante el registro y la modificación de datos personales fue
+necesario controlar que el nombre de usuario y el correo electrónico
+no estuvieran asociados a otras cuentas.
+
+La base de datos ya establecía una restricción de unicidad para el
+nombre de usuario, pero no para el correo electrónico. Para mantener
+el esquema acordado por el grupo, se incorporaron comprobaciones
+previas de ambos datos en GestorUsuarios.
+
+En el caso de la modificación de datos personales, las consultas
+excluyen el identificador del propio usuario, evitando que sus
+datos actuales sean detectados como duplicados.
+
+\paragraph{Obtención de las estadísticas personales}
+
+Durante la fase de diseño inicial se planteó almacenar directamente
+el número de partidas jugadas y ganadas como atributos de Usuario.
+Sin embargo, el esquema definitivo de la base de datos almacena
+los resultados individuales en la tabla Partida.
+
+Para adaptar la implementación a este esquema, se utilizan
+subconsultas SQL que contabilizan las partidas finalizadas y las
+victorias del usuario. A partir de estos resultados se calcula
+el porcentaje de victorias, mientras que las rachas actual y
+máxima se recuperan directamente de Usuario.
+
+De esta forma se evita duplicar información y se excluyen las
+partidas que todavía no han finalizado. También se contempla el
+caso de usuarios sin partidas jugadas para evitar una división
+entre cero.
+
+\paragraph{Desactivación de usuarios y control de permisos}
+
+La desactivación de una cuenta debía impedir su identificación
+sin eliminar las partidas, estadísticas y demás información
+asociada al usuario.
+
+Se optó por realizar una desactivación lógica mediante el atributo
+\texttt{activo} de Usuario. Además, se incorporaron comprobaciones
+para impedir que usuarios sin permisos de administración pudieran
+realizar esta operación y para evitar la desactivación de cuentas
+administradoras.
+
+Durante las pruebas se detectó que las cuentas desactivadas
+mostraban inicialmente el mismo mensaje que las credenciales
+incorrectas. Este problema se resolvió utilizando un código de
+retorno específico para distinguir ambas situaciones y mostrar
+el mensaje correspondiente.
+
+\paragraph{Persistencia de los datos durante las pruebas}
+
+Durante las pruebas se comprobó que la base de datos SQLite
+conservaba los cambios realizados entre distintas ejecuciones
+de la aplicación, lo que podía alterar las condiciones iniciales
+de algunos casos de prueba.
+
+Para facilitar las comprobaciones, se prepararon cuentas ficticias
+con diferentes estados y permisos, y se utilizó SQLite Viewer
+para consultar los datos almacenados y verificar los efectos de
+las operaciones realizadas.
+
+El archivo local \texttt{wordle.db} se mantiene fuera del
+repositorio mediante el fichero \texttt{.gitignore}, evitando
+compartir los datos generados durante las pruebas.
+
 
 \clearpage
+\subsection{Funcionalidad 2: Modos de juego}
+
+% TODO: responsable de la funcionalidad 2.
+
+
+\clearpage
+\subsection{Funcionalidad 3: Palabra diaria}
+
+% TODO: responsable de la funcionalidad 3.
+
+
+\clearpage
+\subsection{Funcionalidad 4: Retos entre usuarios}
+
+% TODO: responsable de la funcionalidad 4.
+
+
+\clearpage
+\subsection{Funcionalidad 5: Visualización de rankings y estadísticas}
+
+% TODO: responsable de la funcionalidad 5.
+
+
+\clearpage
+\subsection{Funcionalidad 6: Logros}
+
+% TODO: responsable de la funcionalidad 6.
+
+
+\clearpage
+\subsection{Funcionalidad 7: Compartir resultados}
+
+% TODO: responsable de la funcionalidad 7.
+
+
+\clearpage
+\subsection{Integración de las funcionalidades}
+
+% TODO: problemas comunes de integración del proyecto.
+
+
+% ===========================================================================
+% 9. CONCLUSIONES
+% ===========================================================================
+
+\clearpage
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+% TODO: conclusiones generales de la práctica.
+
+% Valoración del proceso de análisis, diseño e implementación.
+% Aprendizajes obtenidos.
+% Trabajo en equipo.
+% Grado de cumplimiento de los objetivos.
+% Posibles mejoras futuras.
+
 
 % ===========================================================================
 % GLOSARIO
