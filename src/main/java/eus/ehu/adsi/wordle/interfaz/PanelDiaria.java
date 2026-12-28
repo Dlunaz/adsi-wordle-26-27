@@ -3,6 +3,7 @@ package eus.ehu.adsi.wordle.interfaz;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -22,7 +23,6 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -43,7 +43,7 @@ public class PanelDiaria extends PanelBase {
 
     public PanelDiaria(VentanaPrincipal ventana) {
         super(ventana, "Palabra diaria");
-        contenido.setLayout(new BorderLayout());
+        contenido.setLayout(new BorderLayout(0, 12));
 
         titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
         tablero.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -112,7 +112,7 @@ public class PanelDiaria extends PanelBase {
         juego.add(teclado);
         juego.add(Box.createVerticalGlue());
         // Compensa la altura de las pestañas para que el tablero quede a la altura del clásico
-        juego.add(Box.createRigidArea(new Dimension(0, 36)));
+        juego.add(Box.createRigidArea(new Dimension(0, 52)));
 
         filaActual = 0;
         partidaTerminada = false;
@@ -149,19 +149,44 @@ public class PanelDiaria extends PanelBase {
             }
         }
 
-        JTabbedPane pestanas = new JTabbedPane();
-        pestanas.setFont(Estilo.negrita(14));
-        pestanas.setForeground(Estilo.TINTA);
-        pestanas.setBackground(Estilo.TARJETA);
-        pestanas.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 2));
-        pestanas.putClientProperty("JTabbedPane.tabHeight", 36);
-        pestanas.putClientProperty("JTabbedPane.tabSelectionHeight", 0);
-        pestanas.putClientProperty("JTabbedPane.showTabSeparators", true);
-        pestanas.addTab("Jugar", juego);
+        JButton pestanaJugar = crearPestana("Jugar");
+        JButton pestanaHistorico = crearPestana("Histórico");
+        JPanel pestanas = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        pestanas.setOpaque(false);
+        pestanas.add(pestanaJugar);
+        pestanas.add(pestanaHistorico);
+
         var partidas = ventana.getWordle().datosEstadisticasDiarias(id);
-        pestanas.addTab("Histórico",
-                new PanelHistorico(partidas, ventana.getWordle().calcularEstadisticasDiaria(partidas)));
-        contenido.add(pestanas);
+        JPanel historico = new PanelHistorico(partidas,
+                ventana.getWordle().calcularEstadisticasDiaria(partidas));
+        JPanel zona = new JPanel(new BorderLayout());
+        zona.setOpaque(false);
+
+        pestanaJugar.addActionListener(e -> mostrarVista(zona, juego, pestanaJugar, pestanaHistorico));
+        pestanaHistorico.addActionListener(e -> mostrarVista(zona, historico, pestanaHistorico, pestanaJugar));
+
+        contenido.add(pestanas, BorderLayout.NORTH);
+        contenido.add(zona, BorderLayout.CENTER);
+        mostrarVista(zona, juego, pestanaJugar, pestanaHistorico);
+    }
+
+    private JButton crearPestana(String texto) {
+        JButton pestana = new JButton(texto);
+        pestana.setPreferredSize(new Dimension(150, 40));
+        pestana.setFocusPainted(false);
+        pestana.setForeground(Estilo.TINTA);
+        return pestana;
+    }
+
+    private void mostrarVista(JPanel zona, JPanel vista, JButton activa, JButton inactiva) {
+        for (JButton pestana : new JButton[] {activa, inactiva}) {
+            pestana.setBackground(pestana == activa ? Estilo.VERDE : Estilo.CAMPO);
+            pestana.setFont(pestana == activa ? Estilo.negrita(14) : Estilo.normal(14));
+        }
+        zona.removeAll();
+        zona.add(vista, BorderLayout.CENTER);
+        zona.revalidate();
+        zona.repaint();
     }
 
     // Coloca cada componente debajo del anterior, centrado
