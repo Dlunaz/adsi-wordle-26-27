@@ -307,8 +307,17 @@ public class PanelPerfil extends PanelBase {
             volver.addActionListener(e ->
                     ventana.mostrar(VentanaPrincipal.INICIO));
 
+            JButton cerrarSesion = new JButton("Cerrar sesión");
+
+            cerrarSesion.addActionListener(e -> {
+                Sesion.cerrar();
+                ventana.mostrar(VentanaPrincipal.PERFIL);
+            });
+
             perfil.add(volver);
             perfil.add(modificar);
+            perfil.add(cerrarSesion);
+            perfil.add(new JLabel());
 
             // Permitir desplazarse si la ventana es pequeña
 
