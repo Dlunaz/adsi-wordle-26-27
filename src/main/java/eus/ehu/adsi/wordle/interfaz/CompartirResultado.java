@@ -11,6 +11,7 @@ import java.awt.datatransfer.StringSelection;
 import java.util.List;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -99,10 +100,17 @@ public final class CompartirResultado {
 
         String[] lineas = resumen.split("\n", -1);
         int alto = 24;
+        boolean primeraFila = true;
         for (String linea : lineas) {
             if (esFilaCuadrados(linea)) {
+                if (primeraFila) {
+                    vista.add(Box.createRigidArea(new Dimension(0, 6)));
+                    alto += 6;
+                    primeraFila = false;
+                }
                 vista.add(filaCuadrados(linea));
-                alto += 28;
+                vista.add(Box.createRigidArea(new Dimension(0, 6)));
+                alto += 38;
             } else {
                 JLabel etiqueta = new JLabel(linea);
                 etiqueta.setFont(Estilo.normal(14));
@@ -165,26 +173,33 @@ public final class CompartirResultado {
     }
 
     private static JComponent filaCuadrados(String linea) {
-        JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
+        JPanel fila = new JPanel();
+        fila.setLayout(new BoxLayout(fila, BoxLayout.X_AXIS));
         fila.setOpaque(false);
         fila.setAlignmentX(Component.LEFT_ALIGNMENT);
+        fila.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        boolean primera = true;
         for (int i = 0; i < linea.length(); ) {
             int punto = linea.codePointAt(i);
             Color color = punto == CUADRADO_VERDE ? COLOR_VERDE
                     : (punto == CUADRADO_AMARILLO ? COLOR_AMARILLO : COLOR_GRIS);
+            if (!primera) {
+                fila.add(Box.createRigidArea(new Dimension(6, 0)));
+            }
+            primera = false;
             JLabel cuadrado = new JLabel();
             cuadrado.setOpaque(true);
             cuadrado.setBackground(color);
-            cuadrado.setPreferredSize(new Dimension(22, 22));
-            cuadrado.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 1));
+            cuadrado.setPreferredSize(new Dimension(32, 32));
+            cuadrado.setMinimumSize(new Dimension(32, 32));
+            cuadrado.setMaximumSize(new Dimension(32, 32));
+            cuadrado.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Estilo.TINTA, 2),
+                    BorderFactory.createEmptyBorder(2, 2, 2, 2)));
             fila.add(cuadrado);
             i += Character.charCount(punto);
         }
-        JPanel contenedor = new JPanel(new BorderLayout());
-        contenedor.setOpaque(false);
-        contenedor.setAlignmentX(Component.LEFT_ALIGNMENT);
-        contenedor.add(fila, BorderLayout.WEST);
-        contenedor.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
-        return contenedor;
+        fila.add(Box.createHorizontalGlue());
+        return fila;
     }
 }
