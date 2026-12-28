@@ -1797,15 +1797,31 @@ Representa una fecha concreta del calendario. Se utiliza para identificar el dia
 \par\vspace{0.5cm}
 \noindent\textbf{Usuario}
 
-Representa a una persona que utiliza el sistema. Almacena sus datos de identificación y configuración:
+Representa a una persona registrada en el sistema Wordle. Almacena sus datos personales, sus credenciales de acceso, el estado de su cuenta, sus permisos y parte de sus estadísticas de juego. Contiene los siguientes atributos:
 
 \begin{itemize}
     \item \texttt{id}: identificador único del usuario.
-    \item \texttt{admin}: indica si el usuario tiene permisos de administrador.
-    \item \texttt{contraseña}: contraseña asociada a su cuenta.
-    \item \texttt{estadísticas}: contiene las puntuaciones de cada jugador.
-    \item \texttt{activo}: indica si la cuenta del usuario se encuentra activa.
+    \item \texttt{admin}: indica si el usuario dispone de permisos de administrador.
+    \item \texttt{nombreusuario}: nombre único utilizado por el usuario para identificarse en el sistema.
+    \item \texttt{mail}: dirección de correo electrónico asociada a la cuenta, utilizada también para la recuperación de contraseña.
+    \item \texttt{nombre}: nombre del usuario.
+    \item \texttt{apellidos}: apellidos del usuario.
+    \item \texttt{contraseña}: representación segura de la contraseña del usuario mediante un hash.
+    \item \texttt{debeCambiarContraseña}: indica si el usuario debe modificar obligatoriamente su contraseña antes de iniciar sesión.
+    \item \texttt{activo}: indica si la cuenta está habilitada para identificarse en el sistema.
+    \item \texttt{rachaAct}: número de victorias consecutivas del usuario en su racha actual.
+    \item \texttt{rachaMax}: mayor número de victorias consecutivas alcanzado por el usuario.
 \end{itemize}
+
+Además, el usuario dispone de los siguientes atributos derivados, cuyos valores se obtienen a partir de los resultados de sus partidas finalizadas:
+
+\begin{itemize}
+    \item \texttt{/partidasJugadas}: número total de partidas finalizadas por el usuario.
+    \item \texttt{/partidasGanadas}: número total de partidas finalizadas con victoria.
+    \item \texttt{/pctVictorias}: porcentaje de partidas ganadas respecto al total de partidas finalizadas. Si el usuario no ha finalizado ninguna partida, su valor es cero.
+\end{itemize}
+
+El nombre de usuario y el correo electrónico deben ser únicos entre las cuentas registradas. El atributo \texttt{activo} permite realizar una desactivación lógica de la cuenta sin eliminar los datos personales, las partidas ni las estadísticas del usuario.
 
 \par\vspace{0.5cm}
 \noindent\textbf{FechaHora}
@@ -1820,12 +1836,17 @@ Representa una fecha concreta del calendario. Se utiliza para identificar los d�
 \par\vspace{0.5cm}
 \noindent\textbf{ContraseñaAntigua}
 
-Almacena las contraseñas anteriores de un usuario, permitiendo conservar un historial de los cambios de contraseña realizados. Sus atributos son:
+Representa cada registro del historial de contraseñas de un usuario. Permite conservar las contraseñas utilizadas anteriormente e impedir su reutilización cuando el usuario modifica sus credenciales de acceso.
+
+Contiene los siguientes atributos:
 
 \begin{itemize}
-    \item \texttt{contraseña}: contraseña anterior del usuario.
-    \item \texttt{fechaCambio}: fecha en la que se realizó el cambio de contraseña.
+    \item \texttt{idContraseña}: identificador único de cada registro del historial.
+    \item \texttt{contraseña}: representación segura mediante un hash de una contraseña utilizada anteriormente por el usuario.
+    \item \texttt{fechaCambio}: fecha y hora en la que la contraseña dejó de estar vigente.
 \end{itemize}
+
+Cada vez que se modifica una contraseña, ya sea mediante un cambio voluntario o como consecuencia de una recuperación de contraseña, se conserva la contraseña anterior en el historial del usuario. De esta forma, el sistema puede comprobar que la nueva contraseña no ha sido utilizada anteriormente.
 
 \par\vspace{0.5cm}
 \noindent\textbf{Logro}
@@ -1856,7 +1877,11 @@ Relaciona el \texttt{creador} y el \texttt{destinatario} del reto así como la \
 \par\vspace{0.5cm}
 \noindent\textbf{Usuario -- ContraseñaAntigua}
 
-Relaciona cada usuario con las contraseñas que ha utilizado anteriormente. Un usuario puede tener cero o muchas contraseñas antiguas, mientras que cada contraseña antigua pertenece a un único usuario. Esta relación permite mantener un registro de las contraseñas anteriores y de sus fechas de cambio.
+Esta relación asocia a cada usuario con su historial de contraseñas. Un usuario puede tener cero o muchas contraseñas antiguas, mientras que cada registro del historial pertenece a un único usuario.
+
+La relación permite conservar las contraseñas anteriores y las fechas en las que fueron sustituidas, tanto en los cambios voluntarios de contraseña como en los procesos de recuperación y cambio obligatorio de contraseña temporal.
+
+Las contraseñas anteriores se almacenan de forma segura mediante hashes, permitiendo comprobar si una nueva contraseña coincide con alguna que el usuario haya utilizado anteriormente, sin almacenar las contraseñas en texto plano.
 
 \par\vspace{0.5cm}
 \noindent\textbf{Usuario -- Logro}
