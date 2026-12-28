@@ -86,8 +86,6 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
         return null;
     }
 
-    public GestorPalabra.Color[] jugarPartida(String palabra, String intento) throws SQLException {
-    return new GestorPartida().comprobarPalabra(palabra, intento);
     public Object jugarPartida(String palabra, String intento) {
         return gestorPartida.comprobarPalabra(palabra, intento);
     }
@@ -127,10 +125,6 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
 
     public void fijarDiaDeJuego() {
         GestorDiaria.diaDeJuego = java.time.LocalDate.now();
-    }
-
-    public int crearPartida(String palabra, int idUsuario, String modoDeJuego) throws SQLException {
-        return new GestorPartida().crearPartida(palabra, idUsuario, modoDeJuego);
     }
 
     public String obtenerResumen(int idUsuario) throws SQLException {

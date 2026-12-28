@@ -7,6 +7,8 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -18,8 +20,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import eus.ehu.adsi.wordle.Sesion;
-import eus.ehu.adsi.wordle.gestores.GestorDiaria;
-import eus.ehu.adsi.wordle.gestores.GestorPalabra;
 
 // Funcionalidad 3
 public class PanelDiaria extends PanelBase {
@@ -138,14 +138,27 @@ pestanas.addTab("Histórico",
         return caja;
     }
 
-    private void pintarFila(String intento, GestorPalabra.Color[] colores) {
+    private List<?> coloresDe(Object resultado) {
+        if (resultado instanceof Map) {
+            Object colores = ((Map<?, ?>) resultado).get("resumenIntentoColor");
+            if (colores instanceof List) {
+                return (List<?>) colores;
+            }
+        }
+        return null;
+    }
+
+    private void pintarFila(String intento, Object resultado) {
+        List<?> colores = coloresDe(resultado);
         for (int col = 0; col < 5; col++) {
             JLabel casilla = casillas[fila][col];
             casilla.setText(String.valueOf(intento.charAt(col)));
 
-            if (colores[col] == GestorPalabra.Color.VERDE) {
+            Object valor = colores != null && col < colores.size() ? colores.get(col) : null;
+            int color = valor instanceof Number ? ((Number) valor).intValue() : 0;
+            if (color == 2) {
                 casilla.setBackground(Estilo.VERDE);
-            } else if (colores[col] == GestorPalabra.Color.AMARILLO) {
+            } else if (color == 1) {
                 casilla.setBackground(Estilo.AMARILLO);
             } else {
                 casilla.setBackground(java.awt.Color.LIGHT_GRAY);
@@ -160,8 +173,9 @@ pestanas.addTab("Histórico",
         int id = Sesion.getIdUsuario();
         String secreta = ventana.getWordle().obtenerPalabraDiaria();
 
-        GestorPalabra.Color[] colores = ventana.getWordle().jugarPartida(secreta, intento); // 5.1
-        if (colores == null) {
+        Object resultado = ventana.getWordle().jugarPartida(secreta, intento); // 5.1
+        Map<?, ?> datos = resultado instanceof Map ? (Map<?, ?>) resultado : null;
+        if (datos == null || !Boolean.TRUE.equals(datos.get("valida"))) {
             mensaje.setText("La palabra no es válida");
             mensaje.setForeground(Estilo.ROJO);
             return;
@@ -172,14 +186,14 @@ pestanas.addTab("Histórico",
         String resumen = anterior.isEmpty() ? intento : anterior + "," + intento;
 
         Boolean ganada = null; // sigue jugando
-        if (intento.equals(secreta)) {
+        if (Boolean.TRUE.equals(datos.get("ganado"))) {
             ganada = true;
         } else if (fila == 5) { // era la sexta fila
             ganada = false;
         }
         ventana.getWordle().guardarPartidaDiaria(secreta, "DIARIA", id, ganada, resumen); // 5.3
 
-        pintarFila(intento, colores);
+        pintarFila(intento, resultado);
         caja.setText("");
         if (ganada != null) {
             dibujar();
