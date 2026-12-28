@@ -96,16 +96,8 @@ public class PanelRetos extends PanelBase {
             mostrarCrear();
             refrescar();
         } else {
-            mostrarAccesoDenegado();
+            cambiarVista(mostrarAccesoDenegado("los retos"), null);
         }
-    }
-
-    private void mostrarAccesoDenegado() {
-        JPanel tarjeta = crearTarjeta("Acceso denegado", "Debes iniciar sesión para acceder a los retos");
-        JButton login = new JButton("IR A LOGIN");
-        login.addActionListener(e -> ventana.mostrar(VentanaPrincipal.PERFIL));
-        agregar(tarjeta, login, 44);
-        cambiarVista(tarjeta, null);
     }
 
     // ------------------------------- CREAR RETO -------------------------------

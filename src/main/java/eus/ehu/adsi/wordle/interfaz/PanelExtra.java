@@ -94,7 +94,7 @@ public class PanelExtra extends PanelBase {
         contenido.setLayout(new BorderLayout(0, 12));
 
         if (!Sesion.estaIdentificado()) {
-            contenido.add(mostrarAccesoDenegado(), BorderLayout.CENTER);
+            contenido.add(mostrarAccesoDenegado("los modos extra"), BorderLayout.CENTER);
         } else {
             contenido.add(crearCabecera(), BorderLayout.NORTH);
             zona = new JPanel(new BorderLayout());
@@ -132,43 +132,6 @@ public class PanelExtra extends PanelBase {
         pestana.setFocusable(false);
         pestana.setForeground(Estilo.TINTA);
         return pestana;
-    }
-
-    private JPanel mostrarAccesoDenegado() {
-        JPanel tarjeta = new JPanel();
-        tarjeta.setLayout(new BoxLayout(tarjeta, BoxLayout.Y_AXIS));
-        tarjeta.setBackground(Estilo.TARJETA);
-        tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(3, 3, 6, 6, Estilo.TINTA),
-                BorderFactory.createEmptyBorder(24, 32, 12, 32)));
-
-        JLabel tituloAviso = new JLabel("Acceso denegado");
-        tituloAviso.setFont(Estilo.negrita(20));
-        tituloAviso.setForeground(Estilo.TINTA);
-        JLabel subtitulo = new JLabel("Debes iniciar sesión para acceder a los modos extra");
-        subtitulo.setFont(Estilo.normal(13));
-        subtitulo.setForeground(Estilo.TEXTO_SUAVE);
-        JButton login = new JButton("IR A LOGIN");
-        login.setFont(Estilo.negrita(16));
-        login.addActionListener(e -> ventana.mostrar(VentanaPrincipal.PERFIL));
-
-        agregarTarjeta(tarjeta, tituloAviso, 24);
-        agregarTarjeta(tarjeta, subtitulo, 18);
-        agregarTarjeta(tarjeta, login, 44);
-
-        JPanel centrado = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
-        centrado.setOpaque(false);
-        centrado.add(tarjeta);
-        return centrado;
-    }
-
-    private void agregarTarjeta(JPanel tarjeta, JComponent pieza, int alto) {
-        Dimension tamano = new Dimension(720, alto);
-        pieza.setPreferredSize(tamano);
-        pieza.setMaximumSize(tamano);
-        pieza.setAlignmentX(Component.LEFT_ALIGNMENT);
-        tarjeta.add(pieza);
-        tarjeta.add(Box.createVerticalStrut(12));
     }
 
     private void mostrarModo(String modo) {
