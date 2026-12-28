@@ -1,7 +1,10 @@
 package eus.ehu.adsi.wordle.interfaz;
 
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Font;
+import java.util.Locale;
 
 import javax.swing.AbstractButton;
 import javax.swing.UIManager;
@@ -77,6 +80,26 @@ public class Estilo {
         boton.putClientProperty("FlatLaf.style",
                 "background: #F1F0E8; focusedBackground: #F1F0E8; "
                         + "hoverBackground: #E3E2DA; pressedBackground: #D6D5CD; foreground: #272C2B");
+    }
+
+    // Los botones de volver, cerrar o cancelar de los diálogos van en blanco; el resto en verde
+    public static void estilizarBotonesDialogo(Component componente) {
+        if (componente instanceof AbstractButton) {
+            AbstractButton boton = (AbstractButton) componente;
+            String texto = boton.getText() == null ? "" : boton.getText().toLowerCase(Locale.ROOT);
+            if (texto.startsWith("cerrar sesión") || texto.startsWith("cerrar sesion")) {
+                peligro(boton);
+            } else if (texto.startsWith("volver") || texto.startsWith("cerrar") || texto.startsWith("cancelar")) {
+                secundario(boton);
+            } else {
+                primario(boton);
+            }
+        }
+        if (componente instanceof Container) {
+            for (Component hijo : ((Container) componente).getComponents()) {
+                estilizarBotonesDialogo(hijo);
+            }
+        }
     }
 
     // Si Consolas no está instalada, Java usa otra fuente en su lugar

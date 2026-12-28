@@ -149,7 +149,7 @@ public class PanelLogros extends PanelBase {
         try {
             String[] usuarios = ventana.getWordle().mostrarUsuariosConLogro(nombreLogro);
             if (usuarios.length == 0) {
-                JOptionPane.showMessageDialog(this, "Ningún usuario ha conseguido este logro todavía.",
+                Dialogos.mostrarMensaje(this, "Ningún usuario ha conseguido este logro todavía.",
                         nombreLogro, JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
@@ -157,10 +157,10 @@ public class PanelLogros extends PanelBase {
             JList<String> lista = new JList<>(usuarios);
             JScrollPane desplazamiento = new JScrollPane(lista);
             desplazamiento.setPreferredSize(new Dimension(280, 220));
-            JOptionPane.showMessageDialog(this, desplazamiento,
+            Dialogos.mostrarMensaje(this, desplazamiento,
                     "Usuarios con " + nombreLogro, JOptionPane.INFORMATION_MESSAGE);
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "No se pudieron cargar los usuarios: " + e.getMessage(),
+            Dialogos.mostrarMensaje(this, "No se pudieron cargar los usuarios: " + e.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
         }
     }

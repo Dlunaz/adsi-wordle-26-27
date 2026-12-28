@@ -135,7 +135,7 @@ public final class CompartirResultado {
         copiar.addActionListener(e -> copiar(resumen));
 
         JButton cerrar = new JButton("CERRAR");
-        Estilo.primario(cerrar);
+        Estilo.secundario(cerrar);
         cerrar.addActionListener(e -> dialogo.dispose());
 
         botones.add(copiar);

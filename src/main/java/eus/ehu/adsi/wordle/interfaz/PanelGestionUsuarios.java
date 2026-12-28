@@ -104,8 +104,8 @@ public class PanelGestionUsuarios extends PanelBase {
 
             if (fila == -1) {
 
-                JOptionPane.showMessageDialog(
-                        ventana, "Selecciona un usuario.");
+                Dialogos.mostrarMensaje(
+                        ventana, "Selecciona un usuario.", "Wordle", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
 
@@ -120,15 +120,14 @@ public class PanelGestionUsuarios extends PanelBase {
 
             String[] opciones = {"Confirmar desactivación", "Cancelar"};
 
-            int opcion = JOptionPane.showOptionDialog(
+            int opcion = Dialogos.mostrarOpciones(
                     ventana,
                     "¿Deseas desactivar esta cuenta?\n\n"
                             + "Usuario: " + username + "\n"
                             + "Correo: " + mail,
                     "Confirmar desactivación",
-                    JOptionPane.DEFAULT_OPTION,
                     JOptionPane.WARNING_MESSAGE,
-                    null, opciones, opciones[1]);
+                    1, opciones);
 
             if (opcion != 0) {
                 return;
@@ -140,8 +139,8 @@ public class PanelGestionUsuarios extends PanelBase {
 
             if (codigo == 1) {
 
-                JOptionPane.showMessageDialog(
-                        ventana, "Usuario desactivado correctamente.");
+                Dialogos.mostrarMensaje(
+                        ventana, "Usuario desactivado correctamente.", "Wordle", JOptionPane.INFORMATION_MESSAGE);
 
                 alMostrar();
                 return;
@@ -161,7 +160,7 @@ public class PanelGestionUsuarios extends PanelBase {
                 mensaje = "No se ha podido desactivar el usuario.";
             }
 
-            JOptionPane.showMessageDialog(ventana, mensaje);
+            Dialogos.mostrarMensaje(ventana, mensaje, "Wordle", JOptionPane.INFORMATION_MESSAGE);
         });
 
         contenido.revalidate();

@@ -663,7 +663,7 @@ public class PanelPerfil extends PanelBase {
                 opciones[0]);
 
         JDialog dialogo = panel.createDialog(ventana, titulo);
-        estilizarBotones(dialogo);
+        Estilo.estilizarBotonesDialogo(dialogo);
         dialogo.setVisible(true);
         dialogo.dispose();
 
@@ -681,22 +681,4 @@ public class PanelPerfil extends PanelBase {
         mostrarOpciones(mensaje, "Wordle", JOptionPane.INFORMATION_MESSAGE, "Aceptar");
     }
 
-    // Solo los botones de volver van en gris; el resto siguen en verde
-    private void estilizarBotones(Component componente) {
-        if (componente instanceof JButton) {
-            JButton boton = (JButton) componente;
-            if (boton.getText() != null && boton.getText().startsWith("Volver")) {
-                Estilo.secundario(boton);
-            } else if (boton.getText() != null && boton.getText().startsWith("Cerrar sesión")) {
-                Estilo.peligro(boton);
-            } else {
-                Estilo.primario(boton);
-            }
-        }
-        if (componente instanceof Container) {
-            for (Component hijo : ((Container) componente).getComponents()) {
-                estilizarBotones(hijo);
-            }
-        }
-    }
 }

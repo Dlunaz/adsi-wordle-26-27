@@ -349,7 +349,7 @@ public class PanelRetos extends PanelBase {
     }
 
     private void avisarNoDisponible(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje, "Reto no disponible", JOptionPane.WARNING_MESSAGE);
+        Dialogos.mostrarMensaje(this, mensaje, "Reto no disponible", JOptionPane.WARNING_MESSAGE);
         mostrarPendientes(1);
     }
 
@@ -418,7 +418,7 @@ public class PanelRetos extends PanelBase {
             agregar(tarjeta, crearVolver("Volver a finalizados", this::mostrarFinalizados), 32);
             cambiarVista(tarjeta, pestanaFinalizados);
         } catch (IllegalStateException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage());
+            Dialogos.mostrarMensaje(this, e.getMessage(), "Wordle", JOptionPane.INFORMATION_MESSAGE);
         } catch (SQLException e) {
             mostrarErrorBD(e);
         }
@@ -547,7 +547,7 @@ public class PanelRetos extends PanelBase {
     }
 
     private void mostrarErrorBD(SQLException e) {
-        JOptionPane.showMessageDialog(this, "Error de la base de datos: " + e.getMessage(), "Error",
+        Dialogos.mostrarMensaje(this, "Error de la base de datos: " + e.getMessage(), "Error",
                 JOptionPane.ERROR_MESSAGE);
     }
 }
