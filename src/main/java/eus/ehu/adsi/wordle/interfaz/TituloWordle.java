@@ -21,6 +21,10 @@ public class TituloWordle extends JPanel {
     }
 
     public TituloWordle(int escala) {
+        this(escala, true);
+    }
+
+    public TituloWordle(int escala, boolean mostrarSubtitulo) {
         super(new BorderLayout(0, 6 * escala));
         setOpaque(false);
 
@@ -32,11 +36,13 @@ public class TituloWordle extends JPanel {
         }
         add(letras, BorderLayout.NORTH);
 
-        JLabel subtitulo = new JLabel("ADIVINA LA PALABRA EN 6 INTENTOS");
-        subtitulo.setFont(Estilo.negrita(10 * escala));
-        subtitulo.setForeground(Estilo.TEXTO_SUAVE);
-        subtitulo.setHorizontalAlignment(SwingConstants.CENTER);
-        add(subtitulo, BorderLayout.SOUTH);
+        if (mostrarSubtitulo) {
+            JLabel subtitulo = new JLabel("ADIVINA LA PALABRA EN 6 INTENTOS");
+            subtitulo.setFont(Estilo.negrita(10 * escala));
+            subtitulo.setForeground(Estilo.TEXTO_SUAVE);
+            subtitulo.setHorizontalAlignment(SwingConstants.CENTER);
+            add(subtitulo, BorderLayout.SOUTH);
+        }
     }
 
     private JLabel crearLetra(String letra, String color, int escala) {
