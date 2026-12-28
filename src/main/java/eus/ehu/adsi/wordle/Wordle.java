@@ -87,7 +87,19 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
     }
 
     public int guardarPartida(String palabra, String modoDeJuego, int idUsuario, boolean ganada) {
-        return 0;
+        try {
+            gestorPartida.guardarPartida(palabra, modoDeJuego, idUsuario, ganada, "");
+            return 1;
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo guardar la partida", e);
+        }
+    }
+
+    public void guardarPartidaExtra(int idUsuario, int idPartida, String palabra, String modoDeJuego,
+            Boolean ganada, String resumenIntentos, Integer tiempoEmpleado, Integer rachaFinal,
+            Double promedioIntentos) throws SQLException {
+        gestorPartida.guardarPartidaExtra(idUsuario, idPartida, palabra, modoDeJuego, ganada, resumenIntentos,
+                tiempoEmpleado, rachaFinal, promedioIntentos);
     }
 
     public JsonArray mostrarLogros() throws SQLException {
@@ -145,11 +157,11 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
     }
 
     public Object obtenerInfoResumen(int idUsuario, int idPartida) {
-        return null;
+        return gestorPartida.obtenerInfoPartida(idUsuario, idPartida);
     }
 
     public int obtenerInfoResumenInfinito(int idUsuario, int idPartida) {
-        return 0;
+        return gestorPartida.obtenerInfoInfinito(idUsuario, idPartida);
     }
 
     public int identificar(String username, String pwd) {

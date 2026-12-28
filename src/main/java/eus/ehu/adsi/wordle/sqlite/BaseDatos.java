@@ -75,6 +75,9 @@ public class BaseDatos {
                     resumenIntentos TEXT,
                     ganada          INTEGER CHECK (ganada IN (0, 1)),
                     idPartida       INTEGER,
+                    tiempoEmpleado  INTEGER,
+                    rachaFinal      INTEGER,
+                    promedioIntentos REAL,
                     PRIMARY KEY (texto, tipo, id, FechaHora)
                 )""");
 
@@ -122,8 +125,11 @@ public class BaseDatos {
                     ('Clasico', 5, 6),
                     ('DIARIA', 5, 6),
                     ('Contrarreloj', 5, 6),
-                    ('7 Letras', 7, 7),
+                    ('7 Letras', 7, 6),
                     ('Infinito', 5, 6)
+                """);
+            st.execute("""
+                UPDATE ModoJuego SET numIntentosMax = 6 WHERE tipo = '7 Letras'
                 """);
 
             st.execute("""
@@ -158,6 +164,30 @@ public class BaseDatos {
                     0, 1, 1)
                 """);
             cargarPalabras(con);
+            migrarPartida(con);
+        }
+    }
+
+    // Añade a Partida las columnas de los modos extra en bases de datos ya creadas
+    private static void migrarPartida(Connection con) throws SQLException {
+        java.util.Set<String> columnas = new java.util.HashSet<>();
+        try (Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(Partida)")) {
+            while (rs.next()) {
+                columnas.add(rs.getString("name"));
+            }
+        }
+        String[][] nuevas = {
+                { "tiempoEmpleado", "INTEGER" },
+                { "rachaFinal", "INTEGER" },
+                { "promedioIntentos", "REAL" }
+        };
+        try (Statement st = con.createStatement()) {
+            for (String[] columna : nuevas) {
+                if (!columnas.contains(columna[0])) {
+                    st.execute("ALTER TABLE Partida ADD COLUMN " + columna[0] + " " + columna[1]);
+                }
+            }
         }
     }
 

@@ -5,7 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
@@ -28,15 +30,17 @@ public class GestorPartida {
         String fecha = GestorDiaria.diaDeJuego.toString();
 
         try (Connection con = BaseDatos.conectar()) {
-            // Si ya hay partida de ese día, no se crea otra
-            try (PreparedStatement ps = con.prepareStatement(
-                    "SELECT idPartida FROM Partida WHERE id = ? AND tipo = ? AND substr(FechaHora, 1, 10) = ?")) {
-                ps.setInt(1, idUsuario);
-                ps.setString(2, modoDeJuego);
-                ps.setString(3, fecha);
-                ResultSet rs = ps.executeQuery();
-                if (rs.next()) {
-                    return rs.getInt("idPartida");
+            // En clásico y diaria se reutiliza la partida del día; en modos extra cada partida es nueva
+            if (!esModoExtra(modoDeJuego)) {
+                try (PreparedStatement ps = con.prepareStatement(
+                        "SELECT idPartida FROM Partida WHERE id = ? AND tipo = ? AND substr(FechaHora, 1, 10) = ?")) {
+                    ps.setInt(1, idUsuario);
+                    ps.setString(2, modoDeJuego);
+                    ps.setString(3, fecha);
+                    ResultSet rs = ps.executeQuery();
+                    if (rs.next()) {
+                        return rs.getInt("idPartida");
+                    }
                 }
             }
 
@@ -142,11 +146,78 @@ public class GestorPartida {
         return partidas;
     }
 
+    private boolean esModoExtra(String modoDeJuego) {
+        return "Contrarreloj".equals(modoDeJuego)
+                || "7 Letras".equals(modoDeJuego)
+                || "Infinito".equals(modoDeJuego);
+    }
+
+    public void guardarPartidaExtra(int idUsuario, int idPartida, String palabra, String modoDeJuego,
+            Boolean ganada, String resumenIntentos, Integer tiempoEmpleado, Integer rachaFinal,
+            Double promedioIntentos) throws SQLException {
+        Integer resultado = ganada == null ? null : (ganada ? 1 : 0);
+
+        String sql = "UPDATE Partida SET texto = ?, resumenIntentos = ?, ganada = ?, tiempoEmpleado = ?, "
+                + "rachaFinal = ?, promedioIntentos = ? WHERE id = ? AND idPartida = ? AND tipo = ? AND ganada IS NULL";
+
+        try (Connection con = BaseDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, palabra);
+            ps.setString(2, resumenIntentos);
+            ps.setObject(3, resultado);
+            ps.setObject(4, tiempoEmpleado);
+            ps.setObject(5, rachaFinal);
+            ps.setObject(6, promedioIntentos);
+            ps.setInt(7, idUsuario);
+            ps.setInt(8, idPartida);
+            ps.setString(9, modoDeJuego);
+            ps.executeUpdate();
+        }
+    }
+
     public Object obtenerInfoPartida(int idUsuario, int idPartida) {
+        String sql = "SELECT texto, tipo, FechaHora, resumenIntentos, ganada, tiempoEmpleado, rachaFinal, "
+                + "promedioIntentos FROM Partida WHERE id = ? AND idPartida = ? LIMIT 1";
+
+        try (Connection con = BaseDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            ps.setInt(2, idPartida);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Map<String, Object> info = new LinkedHashMap<>();
+                    info.put("texto", rs.getString("texto"));
+                    info.put("tipo", rs.getString("tipo"));
+                    info.put("FechaHora", rs.getString("FechaHora"));
+                    info.put("resumenIntentos", rs.getString("resumenIntentos"));
+                    info.put("ganada", rs.getObject("ganada"));
+                    info.put("tiempoEmpleado", rs.getObject("tiempoEmpleado"));
+                    info.put("rachaFinal", rs.getObject("rachaFinal"));
+                    info.put("promedioIntentos", rs.getObject("promedioIntentos"));
+                    return info;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo obtener la información de la partida", e);
+        }
         return null;
     }
 
     public int obtenerInfoInfinito(int idUsuario, int idPartida) {
+        String sql = "SELECT rachaFinal FROM Partida WHERE id = ? AND idPartida = ? AND tipo = 'Infinito' LIMIT 1";
+
+        try (Connection con = BaseDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            ps.setInt(2, idPartida);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getObject("rachaFinal") != null) {
+                    return rs.getInt("rachaFinal");
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo obtener la información de la partida infinita", e);
+        }
         return 0;
     }
 }
