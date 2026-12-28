@@ -15,6 +15,7 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.FlatLightLaf;
@@ -108,7 +109,10 @@ public class Estilo {
                 estilizarBotonesDialogo(hijo);
             }
             if (componente instanceof JDialog) {
-                quitarBotonPorDefecto((JDialog) componente);
+                JDialog dialogo = (JDialog) componente;
+                quitarBotonPorDefecto(dialogo);
+                // Por si el dialogo vuelve a marcar un boton por defecto al hacerse visible
+                SwingUtilities.invokeLater(() -> quitarBotonPorDefecto(dialogo));
             }
         }
     }
