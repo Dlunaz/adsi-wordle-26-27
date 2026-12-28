@@ -207,6 +207,7 @@ public class PanelDiaria extends PanelBase {
         JButton pestana = new JButton(texto);
         pestana.setPreferredSize(new Dimension(150, 40));
         pestana.setFocusPainted(false);
+        pestana.setFocusable(false);
         pestana.setForeground(Estilo.TINTA);
         return pestana;
     }
@@ -220,6 +221,7 @@ public class PanelDiaria extends PanelBase {
         zona.add(vista, BorderLayout.CENTER);
         zona.revalidate();
         zona.repaint();
+        SwingUtilities.invokeLater(this::requestFocusInWindow);
     }
 
     private void registrarTeclado() {
