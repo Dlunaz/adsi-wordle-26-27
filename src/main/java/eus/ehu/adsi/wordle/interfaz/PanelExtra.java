@@ -58,6 +58,9 @@ public class PanelExtra extends PanelBase {
     private int tiempoRestante;
     private int racha;
     private boolean partidaTerminada;
+    private final List<List<Integer>> coloresIntentos = new ArrayList<>();
+    private final JButton compartir = new JButton("Compartir resultado");
+    private boolean partidaGanada;
     private Timer temporizador;
 
     public PanelExtra(VentanaPrincipal ventana) {
@@ -69,6 +72,13 @@ public class PanelExtra extends PanelBase {
         pestanaInfinito.addActionListener(e -> mostrarModo(INFINITO));
 
         setFocusable(true);
+        compartir.setFont(Estilo.negrita(12));
+        compartir.setPreferredSize(new Dimension(160, 30));
+        compartir.setFocusPainted(false);
+        compartir.setFocusable(false);
+        Estilo.primario(compartir);
+        compartir.addActionListener(e -> compartirResultado());
+
         registrarTeclado();
     }
 
@@ -208,11 +218,15 @@ public class PanelExtra extends PanelBase {
         barraInfo.setOpaque(false);
         barraInfo.add(info);
         barraInfo.add(nuevaPartida);
+        barraInfo.add(compartir);
 
         filaActual = 0;
         partidaTerminada = false;
+        partidaGanada = false;
         intentoActual.setLength(0);
         resumenIntentos.clear();
+        coloresIntentos.clear();
+        compartir.setEnabled(false);
         aviso.setText(" ");
         aviso.setForeground(Estilo.TEXTO_SUAVE);
 
@@ -455,6 +469,7 @@ public class PanelExtra extends PanelBase {
         if (colores == null) {
             colores = new ArrayList<>();
         }
+        coloresIntentos.add(colores);
         boolean ganado = Boolean.TRUE.equals(datos.get("ganado"));
 
         resumenIntentos.add(intento);
@@ -515,11 +530,41 @@ public class PanelExtra extends PanelBase {
 
     private void terminarPartida(boolean ganada, String mensaje) {
         partidaTerminada = true;
+        partidaGanada = ganada;
         detenerTimer();
         aviso.setForeground(ganada ? Estilo.VERDE_OSCURO : Estilo.ROJO);
         aviso.setText(mensaje);
         actualizarInfo();
         guardarPartida(ganada);
+        actualizarCompartir();
+    }
+
+    // F7-01/F7-02: solo se comparte una partida terminada y con sesión iniciada
+    private void actualizarCompartir() {
+        compartir.setEnabled(partidaTerminada && Sesion.estaIdentificado());
+    }
+
+    private void compartirResultado() {
+        if (!partidaTerminada || !Sesion.estaIdentificado()) {
+            return;
+        }
+        String resumen = CompartirResultado.generar(modoActual, partidaGanada,
+                coloresIntentos, detalleCompartido());
+        CompartirResultado.mostrar(this, resumen);
+    }
+
+    private String detalleCompartido() {
+        if (CONTRARRELOJ.equals(modoActual)) {
+            int transcurrido = TIEMPO_INICIAL - tiempoRestante;
+            return "Tiempo: " + formatearTiempo(transcurrido);
+        }
+        if (INFINITO.equals(modoActual)) {
+            int partidasJugadas = racha + 1;
+            int ganadas = racha;
+            return String.format("Partidas ganadas: %d/%d · Media de intentos: %.2f",
+                    ganadas, partidasJugadas, promedioInfinito());
+        }
+        return null;
     }
 
     private void guardarPartida(boolean ganada) {
