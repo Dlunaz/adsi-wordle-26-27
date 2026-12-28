@@ -200,6 +200,7 @@ public class PanelExtra extends PanelBase {
         aviso.setFont(Estilo.negrita(12));
         aviso.setForeground(Estilo.TEXTO_SUAVE);
         aviso.setHorizontalAlignment(SwingConstants.CENTER);
+        aviso.setAlignmentX(Component.CENTER_ALIGNMENT);
         aviso.setPreferredSize(new Dimension(520, 18));
         aviso.setMaximumSize(aviso.getPreferredSize());
         teclado.setAlignmentX(Component.CENTER_ALIGNMENT);
