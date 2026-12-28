@@ -141,7 +141,7 @@ public class PanelPerfil extends PanelBase {
                 formularioEdicion.add(new JLabel("Apellidos"));
                 formularioEdicion.add(apellidosEdicion);
 
-                String[] opcionesEdicion = {"Guardar cambios", "Cambiar contraseña", "Volver"};
+                String[] opcionesEdicion = {"Volver", "Guardar cambios", "Cambiar contraseña"};
 
                 while (true) {
 
@@ -152,7 +152,7 @@ public class PanelPerfil extends PanelBase {
                             JOptionPane.PLAIN_MESSAGE,
                             null, opcionesEdicion, opcionesEdicion[0]);
 
-                    if (opcionEdicion == 0) {
+                    if (opcionEdicion == 1) {
 
                         String usernameNuevo = usuarioEdicion.getText().trim();
                         String mailNuevo = correoEdicion.getText().trim();
@@ -214,7 +214,7 @@ public class PanelPerfil extends PanelBase {
                         continue;
                     }
 
-                    if (opcionEdicion != 1) {
+                    if (opcionEdicion != 2) {
                         return;
                     }
                     
@@ -307,8 +307,8 @@ public class PanelPerfil extends PanelBase {
             volver.addActionListener(e ->
                     ventana.mostrar(VentanaPrincipal.INICIO));
 
-            perfil.add(modificar);
             perfil.add(volver);
+            perfil.add(modificar);
 
             // Permitir desplazarse si la ventana es pequeña
 
@@ -468,7 +468,7 @@ public class PanelPerfil extends PanelBase {
                 formularioRecuperacion.add(new JLabel("Correo electrónico"));
                 formularioRecuperacion.add(correo);
 
-                String[] opciones = {"Enviar", "Volver al login"};
+                String[] opciones = {"Volver al login", "Enviar"};
 
                 while (true) {
 
@@ -483,7 +483,7 @@ public class PanelPerfil extends PanelBase {
                             opciones[0]
                     );
 
-                    if (opcion != 0) {
+                    if (opcion != 1) {
                         return;
                     }
 
@@ -555,7 +555,7 @@ public class PanelPerfil extends PanelBase {
                 formularioRegistro.add(new JLabel("Confirmar contraseña"));
                 formularioRegistro.add(confirmacion);
 
-                String[] opciones = {"Registrarse", "Volver al login"};
+                String[] opciones = {"Volver al login", "Registrarse"};
 
                 while (true) {
 
@@ -570,7 +570,7 @@ public class PanelPerfil extends PanelBase {
                             opciones[0]
                     );
 
-                    if (opcion != 0) {
+                    if (opcion != 1) {
                         return;
                     }
 

@@ -93,7 +93,7 @@ public class PanelGestionUsuarios extends PanelBase {
         contenido.add(new JScrollPane(tabla), BorderLayout.CENTER);
 
         JButton desactivar = new JButton("Desactivar");
-        acciones.add(desactivar, 0);
+        acciones.add(desactivar);
 
         desactivar.addActionListener(e -> {
 
