@@ -7,6 +7,7 @@ import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +26,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import eus.ehu.adsi.wordle.Sesion;
+import eus.ehu.adsi.wordle.gestores.GestorDiaria;
 
 // Funcionalidad 3
 public class PanelDiaria extends PanelBase {
@@ -37,6 +39,9 @@ public class PanelDiaria extends PanelBase {
     private String palabraSecreta;
     private int filaActual;
     private boolean partidaTerminada;
+    private final List<List<Integer>> coloresIntentos = new ArrayList<>();
+    private final JButton compartir = new JButton("Compartir resultado");
+    private boolean partidaGanada;
 
     public PanelDiaria(VentanaPrincipal ventana) {
         super(ventana, "Palabra diaria");
@@ -54,6 +59,9 @@ public class PanelDiaria extends PanelBase {
         aviso.setPreferredSize(new Dimension(320, 18));
         aviso.setMaximumSize(aviso.getPreferredSize());
         teclado.setMaximumSize(teclado.getPreferredSize());
+        compartir.setAlignmentX(Component.CENTER_ALIGNMENT);
+        Estilo.primario(compartir);
+        compartir.addActionListener(e -> compartirResultado());
 
         setFocusable(true);
         registrarTeclado();
@@ -139,6 +147,8 @@ public class PanelDiaria extends PanelBase {
         juego.add(Box.createRigidArea(new Dimension(0, 8)));
         juego.add(aviso);
         juego.add(Box.createRigidArea(new Dimension(0, 8)));
+        juego.add(compartir);
+        juego.add(Box.createRigidArea(new Dimension(0, 8)));
         juego.add(teclado);
         juego.add(Box.createVerticalGlue());
         // Compensa la altura de las pestañas para que el tablero quede a la altura del clásico
@@ -146,6 +156,8 @@ public class PanelDiaria extends PanelBase {
 
         filaActual = 0;
         partidaTerminada = false;
+        coloresIntentos.clear();
+        partidaGanada = false;
         intentoActual.setLength(0);
         aviso.setText(" ");
         aviso.setForeground(Estilo.TEXTO_SUAVE);
@@ -165,14 +177,23 @@ public class PanelDiaria extends PanelBase {
             String progreso = ventana.getWordle().obtenerResumen(id);
             if (!progreso.isEmpty()) {
                 for (String intento : progreso.split(",")) {
-                    pintarFila(intento, ventana.getWordle().jugarPartida(palabraSecreta, intento));
+                    Object resultadoRestaurar = ventana.getWordle()
+                            .jugarPartida(palabraSecreta, intento);
+                    pintarFila(intento, resultadoRestaurar);
+                    if (resultadoRestaurar instanceof Map) {
+                        Object coloresObj = ((Map<?, ?>) resultadoRestaurar).get("resumenIntentoColor");
+                        if (coloresObj instanceof List) {
+                            coloresIntentos.add((List<Integer>) coloresObj);
+                        }
+                    }
                 }
             }
 
             Object resultado = ventana.getWordle().comprobarDiaria(id);
             if (resultado != null) {
                 partidaTerminada = true;
-                if (Boolean.TRUE.equals(resultado)) {
+                partidaGanada = Boolean.TRUE.equals(resultado);
+                if (partidaGanada) {
                     aviso.setForeground(Estilo.VERDE_OSCURO);
                     aviso.setText("¡Enhorabuena! Has acertado la palabra");
                 } else {
@@ -181,6 +202,8 @@ public class PanelDiaria extends PanelBase {
                 }
             }
         }
+
+        actualizarCompartir();
 
         JButton pestanaJugar = crearPestana("Jugar");
         JButton pestanaHistorico = crearPestana("Histórico");
@@ -332,6 +355,9 @@ public class PanelDiaria extends PanelBase {
         }
 
         List<Integer> colores = (List<Integer>) resultado.get("resumenIntentoColor");
+        if (colores != null) {
+            coloresIntentos.add(colores);
+        }
         boolean ganado = Boolean.TRUE.equals(resultado.get("ganado"));
         Boolean ganada = ganado ? Boolean.TRUE
                 : (filaActual == tablero.getFilas() - 1 ? Boolean.FALSE : null);
@@ -353,6 +379,7 @@ public class PanelDiaria extends PanelBase {
 
         if (ganado) {
             partidaTerminada = true;
+            partidaGanada = true;
         } else {
             filaActual++;
             if (filaActual >= tablero.getFilas()) {
@@ -366,6 +393,21 @@ public class PanelDiaria extends PanelBase {
             aviso.setForeground(Estilo.TEXTO_SUAVE);
             aviso.setText("No coincide");
         }
+    }
+
+    // F7-01/F7-02: solo se comparte una partida terminada y con sesión iniciada
+    private void actualizarCompartir() {
+        compartir.setEnabled(partidaTerminada && Sesion.estaIdentificado());
+    }
+
+    private void compartirResultado() {
+        if (!partidaTerminada || !Sesion.estaIdentificado()) {
+            return;
+        }
+        String detalle = "Fecha: " + GestorDiaria.diaDeJuego.toString();
+        String resumen = CompartirResultado.generar("Diaria", partidaGanada,
+                coloresIntentos, detalle);
+        CompartirResultado.mostrar(this, resumen);
     }
 
     @SuppressWarnings("unchecked")
