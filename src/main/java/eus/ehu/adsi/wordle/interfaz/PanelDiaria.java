@@ -4,9 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
@@ -80,12 +78,7 @@ public class PanelDiaria extends PanelBase {
         aviso.setForeground(Estilo.TEXTO_SUAVE);
 
         if (!Sesion.estaIdentificado()) {
-            JPanel avisoLogin = new JPanel(new GridBagLayout());
-            JButton login = new JButton("Ir al login");
-            login.addActionListener(e -> ventana.mostrar(VentanaPrincipal.PERFIL));
-            anadirDebajo(avisoLogin, new JLabel("Acceso denegado: inicia sesión"));
-            anadirDebajo(avisoLogin, login);
-            contenido.add(avisoLogin);
+            mostrarAccesoDenegado();
         } else {
             try {
                 crearPestanas(Sesion.getIdUsuario());
@@ -96,6 +89,44 @@ public class PanelDiaria extends PanelBase {
 
         contenido.revalidate();
         contenido.repaint();
+    }
+
+    private void mostrarAccesoDenegado() {
+        JPanel tarjeta = new JPanel();
+        tarjeta.setLayout(new BoxLayout(tarjeta, BoxLayout.Y_AXIS));
+        tarjeta.setBackground(Estilo.TARJETA);
+        tarjeta.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(3, 3, 6, 6, Estilo.TINTA),
+                BorderFactory.createEmptyBorder(24, 32, 12, 32)));
+
+        JLabel titulo = new JLabel("Acceso denegado");
+        titulo.setFont(Estilo.negrita(20));
+        titulo.setForeground(Estilo.TINTA);
+        agregarTarjeta(tarjeta, titulo, 24);
+
+        JLabel subtitulo = new JLabel("Debes iniciar sesión para acceder a la palabra diaria");
+        subtitulo.setFont(Estilo.normal(13));
+        subtitulo.setForeground(Estilo.TEXTO_SUAVE);
+        agregarTarjeta(tarjeta, subtitulo, 18);
+
+        JButton login = new JButton("IR A LOGIN");
+        login.setFont(Estilo.negrita(16));
+        login.addActionListener(e -> ventana.mostrar(VentanaPrincipal.PERFIL));
+        agregarTarjeta(tarjeta, login, 44);
+
+        JPanel centrado = new JPanel(new GridBagLayout());
+        centrado.setOpaque(false);
+        centrado.add(tarjeta);
+        contenido.add(centrado, BorderLayout.CENTER);
+    }
+
+    private void agregarTarjeta(JPanel tarjeta, JComponent pieza, int alto) {
+        Dimension tamano = new Dimension(720, alto);
+        pieza.setPreferredSize(tamano);
+        pieza.setMaximumSize(tamano);
+        pieza.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tarjeta.add(pieza);
+        tarjeta.add(Box.createVerticalStrut(12));
     }
 
     private void crearPestanas(int id) throws SQLException {
@@ -187,14 +218,6 @@ public class PanelDiaria extends PanelBase {
         zona.add(vista, BorderLayout.CENTER);
         zona.revalidate();
         zona.repaint();
-    }
-
-    // Coloca cada componente debajo del anterior, centrado
-    private void anadirDebajo(JPanel panel, java.awt.Component componente) {
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0; // siempre en la misma columna
-        c.insets = new Insets(6, 0, 6, 0); // espacio arriba y abajo
-        panel.add(componente, c);
     }
 
     private void registrarTeclado() {
