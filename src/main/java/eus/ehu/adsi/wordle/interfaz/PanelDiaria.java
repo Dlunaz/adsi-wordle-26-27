@@ -153,6 +153,9 @@ public class PanelDiaria extends PanelBase {
         teclado.reiniciar();
 
         palabraSecreta = ventana.getWordle().obtenerPalabraDiaria();
+        if (palabraSecreta != null) {
+            System.out.println("[DEBUG] Palabra secreta (DIARIA): " + palabraSecreta);
+        }
         if (palabraSecreta == null) {
             partidaTerminada = true;
             aviso.setForeground(Estilo.ROJO);

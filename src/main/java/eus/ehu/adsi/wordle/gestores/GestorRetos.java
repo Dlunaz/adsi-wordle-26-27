@@ -227,6 +227,7 @@ public class GestorRetos {
                     throw new IllegalStateException("El reto ya no está disponible");
                 }
                 secreta = CifradorPalabra.descifrar(rs.getString("palabra_cifrada"));
+                System.out.println("[DEBUG] Palabra secreta (RETO): " + secreta);
                 resumen = rs.getString("resumenIntentos");
                 maximo = rs.getInt("numIntentosMax");
             }
@@ -267,6 +268,7 @@ public class GestorRetos {
                     throw new IllegalStateException("El reto ya no está disponible");
                 }
                 String secreta = CifradorPalabra.descifrar(rs.getString("palabra_cifrada"));
+                System.out.println("[DEBUG] Palabra secreta (RETO): " + secreta);
                 String resumen = rs.getString("resumenIntentos");
                 boolean terminada = rs.getString("estado").equals(FINALIZADO);
 

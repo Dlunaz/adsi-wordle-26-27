@@ -219,6 +219,9 @@ public class PanelExtra extends PanelBase {
         if (CONTRARRELOJ.equals(modoActual)) {
             tiempoRestante = TIEMPO_INICIAL;
             palabraSecreta = ventana.getWordle().obtenerPalabra();
+            if (palabraSecreta != null) {
+                System.out.println("[DEBUG] Palabra secreta (CONTRARRELOJ): " + palabraSecreta);
+            }
             if (palabraSecreta == null) {
                 partidaTerminada = true;
                 aviso.setForeground(Estilo.ROJO);
@@ -230,6 +233,9 @@ public class PanelExtra extends PanelBase {
             }
         } else if (SIETE_LETRAS.equals(modoActual)) {
             palabraSecreta = ventana.getWordle().obtenerPalabra7letras();
+            if (palabraSecreta != null) {
+                System.out.println("[DEBUG] Palabra secreta (7 LETRAS): " + palabraSecreta);
+            }
             if (palabraSecreta == null) {
                 partidaTerminada = true;
                 aviso.setForeground(Estilo.ROJO);
@@ -241,6 +247,9 @@ public class PanelExtra extends PanelBase {
         } else {
             racha = 0;
             palabraSecreta = ventana.getWordle().obtenerPalabra();
+            if (palabraSecreta != null) {
+                System.out.println("[DEBUG] Palabra secreta (INFINITO): " + palabraSecreta);
+            }
             if (palabraSecreta == null) {
                 partidaTerminada = true;
                 aviso.setForeground(Estilo.ROJO);
@@ -457,6 +466,9 @@ public class PanelExtra extends PanelBase {
             racha++;
             filaActual = 0;
             String nueva = ventana.getWordle().obtenerPalabra();
+            if (nueva != null) {
+                System.out.println("[DEBUG] Palabra secreta (INFINITO): " + nueva);
+            }
             if (nueva == null) {
                 partidaTerminada = true;
                 aviso.setForeground(Estilo.ROJO);
