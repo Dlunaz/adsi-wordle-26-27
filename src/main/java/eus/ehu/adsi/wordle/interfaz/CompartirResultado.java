@@ -1,26 +1,23 @@
 package eus.ehu.adsi.wordle.interfaz;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 
 // Genera el resumen compartible de una partida terminada y lo copia al portapapeles
@@ -29,6 +26,12 @@ public final class CompartirResultado {
     private static final String VERDE = "\uD83D\uDFE9";
     private static final String AMARILLO = "\uD83D\uDFE8";
     private static final String GRIS = "\u2B1B";
+    private static final int CUADRADO_VERDE = 0x1F7E9;
+    private static final int CUADRADO_AMARILLO = 0x1F7E8;
+    private static final int CUADRADO_GRIS = 0x2B1B;
+    private static final Color COLOR_VERDE = Estilo.VERDE;
+    private static final Color COLOR_AMARILLO = new Color(0xFFD63D);
+    private static final Color COLOR_GRIS = new Color(0x535B5B);
 
     private CompartirResultado() {
     }
@@ -89,20 +92,31 @@ public final class CompartirResultado {
         titulo.setForeground(Estilo.TINTA);
         raiz.add(titulo, BorderLayout.NORTH);
 
-        JTextArea area = new JTextArea(resumen);
-        area.setEditable(false);
-        area.setFocusable(false);
-        area.setFont(fuenteEmoji(14));
-        area.setBackground(Estilo.CAMPO);
-        area.setForeground(Estilo.TINTA);
-        area.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        int lineas = Math.min(14, resumen.split("\n", -1).length + 1);
-        area.setRows(lineas);
-        area.setColumns(32);
+        JPanel vista = new JPanel();
+        vista.setLayout(new BoxLayout(vista, BoxLayout.Y_AXIS));
+        vista.setBackground(Estilo.CAMPO);
+        vista.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        JScrollPane scroll = new JScrollPane(area);
+        String[] lineas = resumen.split("\n", -1);
+        int alto = 24;
+        for (String linea : lineas) {
+            if (esFilaCuadrados(linea)) {
+                vista.add(filaCuadrados(linea));
+                alto += 28;
+            } else {
+                JLabel etiqueta = new JLabel(linea);
+                etiqueta.setFont(Estilo.normal(14));
+                etiqueta.setForeground(Estilo.TINTA);
+                etiqueta.setAlignmentX(Component.LEFT_ALIGNMENT);
+                vista.add(etiqueta);
+                alto += 22;
+            }
+        }
+
+        JScrollPane scroll = new JScrollPane(vista);
         scroll.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 2));
-        scroll.setPreferredSize(new Dimension(380, Math.min(280, 26 + lineas * 20)));
+        scroll.getViewport().setBackground(Estilo.CAMPO);
+        scroll.setPreferredSize(new Dimension(400, Math.min(300, alto)));
         raiz.add(scroll, BorderLayout.CENTER);
 
         JPanel pie = new JPanel(new BorderLayout(0, 10));
@@ -136,22 +150,41 @@ public final class CompartirResultado {
         dialogo.setVisible(true);
     }
 
-    // Consolas no tiene glifos de emoji; buscamos una fuente que sí los muestre
-    private static Font fuenteEmoji(int tamano) {
-        String[] preferidas = {
-                "Segoe UI Emoji", "Segoe UI Symbol", "Apple Color Emoji",
-                "Noto Color Emoji", Font.DIALOG
-        };
-        Set<String> disponibles = new HashSet<>(Arrays.asList(
-                GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
-        for (String nombre : preferidas) {
-            if (disponibles.contains(nombre)) {
-                Font fuente = new Font(nombre, Font.PLAIN, tamano);
-                if (fuente.canDisplayUpTo("\uD83D\uDFE9\uD83D\uDFE8\u2B1B") == -1) {
-                    return fuente;
-                }
-            }
+    private static boolean esFilaCuadrados(String linea) {
+        if (linea.isEmpty()) {
+            return false;
         }
-        return Estilo.normal(tamano);
+        for (int i = 0; i < linea.length(); ) {
+            int punto = linea.codePointAt(i);
+            if (punto != CUADRADO_VERDE && punto != CUADRADO_AMARILLO && punto != CUADRADO_GRIS) {
+                return false;
+            }
+            i += Character.charCount(punto);
+        }
+        return true;
+    }
+
+    private static JComponent filaCuadrados(String linea) {
+        JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
+        fila.setOpaque(false);
+        fila.setAlignmentX(Component.LEFT_ALIGNMENT);
+        for (int i = 0; i < linea.length(); ) {
+            int punto = linea.codePointAt(i);
+            Color color = punto == CUADRADO_VERDE ? COLOR_VERDE
+                    : (punto == CUADRADO_AMARILLO ? COLOR_AMARILLO : COLOR_GRIS);
+            JLabel cuadrado = new JLabel();
+            cuadrado.setOpaque(true);
+            cuadrado.setBackground(color);
+            cuadrado.setPreferredSize(new Dimension(22, 22));
+            cuadrado.setBorder(BorderFactory.createLineBorder(Estilo.TINTA, 1));
+            fila.add(cuadrado);
+            i += Character.charCount(punto);
+        }
+        JPanel contenedor = new JPanel(new BorderLayout());
+        contenedor.setOpaque(false);
+        contenedor.setAlignmentX(Component.LEFT_ALIGNMENT);
+        contenedor.add(fila, BorderLayout.WEST);
+        contenedor.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        return contenedor;
     }
 }
