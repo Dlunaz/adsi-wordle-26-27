@@ -73,6 +73,7 @@ public class PanelExtra extends PanelBase {
 
         setFocusable(true);
         compartir.setFont(Estilo.negrita(12));
+        compartir.setAlignmentX(Component.CENTER_ALIGNMENT);
         compartir.setPreferredSize(new Dimension(160, 30));
         compartir.setFocusPainted(false);
         compartir.setFocusable(false);
@@ -219,7 +220,6 @@ public class PanelExtra extends PanelBase {
         barraInfo.setOpaque(false);
         barraInfo.add(info);
         barraInfo.add(nuevaPartida);
-        barraInfo.add(compartir);
 
         filaActual = 0;
         partidaTerminada = false;
@@ -286,6 +286,8 @@ public class PanelExtra extends PanelBase {
         juego.add(tablero);
         juego.add(Box.createRigidArea(new Dimension(0, 8)));
         juego.add(aviso);
+        juego.add(Box.createRigidArea(new Dimension(0, 8)));
+        juego.add(compartir);
         juego.add(Box.createRigidArea(new Dimension(0, 8)));
         juego.add(teclado);
         juego.add(Box.createVerticalGlue());
