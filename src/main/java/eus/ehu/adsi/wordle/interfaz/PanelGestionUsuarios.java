@@ -23,6 +23,7 @@ public class PanelGestionUsuarios extends PanelBase {
         contenido.setLayout(new BorderLayout(0, 15));
 
         JButton volver = new JButton("Volver");
+        Estilo.secundario(volver);
         volver.addActionListener(e ->
                 ventana.mostrar(VentanaPrincipal.INICIO));
 

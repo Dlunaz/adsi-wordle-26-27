@@ -515,9 +515,7 @@ public class PanelRetos extends PanelBase {
 
     private JButton crearVolver(String texto, Runnable accion) {
         JButton volver = new JButton("< " + texto);
-        volver.setHorizontalAlignment(SwingConstants.LEFT);
-        volver.setBorderPainted(false);
-        volver.setContentAreaFilled(false);
+        Estilo.secundario(volver);
         volver.addActionListener(e -> accion.run());
         return volver;
     }

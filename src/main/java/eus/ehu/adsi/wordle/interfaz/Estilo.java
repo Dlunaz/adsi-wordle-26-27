@@ -3,6 +3,7 @@ package eus.ehu.adsi.wordle.interfaz;
 import java.awt.Color;
 import java.awt.Font;
 
+import javax.swing.AbstractButton;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.FlatLightLaf;
@@ -43,6 +44,17 @@ public class Estilo {
         UIManager.put("Component.arc", 0);
         UIManager.put("Button.arc", 0);
         UIManager.put("TextComponent.arc", 0);
+    }
+
+    // Boton secundario: mismo aspecto que una pestana sin seleccionar
+    public static void secundario(AbstractButton boton) {
+        boton.setBackground(CAMPO);
+        boton.setForeground(TINTA);
+        boton.setFont(normal(14));
+        boton.setFocusPainted(false);
+        boton.putClientProperty("FlatLaf.style",
+                "background: #F1F0E8; focusedBackground: #F1F0E8; "
+                        + "hoverBackground: #E3E2DA; pressedBackground: #D6D5CD; foreground: #272C2B");
     }
 
     // Si Consolas no está instalada, Java usa otra fuente en su lugar
