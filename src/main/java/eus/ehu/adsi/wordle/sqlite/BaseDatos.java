@@ -117,6 +117,29 @@ public class BaseDatos {
                     contraseña   TEXT    NOT NULL
                 )""");
 
+            // Usuarios de prueba para el CU Identificarse
+            // TODO: eliminar cuando finalicen las pruebas
+            st.execute("""
+                INSERT OR IGNORE INTO Usuario
+                    (nombreusuario, mail, contraseña, admin,
+                    activo, debeCambiarContraseña)
+                VALUES
+                    ('prueba_usuario', 'usuario@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    0, 1, 0),
+
+                    ('prueba_admin', 'admin@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    1, 1, 0),
+
+                    ('prueba_inactivo', 'inactivo@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    0, 0, 0),
+
+                    ('prueba_temporal', 'temporal@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    0, 1, 1)
+                """);
             cargarPalabras(con);
         }
     }

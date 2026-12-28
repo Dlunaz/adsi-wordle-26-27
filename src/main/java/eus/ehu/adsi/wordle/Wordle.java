@@ -10,6 +10,10 @@ import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
+import eus.ehu.adsi.wordle.gestores.GestorUsuarios;
+
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
 // TODO: plantearse alinear el retorno de rankings/estadísticas con el JSON del documento de comunicación
 // ({codigo, ...}), usar claves cerradas para "orden" y, si se adopta JSON, DTO/records con Gson en vez de List<Map>.
@@ -24,6 +28,7 @@ public class Wordle {
     // Arranque de la aplicación
     public static void main(String[] args) throws SQLException {
         // Inicializa la base de datos
+// System.setProperty("wordle.correoPruebas", "true"); // Línea clave para la simulación de envío de correos en pruebas.
         BaseDatos.inicializar();
         // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
         // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
@@ -115,40 +120,171 @@ public class Wordle {
     }
 
     public int identificar(String username, String pwd) {
-        return 0;
+
+        Sesion.cerrar();
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        JsonObject datosLogin =
+                gestor.obtenerDatosIdentificacion(username, pwd);
+
+        int codigo = datosLogin.get("codigo").getAsInt();
+
+        if (codigo == 1 || codigo == 2) {
+
+            Sesion.iniciar(
+                    datosLogin.get("idUsuario").getAsInt(),
+                    username,
+                    datosLogin.get("admin").getAsBoolean()
+            );
+
+        } else if (codigo == 3) {
+
+            Sesion.prepararCambio(
+                    datosLogin.get("idUsuario").getAsInt()
+            );
+        }
+
+        return codigo;
     }
 
     public int recordarContrasena(String mail) {
-        return 0;
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        JsonObject resultado = gestor.recordarContrasena(mail);
+
+        System.out.println("Resultado de recuperación: " + resultado);
+
+        if (resultado.get("errorTecnico").getAsBoolean()) {
+            return 0;
+        }
+
+        return 1;
     }
 
     public int registrarUsuario(String username, String mail, String nombre, String apellidos, String pwd) {
-        return 0;
+
+        if (Sesion.estaIdentificado()) {
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        JsonObject resultado = gestor.registrarUsuario(
+                username, mail, nombre, apellidos, pwd);
+
+        int codigo = resultado.get("codigo").getAsInt();
+
+        if (codigo == 1) {
+
+            Sesion.iniciar(
+                    resultado.get("id").getAsInt(),
+                    username.trim(),
+                    false
+            );
+        }
+
+        return codigo;
     }
 
     public int cambiarContrasenaTemporal(int idUsuario, String pwdNueva) {
-        return 0;
+
+        Integer pendiente = Sesion.getIdCambioPendiente();
+
+        if (pendiente == null || pendiente != idUsuario) {
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        int codigo = gestor.cambiarContrasenaTemporal(idUsuario, pwdNueva);
+
+        if (codigo == 1) {
+            Sesion.cerrar();
+        }
+
+        return codigo;
     }
 
-    public Object obtenerPerfil(int idUsuario) {
-        return null;
+    public JsonObject obtenerPerfil(int idUsuario) {
+
+        // Comprobar que el usuario está consultando su propio perfil
+
+        if (!Sesion.estaIdentificado()
+                || Sesion.getIdUsuario() != idUsuario) {
+
+            JsonObject resultado = new JsonObject();
+            resultado.addProperty("codigo", 0);
+            return resultado;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        return gestor.obtenerPerfil(idUsuario);
     }
 
     public int cambiarContrasena(int idUsuario, String pwdActual, String pwdNueva) {
-        return 0;
+
+        if (!Sesion.estaIdentificado()
+                || Sesion.getIdUsuario() != idUsuario) {
+
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        return gestor.cambiarContrasena(idUsuario, pwdActual, pwdNueva);
     }
 
-    public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre,
-            String apellidos) {
-        return 0;
+    public int modificarDatosPersonales(int idUsuario, String username, String mail, String nombre, String apellidos) {
+
+        if (!Sesion.estaIdentificado()
+                || Sesion.getIdUsuario() != idUsuario) {
+
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        int codigo = gestor.modificarDatosPersonales(
+                idUsuario, username, mail, nombre, apellidos);
+
+        if (codigo == 1) {
+
+            // Actualizar el nombre de usuario sin cambiar el id ni el rol
+
+            Sesion.iniciar(idUsuario, username.trim(), Sesion.esAdmin());
+        }
+
+        return codigo;
     }
 
-    public Object obtenerUsuarios() {
-        return null;
-    }
+    public JsonObject obtenerUsuarios() {
 
-    public int desactivarUsuario(int idObjetivo) {
-        return 0;
+            if (!Sesion.estaIdentificado() || !Sesion.esAdmin()) {
+
+                JsonObject resultado = new JsonObject();
+                resultado.addProperty("codigo", 0);
+                resultado.add("usuarios", new JsonArray());
+
+                return resultado;
+            }
+
+            GestorUsuarios gestor = new GestorUsuarios();
+
+            return gestor.obtenerUsuarios();
+        }
+
+        public int desactivarUsuario(int idObjetivo) {
+
+        if (!Sesion.estaIdentificado() || !Sesion.esAdmin()) {
+            return 0;
+        }
+
+        GestorUsuarios gestor = new GestorUsuarios();
+
+        return gestor.desactivarUsuario(idObjetivo);
     }
 
     public void crearReto(int idCreador, String destinatario, String palabra, int nMaxIntentos,
