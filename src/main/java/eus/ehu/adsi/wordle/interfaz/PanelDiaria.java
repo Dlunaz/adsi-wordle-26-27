@@ -182,12 +182,20 @@ public class PanelDiaria extends PanelBase {
 
         JButton pestanaJugar = crearPestana("Jugar");
         JButton pestanaHistorico = crearPestana("Histórico");
-        JPanel pestanas = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        JPanel botonesPestanas = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        botonesPestanas.setOpaque(false);
+        botonesPestanas.add(pestanaJugar);
+        botonesPestanas.add(pestanaHistorico);
+
+        // Línea que separa las pestañas del contenido, sin dibujarse debajo de los botones
+        JPanel linea = new JPanel();
+        linea.setOpaque(false);
+        linea.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, Estilo.TINTA));
+
+        JPanel pestanas = new JPanel(new BorderLayout());
         pestanas.setOpaque(false);
-        // Línea que separa las pestañas del contenido, como si fueran pantallas distintas
-        pestanas.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, Estilo.TINTA));
-        pestanas.add(pestanaJugar);
-        pestanas.add(pestanaHistorico);
+        pestanas.add(botonesPestanas, BorderLayout.WEST);
+        pestanas.add(linea, BorderLayout.CENTER);
 
         var partidas = ventana.getWordle().datosEstadisticasDiarias(id);
         JPanel historico = new PanelHistorico(partidas,
