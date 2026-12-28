@@ -6,6 +6,8 @@ import java.awt.Container;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.Locale;
 
 import javax.swing.AbstractAction;
@@ -111,8 +113,13 @@ public class Estilo {
             if (componente instanceof JDialog) {
                 JDialog dialogo = (JDialog) componente;
                 quitarBotonPorDefecto(dialogo);
-                // Por si el dialogo vuelve a marcar un boton por defecto al hacerse visible
-                SwingUtilities.invokeLater(() -> quitarBotonPorDefecto(dialogo));
+                // Al abrirse, JOptionPane vuelve a marcar el primer boton como predeterminado
+                dialogo.addWindowListener(new WindowAdapter() {
+                    @Override
+                    public void windowOpened(WindowEvent e) {
+                        SwingUtilities.invokeLater(() -> quitarBotonPorDefecto(dialogo));
+                    }
+                });
             }
         }
     }
