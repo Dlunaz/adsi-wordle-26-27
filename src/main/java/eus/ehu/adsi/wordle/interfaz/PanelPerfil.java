@@ -360,12 +360,6 @@ public class PanelPerfil extends PanelBase {
             Estilo.secundario(recordar);
             Estilo.secundario(registrar);
 
-            JPanel botonesLogin = new JPanel(new GridLayout(3, 1, 0, 10));
-            botonesLogin.setOpaque(false);
-            botonesLogin.add(entrar);
-            botonesLogin.add(recordar);
-            botonesLogin.add(registrar);
-
             JLabel mensaje = new JLabel(" ");
             mensaje.setForeground(Estilo.ROJO);
 
@@ -374,7 +368,9 @@ public class PanelPerfil extends PanelBase {
             formulario.add(usuario);
             formulario.add(new JLabel("Contraseña"));
             formulario.add(contrasena);
-            formulario.add(botonesLogin);
+            formulario.add(entrar);
+            formulario.add(recordar);
+            formulario.add(registrar);
             formulario.add(mensaje);
 
             usuario.addActionListener(e -> entrar.doClick());
