@@ -111,6 +111,8 @@ public class PanelDiaria extends PanelBase {
         juego.add(Box.createRigidArea(new Dimension(0, 8)));
         juego.add(teclado);
         juego.add(Box.createVerticalGlue());
+        // Compensa la altura de las pestañas para que el tablero quede a la altura del clásico
+        juego.add(Box.createRigidArea(new Dimension(0, 36)));
 
         filaActual = 0;
         partidaTerminada = false;
