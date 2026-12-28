@@ -59,13 +59,13 @@ public class Estilo {
 
     // Boton de accion destructiva, como cerrar sesion
     public static void peligro(AbstractButton boton) {
-        boton.setBackground(ROJO);
+        boton.setBackground(new Color(0xED5C61));
         boton.setForeground(TARJETA);
         boton.setFont(normal(14));
         boton.setFocusPainted(false);
         boton.putClientProperty("FlatLaf.style",
-                "background: #E5484D; focusedBackground: #E5484D; "
-                        + "hoverBackground: #D23E43; pressedBackground: #B93439; foreground: #FFFEF9");
+                "background: #ED5C61; focusedBackground: #ED5C61; "
+                        + "hoverBackground: #E04E54; pressedBackground: #D0454B; foreground: #FFFEF9");
     }
 
     // Boton secundario: mismo aspecto que una pestana sin seleccionar
