@@ -307,9 +307,7 @@ public class PanelPerfil extends PanelBase {
                 ventana.mostrar(VentanaPrincipal.PERFIL);
             });
 
-            Estilo.secundario(modificar);
             Estilo.secundario(volver);
-            Estilo.secundario(cerrarSesion);
 
             JPanel botonesPerfil = new JPanel(new GridLayout(1, 3, 12, 0));
             botonesPerfil.setOpaque(false);
@@ -356,10 +354,6 @@ public class PanelPerfil extends PanelBase {
             JButton entrar = new JButton("Entrar");
             JButton recordar = new JButton("He olvidado mi contraseña");
             JButton registrar = new JButton("Registrarse");
-
-            Estilo.secundario(entrar);
-            Estilo.secundario(recordar);
-            Estilo.secundario(registrar);
 
             JPanel botonesLogin = new JPanel(new GridLayout(1, 3, 10, 0));
             botonesLogin.setOpaque(false);
@@ -683,9 +677,15 @@ public class PanelPerfil extends PanelBase {
         mostrarOpciones(mensaje, "Wordle", JOptionPane.INFORMATION_MESSAGE, "Aceptar");
     }
 
+    // Solo los botones de volver van en gris; el resto siguen en verde
     private void estilizarBotones(Component componente) {
         if (componente instanceof JButton) {
-            Estilo.secundario((JButton) componente);
+            JButton boton = (JButton) componente;
+            if (boton.getText() != null && boton.getText().startsWith("Volver")) {
+                Estilo.secundario(boton);
+            } else {
+                Estilo.primario(boton);
+            }
         }
         if (componente instanceof Container) {
             for (Component hijo : ((Container) componente).getComponents()) {

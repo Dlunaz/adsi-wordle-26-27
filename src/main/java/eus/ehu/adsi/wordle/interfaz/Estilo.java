@@ -46,6 +46,17 @@ public class Estilo {
         UIManager.put("TextComponent.arc", 0);
     }
 
+    // Boton principal: mismo aspecto verde que los botones normales
+    public static void primario(AbstractButton boton) {
+        boton.setBackground(VERDE);
+        boton.setForeground(TINTA);
+        boton.setFont(normal(14));
+        boton.setFocusPainted(false);
+        boton.putClientProperty("FlatLaf.style",
+                "background: #26CF78; focusedBackground: #26CF78; "
+                        + "hoverBackground: #20BC6C; pressedBackground: #0B7A4B; foreground: #272C2B");
+    }
+
     // Boton secundario: mismo aspecto que una pestana sin seleccionar
     public static void secundario(AbstractButton boton) {
         boton.setBackground(CAMPO);
