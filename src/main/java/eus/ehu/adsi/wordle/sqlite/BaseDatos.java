@@ -118,6 +118,15 @@ public class BaseDatos {
                 )""");
             
             st.execute("""
+                INSERT OR IGNORE INTO ModoJuego (tipo, longitudPalabra, numIntentosMax) VALUES
+                    ('Clasico', 5, 6),
+                    ('DIARIA', 5, 6),
+                    ('Contrarreloj', 5, 6),
+                    ('7 Letras', 7, 7),
+                    ('Infinito', 5, 6)
+                """);
+
+            st.execute("""
                 INSERT OR IGNORE INTO Logro (nombre, descripcion) VALUES
                     ('Primera Victoria', 'Gana tu primera partida'),
                     ('Racha de Fuego', 'Consigue una racha de 10 victorias'),
