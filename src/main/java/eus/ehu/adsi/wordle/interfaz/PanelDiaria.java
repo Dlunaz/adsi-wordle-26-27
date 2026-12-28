@@ -184,6 +184,8 @@ public class PanelDiaria extends PanelBase {
         JButton pestanaHistorico = crearPestana("Histórico");
         JPanel pestanas = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         pestanas.setOpaque(false);
+        // Línea que separa las pestañas del contenido, como si fueran pantallas distintas
+        pestanas.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, Estilo.TINTA));
         pestanas.add(pestanaJugar);
         pestanas.add(pestanaHistorico);
 
