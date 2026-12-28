@@ -2,7 +2,7 @@
 \documentclass[a4paper,11pt]{article}
 
 % --- Metadatos del proyecto --------------------------------------------------
-\newcommand{\projectname}{Modelo de Dominio}
+\newcommand{\projectname}{Memoria final del proyecto Wordle}
 \newcommand{\projectcourse}{ADSI 2026-27}
 \newcommand{\projectauthors}{Los 7}
 \newcommand{\projectdate}{\today}
@@ -385,7 +385,7 @@
         \rule{0.9\textwidth}{0.4pt}\\[0.4cm]
 
         {\large\textbf{Curso 2026-2027}}\\[0.2cm]
-{\large\textbf{Versión 3 (2026-11-29)}}
+{\large\textbf{Memoria Final (2027-01-XX)}}
     \end{center}
 
     % =========================================================
@@ -462,6 +462,13 @@
   \item Descripción del diagrama de comunicación.
 \end{itemize}
 
+\par\vspace{0.5cm}
+\noindent\textbf{Versión 4 - final (2027-01-XX)}
+
+\begin{itemize}
+  \item TODO: Introducción
+\end{itemize}
+
 % ------------------------- INDICES ------------------------------------------
 
 \newpage
@@ -483,18 +490,11 @@
 \section{Introducción}
 \label{sec:introduccion}
 
+FALTA POR HACERLA\\
+
 Este documento recoge la documentación formal de los casos de uso extendidos del proyecto \textbf{Wordle}, desarrollada en el marco de la asignatura Análisis y Diseño de Sistemas de Información (ADSI).\\
 
 Cada caso de uso analizado a lo largo del documento incluye su correspondiente descripción detallada, la identificación de los actores participantes, las precondiciones y poscondiciones asociadas, los requisitos no funcionales específicos, la especificación de los flujos de eventos y un prototipo inicial de la interfaz gráfica correspondiente.\\
-
-A continuación, en la Ilustración~\ref{fig:diagrama_general}, se presenta el \textbf{diagrama general de casos de uso} del sistema, junto con la \textbf{jerarquía de actores}.\\
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{DiagramaGeneral-Final-Los7.drawio (5).png}
-    \caption{Diagrama general de casos de uso del sistema WORDLE.}
-    \label{fig:diagrama_general}
-\end{figure}
 
 A modo de síntesis, las siete funcionalidades descritas en este documento y sus correspondientes responsables son los siguientes:\\
 
@@ -538,7 +538,25 @@ A modo de síntesis, las siete funcionalidades descritas en este documento y sus
 % FUNCIONALIDAD 1
 % ===========================================================================
 \clearpage
-\section{Casos de Uso}
+\section{Diagramas de casos de uso y casos de uso extendidos}
+\label{sec:casos-uso}
+
+\subsection*{Diagrama general de casos de uso}
+\phantomsection
+\addcontentsline{toc}{subsection}{Diagrama general de casos de uso}
+
+En la siguiente ilustración se presenta el diagrama general
+de casos de uso del sistema, junto con la jerarquía de actores.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{DiagramaGeneral-Final-Los7.drawio (5).png}
+    \caption{Diagrama general de casos de uso del sistema WORDLE.}
+    \label{fig:diagrama_general}
+\end{figure}
+
+\clearpage
+
 \funcionalidad{1}
 \newcommand{\cduGraficoFuncUno}{%
   \includegraphics[
@@ -1663,14 +1681,167 @@ Relaciona los usuarios con los logros que consiguen durante el juego. Un usuario
 
 Esta relación tiene asociada \texttt{fechaObtencion}, que almacena la fecha en la que el usuario consiguió el logro. Se trata de un dato propio de la relación entre el usuario y el logro, ya que indica cuándo lo obtuvo ese usuario.
 
-
-
-% =========================================================================
-% 4. PLAN DE PRUEBAS
-% =========================================================================
+% ===========================================================================
+% 4. DIAGRAMA DE CLASES Y ESQUEMA DE LA BASE DE DATOS
+% ===========================================================================
 
 \clearpage
-\section{Plan de pruebas}
+\section{Diagrama de clases y esquema de la base de datos}
+\label{sec:clases-bd}
+
+\subsection{Diagrama de clases}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{DiagramaClases.drawio.png}}
+    \caption{Diagrama de clases del sistema Wordle.}
+    \label{fig:diagrama-clases}
+\end{figure}
+
+\subsubsection{Descripción del diagrama de clases}
+
+% TODO: actualizar y explicar el diagrama de clases
+% de acuerdo con la implementación final.
+
+\clearpage
+
+\subsection{Esquema de la base de datos}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Diagrama BD.drawio.png}}
+    \caption{Esquema de la base de datos del sistema Wordle.}
+    \label{fig:diagrama-bd}
+\end{figure}
+
+\subsubsection{Descripción del esquema de la base de datos}
+
+% TODO: explicar las tablas, sus atributos,
+% claves primarias, claves ajenas y restricciones.
+
+
+% ===========================================================================
+% 5. DIAGRAMAS DE COMUNICACIÓN
+% ===========================================================================
+
+\clearpage
+\section{Diagramas de comunicación}
+\label{sec:diagramas-comunicacion}
+
+% TODO: breve introducción a los diagramas de comunicación.
+
+\subsection{Funcionalidad 1: Identificación y perfil}
+
+\subsubsection{CU Identificarse}
+
+% TODO: diagrama actualizado y explicación.
+
+\subsubsection{CU Recordar contraseña}
+
+% TODO: diagrama actualizado y explicación.
+
+\subsubsection{CU Registrarse}
+
+% TODO: diagrama actualizado y explicación.
+
+\subsubsection{CU Consultar perfil y estadísticas personales}
+
+% TODO: diagrama actualizado y explicación.
+
+\subsubsection{CU Modificar datos personales (contraseña)}
+
+% TODO: diagrama actualizado y explicación.
+
+\subsubsection{CU Modificar datos personales (otros datos)}
+
+% TODO: diagrama actualizado y explicación.
+
+\subsubsection{CU Desactivar usuarios}
+
+% TODO: diagrama actualizado y explicación.
+
+
+\subsection{Funcionalidad 2: Modos de juego}
+
+% TODO: responsable de la funcionalidad 2.
+
+
+\subsection{Funcionalidad 3: Palabra diaria}
+
+% TODO: responsable de la funcionalidad 3.
+
+
+\subsection{Funcionalidad 4: Retos entre usuarios}
+
+% TODO: responsable de la funcionalidad 4.
+
+
+\subsection{Funcionalidad 5: Visualización de rankings y estadísticas}
+
+% TODO: responsable de la funcionalidad 5.
+
+
+\subsection{Funcionalidad 6: Logros}
+
+% TODO: responsable de la funcionalidad 6.
+
+
+\subsection{Funcionalidad 7: Compartir resultados}
+
+% TODO: responsable de la funcionalidad 7.
+
+% ===========================================================================
+% 6. DIAGRAMAS DE SECUENCIA
+% ===========================================================================
+
+\clearpage
+\section{Diagramas de secuencia}
+\label{sec:diagramas-secuencia}
+
+% TODO: breve introducción a los diagramas de secuencia.
+
+\subsection{Funcionalidad 1: Identificación y perfil}
+
+% TODO: incorporar los diagramas de secuencia
+% correspondientes a la funcionalidad 1.
+
+
+\subsection{Funcionalidad 2: Modos de juego}
+
+% TODO: responsable de la funcionalidad 2.
+
+
+\subsection{Funcionalidad 3: Palabra diaria}
+
+% TODO: responsable de la funcionalidad 3.
+
+
+\subsection{Funcionalidad 4: Retos entre usuarios}
+
+% TODO: responsable de la funcionalidad 4.
+
+
+\subsection{Funcionalidad 5: Visualización de rankings y estadísticas}
+
+% TODO: responsable de la funcionalidad 5.
+
+
+\subsection{Funcionalidad 6: Logros}
+
+% TODO: responsable de la funcionalidad 6.
+
+
+\subsection{Funcionalidad 7: Compartir resultados}
+
+% TODO: responsable de la funcionalidad 7.
+
+% ===========================================================================
+% 7. PLANES DE PRUEBAS
+% ===========================================================================
+
+\clearpage
+\section{Planes de pruebas}
+\label{sec:plan-pruebas}
 
 En este apartado se recoge el plan de pruebas diseñado para comprobar
 el correcto funcionamiento de las distintas funcionalidades del sistema
@@ -1697,13 +1868,13 @@ obtenido.
 \hline
 \textbf{ID} & \textbf{Descripción} &
 \textbf{Resultado esperado} & \textbf{Resultado obtenido} &
-\textbf{Observaciones} \\
+\textbf{Observ.} \\
 \hline
 \endfirsthead
 \hline
 \textbf{ID} & \textbf{Descripción} &
 \textbf{Resultado esperado} & \textbf{Resultado obtenido} &
-\textbf{Observaciones} \\
+\textbf{Observ.} \\
 \hline
 \endhead
 }
@@ -2604,32 +2775,71 @@ Correcto \\
 
 \end{longtable}
 
-% ===========================================================================
-% Diagramas E/R y Objetos
-% ===========================================================================
-\section{Tablas de la Base de Datos}
-\label{sec:introduccion}
 
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Diagrama BD.drawio.png}}
-  \caption{Tablas de la base de datos del sistema Wordle.}
-  \label{fig:gestion-usuarios}
-\end{figure}}
+% ===========================================================================
+% 8. PROBLEMAS DE IMPLEMENTACIÓN Y SOLUCIONES
+% ===========================================================================
 
 \clearpage
+\section{Problemas de implementación y soluciones}
+\label{sec:problemas-implementacion}
 
-\section{Diagrama de Clases}
-\label{sec:introduccion}
+\subsection{Funcionalidad 1: Identificación y perfil}
 
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{DiagramaClases.drawio.png}}
-  \caption{Diagrama de Clases del sistema Wordle.}
-  \label{fig:diagrama-clases}
-\end{figure}}
+% TODO: problemas encontrados y soluciones adoptadas.
+
+
+\subsection{Funcionalidad 2: Modos de juego}
+
+% TODO: responsable de la funcionalidad 2.
+
+
+\subsection{Funcionalidad 3: Palabra diaria}
+
+% TODO: responsable de la funcionalidad 3.
+
+
+\subsection{Funcionalidad 4: Retos entre usuarios}
+
+% TODO: responsable de la funcionalidad 4.
+
+
+\subsection{Funcionalidad 5: Visualización de rankings y estadísticas}
+
+% TODO: responsable de la funcionalidad 5.
+
+
+\subsection{Funcionalidad 6: Logros}
+
+% TODO: responsable de la funcionalidad 6.
+
+
+\subsection{Funcionalidad 7: Compartir resultados}
+
+% TODO: responsable de la funcionalidad 7.
+
+
+\subsection{Integración de las funcionalidades}
+
+% TODO: problemas comunes de integración del proyecto.
+
+
+% ===========================================================================
+% 9. CONCLUSIONES
+% ===========================================================================
 
 \clearpage
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+% TODO: conclusiones generales de la práctica.
+
+% Valoración del proceso de análisis, diseño e implementación.
+% Aprendizajes obtenidos.
+% Trabajo en equipo.
+% Grado de cumplimiento de los objetivos.
+% Posibles mejoras futuras.
+
 
 % ===========================================================================
 % GLOSARIO
