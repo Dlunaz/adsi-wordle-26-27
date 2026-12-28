@@ -6,6 +6,7 @@ public class Sesion {
     private static Integer idUsuario; // null = invitado
     private static String nombreUsuario;
     private static boolean admin;
+    private static Integer idCambioPendiente;
 
     private Sesion() {
     }
@@ -15,12 +16,23 @@ public class Sesion {
         idUsuario = id;
         nombreUsuario = nombre;
         admin = esAdmin;
+        idCambioPendiente = null;
     }
 
     public static void cerrar() {
         idUsuario = null;
         nombreUsuario = null;
         admin = false;
+        idCambioPendiente = null;
+    }
+
+    public static void prepararCambio(int id) {
+        cerrar();
+        idCambioPendiente = id;
+    }
+
+    public static Integer getIdCambioPendiente() {
+        return idCambioPendiente;
     }
 
     public static boolean estaIdentificado() {

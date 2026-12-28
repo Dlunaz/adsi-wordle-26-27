@@ -1,10 +1,22 @@
 package eus.ehu.adsi.wordle.sqlite;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.*;
+import java.util.Locale;
 
 public class BaseDatos {
 
     private static final String URL = "jdbc:sqlite:wordle.db";
+    // Por ahora se carga solo la fuente RLA-ES; las demás listas quedan como alternativas.
+    private static final String[] ARCHIVOS_PALABRAS = { "palabras_5_rla-es.txt", "palabras_7_rla-es.txt" };
+    private static final int[] LONGITUDES_PALABRAS = { 5, 7 };
 
     // Abre una conexión. Quien la pide debe cerrarla (try-with-resources)
     public static Connection conectar() throws SQLException {
@@ -104,6 +116,95 @@ public class BaseDatos {
                     idUsuario    INTEGER NOT NULL REFERENCES Usuario(id),
                     contraseña   TEXT    NOT NULL
                 )""");
+            
+            st.execute("""
+                INSERT OR IGNORE INTO Logro (nombre, descripcion) VALUES
+                    ('Primera Victoria', 'Gana tu primera partida'),
+                    ('Racha de Fuego', 'Consigue una racha de 10 victorias'),
+                    ('A la Primera', 'Acierta la palabra en el primer intento'),
+                    ('Centenario', 'Juega 100 partidas')
+                """);
+
+            // Usuarios de prueba para el CU Identificarse
+            // TODO: eliminar cuando finalicen las pruebas
+            st.execute("""
+                INSERT OR IGNORE INTO Usuario
+                    (nombreusuario, mail, contraseña, admin,
+                    activo, debeCambiarContraseña)
+                VALUES
+                    ('prueba_usuario', 'usuario@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    0, 1, 0),
+
+                    ('prueba_admin', 'admin@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    1, 1, 0),
+
+                    ('prueba_inactivo', 'inactivo@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    0, 0, 0),
+
+                    ('prueba_temporal', 'temporal@example.invalid',
+                    'pbkdf2-sha256$600000$/TbTYbeyppH/ZqcwTtt1yg==$CtEFA83DdSNWTPV2az5u9jwpTfXnS5UvsTlLuN4lbyQ=',
+                    0, 1, 1)
+                """);
+            cargarPalabras(con);
         }
+    }
+
+    // Rellena la tabla Palabra con el diccionario de 5 y 7 letras sin borrar las que ya existan.
+    private static void cargarPalabras(Connection con) throws SQLException {
+        boolean autoCommit = con.getAutoCommit();
+        con.setAutoCommit(false);
+        try {
+            try (PreparedStatement ps = con.prepareStatement(
+                    "INSERT OR IGNORE INTO Palabra (palabra, longitudPalabra) VALUES (?, ?)")) {
+                for (int i = 0; i < ARCHIVOS_PALABRAS.length; i++) {
+                    int longitud = LONGITUDES_PALABRAS[i];
+                    int enLote = 0;
+                    try (BufferedReader lector = abrirDiccionario(ARCHIVOS_PALABRAS[i])) {
+                        String linea;
+                        while ((linea = lector.readLine()) != null) {
+                            String palabra = linea.trim().toUpperCase(Locale.ROOT);
+                            if (palabra.isEmpty()) {
+                                continue;
+                            }
+                            ps.setString(1, palabra);
+                            ps.setInt(2, longitud);
+                            ps.addBatch();
+                            enLote++;
+                            if (enLote >= 1000) {
+                                ps.executeBatch();
+                                enLote = 0;
+                            }
+                        }
+                    }
+                    if (enLote > 0) {
+                        ps.executeBatch();
+                    }
+                }
+            }
+            con.commit();
+        } catch (SQLException | IOException e) {
+            con.rollback();
+            throw new SQLException("No se pudo cargar el diccionario de palabras", e);
+        } finally {
+            con.setAutoCommit(autoCommit);
+        }
+    }
+
+    private static BufferedReader abrirDiccionario(String archivo) throws IOException {
+        InputStream entrada = BaseDatos.class.getResourceAsStream("/" + archivo);
+        if (entrada == null) {
+            // Permite ejecutar compilando a mano con javac sin copiar resources a target/classes.
+            Path ruta = Paths.get("src", "main", "resources", archivo);
+            if (Files.exists(ruta)) {
+                entrada = Files.newInputStream(ruta);
+            }
+        }
+        if (entrada == null) {
+            throw new IOException("No se encuentra el recurso " + archivo);
+        }
+        return new BufferedReader(new InputStreamReader(entrada, StandardCharsets.UTF_8));
     }
 }

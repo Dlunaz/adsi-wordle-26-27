@@ -3,7 +3,9 @@ package eus.ehu.adsi.wordle.interfaz;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
 import java.awt.GridLayout;
+import java.awt.Rectangle;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -28,6 +30,7 @@ public class VentanaPrincipal extends JFrame {
     public static final String RETOS = "Retos multijugador";
     public static final String RANKINGS = "Rankings";
     public static final String LOGROS = "Logros";
+    public static final String GESTION_USUARIOS = "Gestión de usuarios";
 
     private final Wordle wordle;
     private final CardLayout cartas = new CardLayout();
@@ -49,13 +52,15 @@ public class VentanaPrincipal extends JFrame {
         agregar(RETOS, new PanelRetos(this));
         agregar(RANKINGS, new PanelRankings(this));
         agregar(LOGROS, new PanelLogros(this));
+        agregar(GESTION_USUARIOS, new PanelGestionUsuarios(this));
 
         add(crearMenu(), BorderLayout.WEST);
         add(centro, BorderLayout.CENTER);
         mostrar(INICIO);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1200, 720);
+        Rectangle areaUtil = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        setSize(Math.min(1280, areaUtil.width), Math.min(800, areaUtil.height));
         setMinimumSize(new Dimension(900, 600));
         setLocationRelativeTo(null);
     }
@@ -66,10 +71,13 @@ public class VentanaPrincipal extends JFrame {
 
     // Cambia de pantalla. También actualiza el usuario que aparece en el menú
     public void mostrar(String nombre) {
-        botones.forEach((n, boton) -> marcar(boton, n.equals(nombre)));
+        boolean administrador = Sesion.estaIdentificado() && Sesion.esAdmin();
+        botones.get(GESTION_USUARIOS).setVisible(administrador);
+        String destino = GESTION_USUARIOS.equals(nombre) && !administrador ? INICIO : nombre;
+        botones.forEach((n, boton) -> marcar(boton, n.equals(destino)));
         sesion.setText("Sesión: " + (Sesion.estaIdentificado() ? Sesion.getNombreUsuario() : "invitado"));
-        pantallas.get(nombre).alMostrar();
-        cartas.show(centro, nombre);
+        pantallas.get(destino).alMostrar();
+        cartas.show(centro, destino);
     }
 
     private void agregar(String nombre, PanelBase pantalla) {
