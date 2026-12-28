@@ -14,6 +14,9 @@ import eus.ehu.adsi.wordle.gestores.GestorRankings;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
+import eus.ehu.adsi.wordle.gestores.GestorDiaria;
+import eus.ehu.adsi.wordle.gestores.GestorPalabra;
+import eus.ehu.adsi.wordle.gestores.GestorPartida;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
@@ -35,6 +38,10 @@ public class Wordle {
         // Inicializa la base de datos
 // System.setProperty("wordle.correoPruebas", "true"); // Línea clave para la simulación de envío de correos en pruebas.
         BaseDatos.inicializar();
+        //Sesion.iniciar(999, "prueba", false);
+        //try (var con = BaseDatos.conectar(); var st = con.createStatement()) {
+        //st.executeUpdate("DELETE FROM Partida WHERE id = 999");
+        //} 
 
         //------------PROBANDO-----------
         try (var con = BaseDatos.conectar(); var st = con.createStatement()) {
@@ -56,14 +63,31 @@ public class Wordle {
         return gestorPartida.obtenerPalabra();
     }
 
-    public String obtenerPalabraDiaria() {
-        return null;
+    public String obtenerPalabraDiaria() throws SQLException {
+        return new GestorDiaria().obtPalabraDiaria();
     }
+
+    public java.util.List<String[]> datosEstadisticasDiarias(int idUsuario) throws SQLException {
+    return new GestorPartida().buscarPartidasUsuario(idUsuario);
+}
+
+// Devuelve {total, ganadas, perdidas}
+public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
+    int ganadas = 0;
+    for (String[] p : partidas) {
+        if (p[1].equals("1")) {
+            ganadas++;
+        }
+    }
+    return new int[] { partidas.size(), ganadas, partidas.size() - ganadas };
+}
 
     public String obtenerPalabra7letras() {
         return null;
     }
 
+    public GestorPalabra.Color[] jugarPartida(String palabra, String intento) throws SQLException {
+    return new GestorPartida().comprobarPalabra(palabra, intento);
     public Object jugarPartida(String palabra, String intento) {
         return gestorPartida.comprobarPalabra(palabra, intento);
     }
@@ -91,24 +115,32 @@ public class Wordle {
         return new GestorLogros().comprobarLogrosConseguidos();
     }
 
-    public Object comprobarDiaria(int idUsuario) {
-        return null;
+    public Object comprobarDiaria(int idUsuario) throws SQLException {
+        return new GestorDiaria().comprobarVictoria(idUsuario);
     }
 
     public int crearPartida(String palabra, int idUsuario, String modoDeJuego) {
         return gestorPartida.crearPartida(palabra, idUsuario, modoDeJuego);
     }
 
-    public int[][] obtenerResumen(int idUsuario) {
-        return null;
+
+
+    public void fijarDiaDeJuego() {
+        GestorDiaria.diaDeJuego = java.time.LocalDate.now();
     }
 
-    public void guardarPartidaDiaria(String palabra, String modoDeJuego, int idUsuario, boolean ganada,
-            String resumenIntentos) {
+    public int crearPartida(String palabra, int idUsuario, String modoDeJuego) throws SQLException {
+        return new GestorPartida().crearPartida(palabra, idUsuario, modoDeJuego);
     }
 
-    public void datosEstadisticasDiarias(int idUsuario) {
+    public String obtenerResumen(int idUsuario) throws SQLException {
+        return new GestorPartida().obtener(idUsuario);
     }
+
+    public void guardarPartidaDiaria(String palabra, String modoDeJuego, int idUsuario, Boolean ganada,
+        String resumenIntentos) throws SQLException {
+         new GestorPartida().guardarPartida(palabra, modoDeJuego, idUsuario, ganada, resumenIntentos);
+        }
 
     public void calcularEstadisticasDiaria(Object json) {
     }
