@@ -19,7 +19,6 @@ public class PanelInicio extends PanelBase {
     }
 
     private static final Seccion[] SECCIONES = {
-            new Seccion(VentanaPrincipal.PERFIL, "Gestiona tu cuenta y sesión", false),
             new Seccion(VentanaPrincipal.CLASICO, "Adivina la palabra de 5 letras", false),
             new Seccion(VentanaPrincipal.DIARIA, "Un reto nuevo cada día", false),
             new Seccion(VentanaPrincipal.EXTRA, "Contrarreloj, 7 letras e Infinito", false),
