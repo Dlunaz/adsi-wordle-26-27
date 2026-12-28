@@ -1019,18 +1019,12 @@ public class GestorUsuarios {
 
     private boolean enviarContrasenaTemporal(String mail, String pwdTemporal) {
         
-        // Envío simulado (muestra la contraseña temporal en la terminal)
+        // Envío simulado: muestra la contraseña temporal en la terminal
 
-        if (!Boolean.getBoolean("wordle.correoPruebas")
-                || !mail.endsWith("@example.invalid")) {
-
-            return false;
-        }
-
-        System.out.println("----- CORREO SIMULADO (PRUEBAS) -----");
+        System.out.println("----- CORREO SIMULADO -----");
         System.out.println("Destinatario: " + mail);
         System.out.println("Contraseña temporal: " + pwdTemporal);
-        System.out.println("------------------------------------");
+        System.out.println("----------------------------");
 
         return true;
     }
