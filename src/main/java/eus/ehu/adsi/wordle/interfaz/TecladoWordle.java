@@ -20,6 +20,8 @@ public class TecladoWordle extends JPanel {
     private static final Color COLOR_VERDE = Estilo.VERDE;
     private static final Color COLOR_AMARILLO = new Color(0xFFD63D);
     private static final Color COLOR_GRIS = new Color(0x535B5B);
+    private static final Color COLOR_HOVER = new Color(0xDEDDD5);
+    private static final Color COLOR_PULSADO = new Color(0xD0CFC7);
 
     private final Map<String, JButton> botones = new HashMap<>();
     private final Map<String, Integer> estados = new HashMap<>();
@@ -78,12 +80,15 @@ public class TecladoWordle extends JPanel {
         if (color == 2) {
             boton.setBackground(COLOR_VERDE);
             boton.setForeground(Estilo.TINTA);
+            aplicarHover(boton, COLOR_VERDE, COLOR_VERDE);
         } else if (color == 1) {
             boton.setBackground(COLOR_AMARILLO);
             boton.setForeground(Estilo.TINTA);
+            aplicarHover(boton, COLOR_AMARILLO, COLOR_AMARILLO);
         } else if (color == 0) {
             boton.setBackground(COLOR_GRIS);
             boton.setForeground(Estilo.TARJETA);
+            aplicarHover(boton, COLOR_GRIS, COLOR_GRIS);
         }
     }
 
@@ -92,7 +97,18 @@ public class TecladoWordle extends JPanel {
         for (JButton boton : botones.values()) {
             boton.setBackground(Estilo.TARJETA);
             boton.setForeground(Estilo.TINTA);
+            aplicarHover(boton, COLOR_HOVER, COLOR_PULSADO);
         }
+    }
+
+    private void aplicarHover(JButton boton, Color hover, Color pulsado) {
+        boton.putClientProperty("FlatLaf.style",
+                "hoverBackground: " + hex(hover) + "; pressedBackground: " + hex(pulsado)
+                        + "; focusedBackground: " + hex(Estilo.TARJETA));
+    }
+
+    private String hex(Color color) {
+        return String.format("#%06X", color.getRGB() & 0xFFFFFF);
     }
 
     private JButton crearTecla(String texto) {
@@ -104,6 +120,7 @@ public class TecladoWordle extends JPanel {
         tecla.setFont(Estilo.negrita(ancha ? 10 : 14));
         tecla.setForeground(Estilo.TINTA);
         tecla.setBackground(Estilo.TARJETA);
+        aplicarHover(tecla, COLOR_HOVER, COLOR_PULSADO);
         tecla.setPreferredSize(new Dimension(ancha ? 60 : 40, 40));
         tecla.setMinimumSize(new Dimension(ancha ? 60 : 40, 40));
         tecla.setMargin(new java.awt.Insets(0, 0, 0, 0));
