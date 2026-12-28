@@ -570,24 +570,26 @@ de casos de uso del sistema, junto con la jerarquía de actores.
 
 \casoDeUso{\cduGraficoFuncUno}
   {Identificarse}
-  {Permite a un usuario acceder al sistema introduciendo su nombre de usuario y contraseña. También contempla la posibilidad de recuperar la contraseña en caso de que el usuario la haya olvidado.}
+  {Permite a un usuario acceder al sistema introduciendo su nombre de usuario y contraseña. También contempla la posibilidad de recuperar la contraseña en caso de olvido y el cambio obligatorio de una contraseña temporal.}
   {Invitado}
+  {El usuario no debe tener una sesión iniciada.}
   {\begin{itemize}
-    \item El usuario debe estar registrado en el sistema.
-    \item La cuenta del usuario debe estar activa.
+    \item El sistema debe validar las credenciales de acceso.
+    \item Las contraseñas deben almacenarse de forma segura.
+    \item El acceso debe estar restringido a cuentas activas.
+    \item Las opciones disponibles deben corresponder al rol del usuario.
   \end{itemize}}
-  {El sistema debe validar las credenciales de acceso.}
   {\begin{itemize}
-    \item El usuario accede a la opción «Perfil / Login» (Ilustración 2).
-    \item El sistema solicita el nombre de usuario y la contraseña (Ilustración 2).
-    \item El usuario introduce sus credenciales.
-    \item El sistema comprueba que el nombre de usuario existe y que la contraseña es correcta.
+    \item El usuario accede a la opción «Perfil / Login» del menú lateral (Ilustración~\ref{fig:identificarse}).
+    \item El sistema solicita el nombre de usuario y la contraseña.
+    \item El usuario introduce sus credenciales y selecciona «Entrar».
+    \item El sistema comprueba las credenciales introducidas.
   \end{itemize}
 
   \si{Si las credenciales son incorrectas}
 
   \begin{itemize}
-    \item El sistema muestra un mensaje de error indicando que las credenciales no son válidas.
+    \item El sistema muestra un mensaje indicando que las credenciales no son válidas.
     \item El usuario puede volver a introducir sus credenciales.
   \end{itemize}
 
@@ -595,68 +597,138 @@ de casos de uso del sistema, junto con la jerarquía de actores.
 
   \begin{itemize}
     \item El usuario selecciona la opción «He olvidado mi contraseña».
-    \item Se ejecuta el flujo de recuperación de contraseña.
-    \item Una vez finalizado el proceso, el usuario puede volver a identificarse con su nueva contraseña.
+    \item Se ejecuta el caso de uso «Recordar contraseña».
+    \item Si la recuperación se completa correctamente, el usuario podrá identificarse con la contraseña temporal obtenida.
   \end{itemize}
 
-  \si{Si las credenciales son correctas}
+  \si{Si las credenciales son correctas, pero la cuenta está desactivada}
 
   \begin{itemize}
-    \item El sistema comprueba que la cuenta del usuario está activa.
-    \item El sistema inicia la sesión del usuario.
-    \item El sistema muestra el menú principal correspondiente al usuario identificado.
+    \item El sistema informa al usuario de que su cuenta está desactivada.
+    \item El usuario permanece sin identificar.
+  \end{itemize}
+
+  \si{Si las credenciales son correctas y la contraseña es temporal}
+
+  \begin{itemize}
+    \item El sistema muestra el formulario de cambio obligatorio de contraseña (Ilustración~\ref{fig:cambiar-contrasena-obligatorio}).
+    \item El usuario introduce una nueva contraseña y su confirmación.
+    \item El sistema comprueba que las contraseñas coinciden, no están vacías y que la nueva contraseña no coincide con la actual ni con ninguna utilizada anteriormente.
+    \item Si la contraseña no es válida, el sistema informa del error y permite introducir otra.
+    \item Si el usuario cancela la operación, permanece sin identificar.
+    \item Si el cambio se realiza correctamente, el sistema actualiza la contraseña, conserva la anterior en el historial y elimina la obligación de cambiarla.
+    \item El sistema vuelve a validar las credenciales utilizando la nueva contraseña.
+  \end{itemize}
+
+  \si{Si las credenciales son correctas, la cuenta está activa y no se requiere cambiar la contraseña}
+
+  \begin{itemize}
+    \item El sistema inicia la sesión del usuario, conservando su identificador, nombre de usuario y rol.
+    \item El sistema muestra la pantalla de inicio y actualiza la información de la sesión en el menú lateral.
+    \item Si el usuario es administrador, el sistema habilita la opción «Gestión de usuarios».
   \end{itemize}}
   {\begin{itemize}
-    \item Si la identificación es correcta, el usuario tendrá una sesión iniciada.
-    \item Si la identificación falla, el usuario permanecerá sin identificar.
-    \item Si el usuario recupera la contraseña, esta quedará actualizada en el sistema.
+    \item Si la identificación se completa correctamente, el usuario tendrá una sesión iniciada con el rol correspondiente.
+    \item Si la identificación falla o se cancela el cambio obligatorio de contraseña, el usuario permanecerá sin identificar.
+    \item Si se modifica correctamente una contraseña temporal, la nueva contraseña quedará almacenada de forma segura y la anterior se conservará en el historial.
+  \end{itemize}}
+    {
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Login.png}}
+    \caption{Identificarse}
+    \label{fig:identificarse}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{MenuUsuario.png}}
+    \caption{Menú general del usuario identificado}
+    \label{fig:menu-usuario}
+  \end{figure}
+  }
+
+\clearpage
+
+\cduBloque[0.9cm]{Interfaz Gráfica (continuación):}{
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{PantallaPrincipal.png}}
+    \caption{Pantalla principal del sistema}
+    \label{fig:pantalla-principal}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasenaObl.png}}
+    \caption{Pantalla de cambio de contraseña obligatorio}
+    \label{fig:cambiar-contrasena-obligatorio}
+  \end{figure}
+}
+
+% ------------------------- CASO DE USO: RECORDAR CONTRASEÑA -----------------
+
+\clearpage
+
+\casoDeUso{\cduGraficoFuncUno}
+  {Recordar contraseña}
+  {Permite a un usuario recuperar el acceso a su cuenta mediante la generación de una contraseña temporal, que deberá modificar obligatoriamente al identificarse.}
+  {Invitado}
+  {El usuario no debe tener una sesión iniciada.}
+  {\begin{itemize}
+    \item Las contraseñas deben almacenarse de forma segura.
+    \item El sistema no debe revelar si un correo electrónico está asociado a una cuenta.
+    \item La contraseña temporal debe cambiarse obligatoriamente antes de iniciar sesión.
+  \end{itemize}}
+  {\begin{itemize}
+    \item El usuario selecciona la opción «He olvidado mi contraseña» desde la pantalla de identificación.
+    \item El sistema solicita el correo electrónico.
+    \item El usuario introduce su correo y selecciona «Enviar».
+    \item El sistema comprueba si el correo corresponde a una única cuenta activa.
+  \end{itemize}
+
+  \si{Si el correo corresponde a una única cuenta activa}
+
+  \begin{itemize}
+    \item El sistema genera una contraseña temporal aleatoria.
+    \item El sistema conserva la contraseña anterior en el historial de forma segura.
+    \item El sistema actualiza la contraseña y establece la obligación de cambiarla en la siguiente identificación.
+    \item El sistema realiza el envío simulado de la contraseña temporal en el entorno de pruebas.
+  \end{itemize}
+
+  \si{Si el correo no corresponde a una única cuenta activa}
+
+  \begin{itemize}
+    \item El sistema no modifica ninguna cuenta.
+  \end{itemize}
+
+  \si{Si se produce un error durante la recuperación}
+
+  \begin{itemize}
+    \item El sistema conserva los datos originales de la cuenta.
+    \item El sistema informa de que no se ha podido procesar la solicitud.
+  \end{itemize}
+
+  \si{Si no se produce ningún error técnico}
+
+  \begin{itemize}
+    \item El sistema muestra un mensaje informativo genérico, sin revelar si el correo existe.
+  \end{itemize}
+
+  \begin{itemize}
+    \item El usuario vuelve a la pantalla de identificación.
+  \end{itemize}}
+  {\begin{itemize}
+    \item Si la recuperación se completa correctamente, la cuenta dispone de una contraseña temporal.
+    \item El usuario permanece sin identificar hasta que complete el cambio obligatorio de contraseña.
+    \item Si la recuperación falla o se cancela, los datos de la cuenta no se modifican.
   \end{itemize}}
   {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{imagenes/interfaz grafica/Login.png}}
-  \caption{Identificarse}
-  \label{fig:identificarse}
-\end{figure}}
-
-\clearpage
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{MenuUsuario.png}}
-  \caption{Menú general del usuario}
-  \label{fig:menu-usuario}
-\end{figure}}
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{PantallaPrincipal.png}}
-  \caption{Pantalla principal del sistema}
-  \label{fig:pantalla-principal}
-\end{figure}}
-
-\clearpage
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasena.png}}
-  \caption{Cambiar contraseña del usuario}
-  \label{fig:cambiar-contrasena}
-\end{figure}}
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasenaObl.png}}
-  \caption{Pantalla de cambio de contraseña obligatorio}
-  \label{fig:cambiar-contrasena-obligatorio}
-\end{figure}}
-
-
-\clearpage
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{RecordarContrasena.png}}
-  \caption{Recordar contraseña del usuario}
-  \label{fig:recordar-contrasena}
-\end{figure}}
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{RecordarContrasena.png}}
+    \caption{Recordar contraseña del usuario}
+    \label{fig:recordar-contrasena}
+  \end{figure}}
 
 % ------------------------- CASO DE USO: REGISTRARSE -------------------------
 
@@ -664,41 +736,77 @@ de casos de uso del sistema, junto con la jerarquía de actores.
 
 \casoDeUso{\cduGraficoFuncUno}
   {Registrarse}
-  {Permite a un nuevo usuario crear una cuenta en el sistema, indicando el nombre de usuario que desea utilizar y los datos necesarios para su registro.}
+  {Permite a un nuevo usuario crear una cuenta en el sistema introduciendo sus datos personales y sus credenciales de acceso. Una vez completado el registro, el usuario queda identificado automáticamente.}
   {Invitado}
-  {El usuario no debe tener ya una cuenta con el nombre de usuario elegido.}
-  {El sistema debe garantizar que los nombres de usuario sean únicos.}
+  {El usuario no debe tener una sesión iniciada.}
   {\begin{itemize}
+    \item El sistema debe garantizar la unicidad del nombre de usuario y del correo electrónico.
+    \item Las contraseñas deben almacenarse de forma segura.
+    \item El sistema debe garantizar la integridad de los datos almacenados.
+  \end{itemize}}
+  {\begin{itemize}
+    \item El usuario accede a la opción «Perfil / Login» del menú lateral.
     \item El usuario selecciona la opción «Registrarse».
-    \item El sistema muestra el formulario de registro (Ilustración 3).
-    \item El usuario introduce el nombre de usuario, la contraseña y los demás datos requeridos.
+    \item El sistema muestra el formulario de registro (Ilustración~\ref{fig:registrarse}).
+    \item El usuario introduce los siguientes datos:
+    \begin{itemize}
+      \item Nombre de usuario.
+      \item Correo electrónico.
+      \item Nombre.
+      \item Apellidos.
+      \item Contraseña.
+      \item Confirmación de contraseña.
+    \end{itemize}
     \item El usuario confirma el registro.
-    \item El sistema comprueba que todos los datos introducidos son válidos.
+    \item El sistema comprueba que todos los campos están completos, que el correo electrónico tiene un formato válido y que las contraseñas coinciden.
+    \item El sistema comprueba que el nombre de usuario y el correo electrónico no pertenecen a ninguna cuenta existente.
   \end{itemize}
 
-  \si{Si los datos son incorrectos o el nombre de usuario ya existe}
+  \si{Si los datos introducidos no son válidos}
 
   \begin{itemize}
-    \item El sistema muestra un mensaje de error indicando el problema.
-    \item El usuario corrige los datos y vuelve a confirmar el registro.
+    \item El sistema muestra un mensaje indicando el error correspondiente.
+    \item El usuario puede corregir los datos y volver a confirmar el registro.
+  \end{itemize}
+
+  \si{Si el nombre de usuario o el correo electrónico ya están registrados}
+
+  \begin{itemize}
+    \item El sistema informa al usuario de que el dato correspondiente ya está en uso.
+    \item El usuario puede modificar los datos y volver a confirmar el registro.
+  \end{itemize}
+
+  \si{Si el usuario cancela el registro}
+
+  \begin{itemize}
+    \item El sistema vuelve a la pantalla de identificación sin crear ninguna cuenta.
   \end{itemize}
 
   \si{Si los datos son correctos}
 
   \begin{itemize}
-    \item El sistema crea una nueva cuenta con los datos introducidos.
+    \item El sistema crea una nueva cuenta activa con el rol de usuario no administrador y almacena la contraseña de forma segura.
+    \item El sistema inicia la sesión del nuevo usuario.
     \item El sistema confirma que el registro se ha realizado correctamente.
+    \item El sistema muestra la pantalla de inicio y actualiza la información de la sesión en el menú lateral.
+  \end{itemize}
+
+  \si{Si se produce un error durante el registro}
+
+  \begin{itemize}
+    \item El sistema informa de que no se ha podido realizar el registro y permite volver a intentarlo.
   \end{itemize}}
   {\begin{itemize}
-    \item Si el registro se completa correctamente, se crea una nueva cuenta de usuario.
-    \item Si el registro falla, no se crea ninguna cuenta.
+    \item Si el registro se completa correctamente, se crea una nueva cuenta activa con el rol de usuario no administrador.
+    \item El usuario queda identificado automáticamente.
+    \item Si el registro falla o se cancela, no se crea ninguna cuenta y el usuario permanece sin identificar.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Registro.png}}
-  \caption{Registrarse}
-  \label{fig:registrarse}
-\end{figure}}
+  {\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Registro.png}}
+    \caption{Registrarse}
+    \label{fig:registrarse}
+  \end{figure}}
 
 % ------------------------- CASO DE USO: CONSULTAR PERFIL --------------------
 
@@ -706,24 +814,32 @@ de casos de uso del sistema, junto con la jerarquía de actores.
 
 \casoDeUso{\cduGraficoFuncUno}
   {Consultar perfil}
-  {Permite a un usuario identificado acceder a su perfil personal, desde el que podrá consultar sus estadísticas personales y modificar sus datos.}
+  {Permite a un usuario identificado consultar sus datos personales y sus estadísticas de juego desde una misma interfaz, así como acceder a la modificación de los datos asociados a su cuenta.}
   {Usuario identificado}
   {El usuario debe haber iniciado sesión.}
   {\begin{itemize}
-    \item La información mostrada debe corresponder al usuario identificado.
-    \item El acceso al perfil debe estar restringido a usuarios identificados.
+    \item La información mostrada debe corresponder exclusivamente al usuario identificado.
+    \item El acceso a los datos del perfil debe estar restringido a usuarios identificados.
+    \item Los datos personales no podrán editarse directamente desde la pantalla de consulta.
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario accede al menú principal.
-    \item El usuario selecciona la opción «Perfil» (Ilustración 4).
-    \item El sistema recupera los datos asociados a la cuenta del usuario.
-    \item El sistema muestra la información del perfil (Ilustración 4).
+    \item El usuario selecciona la opción «Perfil / Login» del menú lateral.
+    \item El sistema comprueba la validez de la sesión y recupera los datos asociados a la cuenta del usuario.
   \end{itemize}
 
-  \si{Si el usuario selecciona «Consultar estadísticas personales»}
+  \si{Si no se puede recuperar el perfil}
 
   \begin{itemize}
-    \item Se ejecuta el caso de uso «Consultar estadísticas personales».
+    \item El sistema informa al usuario de que la sesión no es válida.
+    \item El sistema cierra la sesión y muestra la pantalla de identificación.
+  \end{itemize}
+
+  \si{Si el perfil se recupera correctamente}
+
+  \begin{itemize}
+    \item El sistema recupera el nombre de usuario, correo electrónico, nombre y apellidos.
+    \item El sistema ejecuta el caso de uso «Consultar estadísticas personales».
+    \item El sistema muestra conjuntamente los datos personales y las estadísticas del usuario (Ilustración~\ref{fig:ver-perfil}).
   \end{itemize}
 
   \si{Si el usuario selecciona «Modificar datos personales»}
@@ -732,40 +848,57 @@ de casos de uso del sistema, junto con la jerarquía de actores.
     \item Se ejecuta el caso de uso «Modificar datos personales».
   \end{itemize}
 
-  \si{Si el usuario decide salir del perfil}
+  \si{Si el usuario selecciona «Volver»}
 
   \begin{itemize}
-    \item El sistema vuelve al menú principal.
+    \item El sistema vuelve a la pantalla de inicio, manteniendo la sesión del usuario.
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario habrá podido acceder a su perfil.
-    \item No se modificarán datos si el usuario no ejecuta ninguna operación de modificación.
+    \item Si la consulta se completa correctamente, el usuario habrá podido consultar sus datos personales y estadísticas.
+    \item No se modificará ningún dato como consecuencia de la consulta del perfil.
+    \item Si la sesión deja de ser válida, el usuario permanecerá sin identificar.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Perfil.png}}
-  \caption{Ver perfil}
-  \label{fig:ver-perfil}
-\end{figure}}
+  {\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Perfil.png}}
+    \caption{Consultar perfil}
+    \label{fig:ver-perfil}
+  \end{figure}}
 
-% ------------------------- CASO DE USO: ESTADISTICAS ------------------------
+% ------------------------- CASO DE USO: ESTADÍSTICAS ------------------------
 
 \clearpage
 
 \casoDeUso{\cduGraficoFuncUno}
   {Consultar estadísticas personales}
-  {Permite a un usuario identificado consultar sus estadísticas de juego, incluyendo el número de partidas jugadas y ganadas, el porcentaje de victorias, la racha actual de victorias y la racha máxima.}
+  {Permite a un usuario identificado consultar un resumen de sus estadísticas de juego, incluyendo el número de partidas jugadas y ganadas, el porcentaje de victorias y las rachas actual y máxima de victorias. Estas estadísticas se muestran directamente en su perfil personal.}
   {Usuario identificado}
   {\begin{itemize}
     \item El usuario debe haber iniciado sesión.
-    \item El usuario debe acceder a su perfil.
+    \item El usuario debe estar ejecutando el caso de uso «Consultar perfil».
   \end{itemize}}
-  {Las estadísticas mostradas deben corresponder a los resultados registrados del usuario.}
   {\begin{itemize}
-    \item El usuario accede a su perfil.
-    \item El usuario selecciona la opción «Consultar estadísticas personales».
-    \item El sistema recupera las partidas y los resultados asociados al usuario.
-    \item El sistema calcula o recupera las estadísticas correspondientes:
+    \item Las estadísticas mostradas deben corresponder exclusivamente al usuario identificado.
+    \item Los cálculos deben realizarse a partir de los resultados almacenados en el sistema.
+    \item Las partidas no finalizadas no deben contabilizarse en las estadísticas.
+  \end{itemize}}
+  {\begin{itemize}
+    \item El usuario accede a su perfil personal.
+    \item El sistema recupera la información de las partidas finalizadas asociadas al usuario, así como sus rachas actual y máxima.
+    \item El sistema obtiene el número total de partidas jugadas y ganadas.
+    \item El sistema calcula el porcentaje de victorias a partir del número de partidas ganadas y jugadas.
+  \end{itemize}
+
+  \si{Si el usuario no ha finalizado ninguna partida}
+
+  \begin{itemize}
+    \item El sistema muestra un total de cero partidas jugadas, cero partidas ganadas y un porcentaje de victorias del 0\,\%.
+  \end{itemize}
+
+  \si{Si la información se recupera correctamente}
+
+  \begin{itemize}
+    \item El sistema muestra las siguientes estadísticas junto a los datos personales del perfil (Ilustración~\ref{fig:estadisticas-personales}):
     \begin{itemize}
       \item Número de partidas jugadas.
       \item Número de partidas ganadas.
@@ -773,20 +906,23 @@ de casos de uso del sistema, junto con la jerarquía de actores.
       \item Racha actual de victorias.
       \item Racha máxima de victorias.
     \end{itemize}
-    \item El sistema muestra las estadísticas personales (Ilustración 5).
-    \item El usuario selecciona la opción «Volver».
-    \item El sistema regresa a la pantalla del perfil.
+  \end{itemize}
+
+  \si{Si se produce un error durante la consulta}
+
+  \begin{itemize}
+    \item El error se gestiona desde el caso de uso «Consultar perfil».
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario habrá consultado sus estadísticas personales.
-    \item No se modificará la información almacenada del usuario.
+    \item Si la consulta se completa correctamente, el usuario habrá consultado sus estadísticas personales.
+    \item No se modificará ningún dato almacenado del usuario ni de sus partidas.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{Login.png}}
-  \caption{Estadísticas personales}
-  \label{fig:estadisticas-personales}
-\end{figure}}
+  {\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{Perfil.png}}
+    \caption{Estadísticas personales integradas en el perfil}
+    \label{fig:estadisticas-personales}
+  \end{figure}}
   
 
 % ------------------------- CASO DE USO: MODIFICAR DATOS ---------------------
@@ -795,66 +931,80 @@ de casos de uso del sistema, junto con la jerarquía de actores.
 
 \casoDeUso{\cduGraficoFuncUno}
   {Modificar datos personales}
-  {Permite a un usuario identificado modificar los datos asociados a su cuenta.}
+  {Permite a un usuario identificado modificar los datos asociados a su cuenta desde su perfil personal. El usuario puede modificar su nombre de usuario, correo electrónico, nombre y apellidos, así como cambiar su contraseña.}
   {Usuario identificado}
   {\begin{itemize}
     \item El usuario debe haber iniciado sesión.
-    \item El usuario debe acceder a su perfil.
+    \item El usuario debe encontrarse dentro de su perfil personal.
   \end{itemize}}
   {\begin{itemize}
-    \item El sistema debe validar los datos introducidos.
-    \item El sistema debe garantizar que los nombres de usuario sean únicos si se permite modificarlos.
+    \item El usuario solo podrá modificar los datos de su propia cuenta.
+    \item El sistema debe garantizar la unicidad del nombre de usuario y del correo electrónico.
+    \item Las contraseñas actuales y anteriores deben almacenarse de forma segura.
+    \item El sistema debe garantizar la integridad de los datos almacenados.
   \end{itemize}}
   {\begin{itemize}
-    \item El usuario accede a su perfil.
-    \item El usuario selecciona la opción «Modificar datos personales».
-    \item El sistema muestra los datos actuales del usuario y permite editarlos (Ilustración 6).
-    \item El usuario selecciona los datos que desea modificar.
-    \item El sistema permite editar los campos seleccionados.
+    \item El usuario selecciona «Modificar datos personales» desde su perfil.
+    \item El sistema muestra un formulario con los datos personales actuales, permitiendo su edición (Ilustración~\ref{fig:modificar-datos-personales}).
   \end{itemize}
 
   \si{Si el usuario desea modificar sus datos personales}
 
   \begin{itemize}
-    \item El usuario modifica los datos personales que desea cambiar.
-    \item El usuario confirma los cambios.
-    \item El sistema comprueba que los datos introducidos son válidos.
+    \item El usuario modifica su nombre de usuario, correo electrónico, nombre o apellidos.
+    \item El usuario selecciona «Guardar cambios».
+    \item El sistema comprueba que todos los campos están completos, que el correo electrónico tiene un formato válido y que el nombre de usuario y el correo no pertenecen a otra cuenta.
+    \item Si los datos son válidos, el sistema actualiza la información de la cuenta y los datos mostrados en el perfil.
+    \item El sistema actualiza el nombre de usuario de la sesión, conservando el identificador y el rol.
+    \item El sistema confirma la modificación y vuelve al perfil.
   \end{itemize}
 
   \si{Si el usuario desea cambiar su contraseña}
 
   \begin{itemize}
-    \item El usuario selecciona la opción «Cambiar contraseña».
+    \item El usuario selecciona la opción «Cambiar contraseña» (Ilustración~\ref{fig:cambiar-contrasena}).
     \item El sistema solicita la contraseña actual, la nueva contraseña y su confirmación.
-    \item El usuario introduce los datos solicitados.
-    \item El sistema comprueba que la contraseña actual es correcta y que la nueva contraseña cumple los requisitos establecidos.
-    \item El usuario confirma el cambio.
+    \item El usuario introduce los datos y selecciona «Guardar».
+    \item El sistema comprueba que los campos están completos y que la nueva contraseña coincide con su confirmación.
+    \item El sistema comprueba que la contraseña actual es correcta y que la nueva es diferente de la actual y de todas las utilizadas anteriormente.
+    \item Si los datos son válidos, el sistema conserva la contraseña anterior en el historial y almacena de forma segura la nueva contraseña.
+    \item El sistema confirma el cambio y vuelve al perfil, manteniendo la sesión iniciada.
   \end{itemize}
 
-  \si{Si los datos introducidos no son válidos}
+  \si{Si los datos introducidos no son válidos o se produce un error}
 
   \begin{itemize}
-    \item El sistema muestra un mensaje de error indicando el problema.
+    \item El sistema muestra el mensaje de error correspondiente.
+    \item Los datos almacenados no se modifican.
+    \item El usuario puede corregir los datos y volver a confirmar la operación.
   \end{itemize}
 
-  \si{Si los datos son válidos}
+  \si{Si el usuario cancela la operación}
 
   \begin{itemize}
-    \item El sistema actualiza los datos personales o la contraseña, según corresponda.
-    \item El sistema confirma que los cambios se han guardado correctamente.
-    \item El sistema vuelve a la pantalla del perfil.
+    \item El sistema abandona el formulario correspondiente sin guardar los cambios pendientes.
   \end{itemize}}
   {\begin{itemize}
-    \item Si la operación finaliza correctamente, los datos personales seleccionados estarán actualizados.
-    \item Si el usuario cambia la contraseña correctamente, la nueva contraseña sustituirá a la anterior.
-    \item Si se produce un error, los datos anteriores se conservarán.
+    \item Si se modifican correctamente los datos personales, estos quedan actualizados en el sistema y en el perfil.
+    \item Si se modifica correctamente la contraseña, la anterior queda almacenada de forma segura en el historial.
+    \item Si la operación falla o se cancela, los datos anteriores se conservan.
+    \item El usuario mantiene su sesión iniciada.
   \end{itemize}}
-{\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{ModificarDatos.png}}
-  \caption{Modificar datos personales}
-  \label{fig:modificar-datos-personales}
-\end{figure}}
+    {
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{ModificarDatos.png}}
+    \caption{Modificar datos personales}
+    \label{fig:modificar-datos-personales}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{CambiarContrasena.png}}
+    \caption{Cambiar contraseña del usuario}
+    \label{fig:cambiar-contrasena}
+  \end{figure}
+  }
 
 % ------------------------- CASO DE USO: DESACTIVAR USUARIOS ---------------
 
@@ -862,67 +1012,101 @@ de casos de uso del sistema, junto con la jerarquía de actores.
 
 \casoDeUso{\cduGraficoFuncUno}
   {Desactivar usuarios}
-  {Permite al administrador desactivar la cuenta de un usuario para impedir que pueda utilizar el sistema.}
+  {Permite a un administrador desactivar la cuenta de un usuario para impedir que pueda volver a identificarse en el sistema, conservando sus datos personales, partidas y estadísticas.}
   {Administrador}
   {\begin{itemize}
-    \item El administrador debe haber iniciado sesión y ser administrador.
-    \item El usuario que se desea desactivar debe existir en el sistema.
+    \item El administrador debe haber iniciado sesión.
+    \item La cuenta del administrador debe estar activa y disponer de permisos de administración.
   \end{itemize}}
   {\begin{itemize}
-    \item El acceso a esta funcionalidad debe estar restringido al administrador.
+    \item El acceso a esta funcionalidad debe estar restringido a administradores.
     \item El sistema debe garantizar la integridad de los datos de los usuarios.
+    \item No se permitirá la desactivación de cuentas administradoras.
   \end{itemize}}
   {\begin{itemize}
-    \item El administrador accede a la opción de gestión de usuarios.
-    \item El sistema muestra la lista de usuarios registrados.
-    \item El administrador selecciona el usuario que desea desactivar.
-    \item El sistema muestra los datos del usuario seleccionado.
-    \item El administrador selecciona la opción «Desactivar usuario».
-    \item El sistema solicita la confirmación de la operación.
+    \item El administrador selecciona la opción «Gestión de usuarios» del menú lateral (Ilustración~\ref{fig:menu-admin}).
+    \item El sistema comprueba los permisos del administrador y recupera la lista de usuarios registrados.
+  \end{itemize}
+
+  \si{Si no se puede recuperar la lista de usuarios}
+
+  \begin{itemize}
+    \item El sistema muestra un mensaje indicando el error correspondiente.
+  \end{itemize}
+
+  \si{Si la lista se recupera correctamente}
+
+  \begin{itemize}
+    \item El sistema muestra una tabla con el identificador, nombre de usuario, correo electrónico, rol y estado de cada cuenta (Ilustración~\ref{fig:gestion-usuarios}).
+    \item El administrador selecciona un usuario y pulsa «Desactivar».
+  \end{itemize}
+
+  \si{Si no se ha seleccionado ningún usuario}
+
+  \begin{itemize}
+    \item El sistema solicita al administrador que seleccione un usuario.
+  \end{itemize}
+
+  \si{Si se ha seleccionado un usuario}
+
+  \begin{itemize}
+    \item El sistema solicita la confirmación de la operación, mostrando el nombre de usuario y su correo electrónico (Ilustración~\ref{fig:confirmacion-desactivacion}).
   \end{itemize}
 
   \si{Si el administrador cancela la operación}
 
   \begin{itemize}
-    \item El sistema cancela la desactivación.
-    \item El sistema vuelve a la lista de usuarios.
+    \item El sistema cancela la desactivación y mantiene la lista de usuarios.
   \end{itemize}
 
   \si{Si el administrador confirma la operación}
 
   \begin{itemize}
-    \item El sistema comprueba que el usuario puede ser desactivado.
-    \item El sistema cambia el estado de la cuenta a desactivada.
-    \item El sistema confirma que la operación se ha realizado correctamente.
-    \item El sistema vuelve a la lista de usuarios.
+    \item El sistema comprueba que el administrador sigue teniendo permisos y que la cuenta seleccionada existe, está activa y no pertenece a otro administrador.
+    \item Si alguna comprobación falla, el sistema muestra el mensaje de error correspondiente y no modifica la cuenta.
+    \item Si todas las comprobaciones son correctas, el sistema cambia el estado de la cuenta a inactiva.
+    \item El sistema confirma que el usuario se ha desactivado correctamente.
+    \item El sistema actualiza la lista de usuarios, mostrando el nuevo estado de la cuenta.
+  \end{itemize}
+
+  \si{Si el administrador selecciona «Volver»}
+
+  \begin{itemize}
+    \item El sistema vuelve a la pantalla de inicio, manteniendo la sesión del administrador.
   \end{itemize}}
   {\begin{itemize}
-    \item Si la operación se completa correctamente, la cuenta del usuario quedará desactivada.
-    \item El usuario desactivado no podrá identificarse en el sistema.
-    \item Los datos y las estadísticas del usuario se conservarán.
+    \item Si la operación se completa correctamente, la cuenta seleccionada queda desactivada.
+    \item El usuario desactivado no podrá volver a identificarse en el sistema.
+    \item Los datos personales, partidas y estadísticas del usuario se conservarán.
+    \item Si la operación falla o se cancela, el estado de la cuenta no se modificará.
+    \item La sesión del administrador permanecerá iniciada.
   \end{itemize}}
+    {
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{MenuAdmin.png}}
+    \caption{Menú del usuario administrador}
+    \label{fig:menu-admin}
+  \end{figure}
 
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{MenuAdmin.png}}
-  \caption{Menú de administración}
-  \label{fig:menu-admin}
-\end{figure}}
-
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{GestionUsuarios.png}}
-  \caption{Gestión de usuarios}
-  \label{fig:gestion-usuarios}
-\end{figure}}
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{GestionUsuarios.png}}
+    \caption{Gestión de usuarios}
+    \label{fig:gestion-usuarios}
+  \end{figure}
+  }
 
 \clearpage
-  {\begin{figure}[H]
-  \centering
-  \fbox{\includegraphics[width=0.85\linewidth]{ConfirmacionDesactivacion.png}}
-  \caption{Confirmación de desactivación}
-  \label{fig:confirmacion-desactivacion}
-\end{figure}}
+
+\cduBloque[0.9cm]{Interfaz Gráfica (continuación):}{
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.85\linewidth]{ConfirmacionDesactivacion.png}}
+    \caption{Confirmación de desactivación}
+    \label{fig:confirmacion-desactivacion}
+  \end{figure}
+}
 
 
 % ===========================================================================
