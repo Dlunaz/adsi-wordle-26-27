@@ -308,6 +308,7 @@ public class PanelPerfil extends PanelBase {
             });
 
             Estilo.secundario(volver);
+            Estilo.peligro(cerrarSesion);
 
             JPanel botonesPerfil = new JPanel(new GridLayout(1, 3, 12, 0));
             botonesPerfil.setOpaque(false);
@@ -683,6 +684,8 @@ public class PanelPerfil extends PanelBase {
             JButton boton = (JButton) componente;
             if (boton.getText() != null && boton.getText().startsWith("Volver")) {
                 Estilo.secundario(boton);
+            } else if (boton.getText() != null && boton.getText().startsWith("Cerrar sesión")) {
+                Estilo.peligro(boton);
             } else {
                 Estilo.primario(boton);
             }
