@@ -44,13 +44,6 @@ public class Wordle {
         //} 
 
         //------------PROBANDO-----------
-        try (var con = BaseDatos.conectar(); var st = con.createStatement()) {
-            st.executeUpdate("INSERT OR IGNORE INTO Usuario (id, nombreusuario, mail, contraseña) "
-                    + "VALUES (1, 'dani', 'dani@ejemplo.com', '123'), (2, 'oskar', 'oskar@ejemplo.com', '123')");
-            st.executeUpdate("INSERT OR IGNORE INTO Palabra VALUES ('PERRO', 5), ('CLAVE', 5)");
-        }
-        Sesion.iniciar(2, "jon", false);
-
         // Swing exige crear y modificar la interfaz desde su propio hilo: invokeLater se lo encarga a él.
         // Primero se aplica el estilo (colores y fuentes), después se crea la ventana y se muestra.
         SwingUtilities.invokeLater(() -> {
