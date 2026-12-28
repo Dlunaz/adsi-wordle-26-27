@@ -3,7 +3,9 @@ package eus.ehu.adsi.wordle.interfaz;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
 import java.awt.GridLayout;
+import java.awt.Rectangle;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -57,7 +59,8 @@ public class VentanaPrincipal extends JFrame {
         mostrar(INICIO);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1200, 720);
+        Rectangle areaUtil = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        setSize(Math.min(1280, areaUtil.width), Math.min(800, areaUtil.height));
         setMinimumSize(new Dimension(900, 600));
         setLocationRelativeTo(null);
     }

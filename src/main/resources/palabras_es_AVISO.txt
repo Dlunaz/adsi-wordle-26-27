@@ -1,0 +1,25 @@
+Listas de palabras de 5 y 7 letras incluidas en src/main/resources
+================================================================
+
+Todas están normalizadas a mayúsculas, sin tildes, conservando la Ñ y
+limitadas a las letras A-Z y Ñ. Hay una fuente por pareja de ficheros:
+
+1) RLA-ES (Hunspell, LibreOffice) -> palabras_5_rla-es.txt y palabras_7_rla-es.txt
+   Fuente: https://github.com/LibreOffice/dictionaries/tree/master/es
+   (es_ES.aff / es_ES.dic)
+   Licencia: triple disjunta GPLv3+, LGPLv3+ o MPL 1.1+.
+   Se expandieron las formas flexionadas (conjugaciones, plurales, etc.).
+   Es la fuente que carga actualmente BaseDatos.inicializar().
+   Incluye nombres propios y alguna forma que no está en el DLE (p. ej. TOKELAU).
+
+2) RAE (lemas del DLE, listado de la edición 23.8.1) -> palabras_5_rae.txt y palabras_7_rae.txt
+   Fuente: https://github.com/rubenperezm/ListadosPalabrasRAE (23-8-1.txt),
+   listado procedente de https://iedra.es/
+   Licencia del repositorio: Apache-2.0.
+   Son lemas, no todas las formas conjugadas (p. ej. falta CANTABA).
+
+3) Blinkered (palabras atestiguadas en corpus) -> palabras_5_blinkered.txt y palabras_7_blinkered.txt
+   Fuente: https://github.com/blinkered/blinkered-dictionary-es (words.txt)
+   Licencia de la lista: CC0-1.0.
+   Incluye formas flexionadas atestiguadas en textos, pero no es un diccionario
+   normativo y puede incluir formas poco habituales.

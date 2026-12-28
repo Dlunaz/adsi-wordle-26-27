@@ -4,6 +4,8 @@ import java.sql.SQLException;
 
 import javax.swing.SwingUtilities;
 
+import eus.ehu.adsi.wordle.gestores.GestorPartida;
+import eus.ehu.adsi.wordle.gestores.GestorRankings;
 import eus.ehu.adsi.wordle.interfaz.Estilo;
 import eus.ehu.adsi.wordle.interfaz.VentanaPrincipal;
 import eus.ehu.adsi.wordle.sqlite.BaseDatos;
@@ -13,7 +15,12 @@ import com.google.gson.JsonArray;
 import eus.ehu.adsi.wordle.gestores.GestorUsuarios;
 
 // TODO: revisar los tipos Object usados como sustituto de JSON y los parámetros sin tipo del diagrama.
+// TODO: plantearse alinear el retorno de rankings/estadísticas con el JSON del documento de comunicación
+// ({codigo, ...}), usar claves cerradas para "orden" y, si se adopta JSON, DTO/records con Gson en vez de List<Map>.
 public class Wordle {
+
+    private final GestorRankings gestorRankings = new GestorRankings();
+    private final GestorPartida gestorPartida = new GestorPartida();
 
     public Wordle() {
     }
@@ -32,7 +39,7 @@ public class Wordle {
     }
 
     public String obtenerPalabra() {
-        return null;
+        return gestorPartida.obtenerPalabra();
     }
 
     public String obtenerPalabraDiaria() {
@@ -44,7 +51,7 @@ public class Wordle {
     }
 
     public Object jugarPartida(String palabra, String intento) {
-        return null;
+        return gestorPartida.comprobarPalabra(palabra, intento);
     }
 
     public void inicializarTimer() {
@@ -75,7 +82,7 @@ public class Wordle {
     }
 
     public int crearPartida(String palabra, int idUsuario, String modoDeJuego) {
-        return 0;
+        return gestorPartida.crearPartida(palabra, idUsuario, modoDeJuego);
     }
 
     public int[][] obtenerResumen(int idUsuario) {
@@ -93,15 +100,15 @@ public class Wordle {
     }
 
     public Object obtenerRankingGlobal(String orden) {
-        return null;
+        return gestorRankings.obtenerRankingGlobal(orden);
     }
 
     public Object obtenerRankingPorModo(String tipoModo, String orden) {
-        return null;
+        return gestorRankings.obtenerRankingPorModo(tipoModo, orden);
     }
 
     public Object obtenerEstadisticasDetalladas(int idUsuario, String tipoModo) {
-        return null;
+        return gestorRankings.obtenerEstadisticasDetalladas(idUsuario, tipoModo);
     }
 
     public Object obtenerInfoResumen(int idUsuario, int idPartida) {
