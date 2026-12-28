@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +15,7 @@ import javax.swing.ActionMap;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.InputMap;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.KeyStroke;
@@ -33,6 +35,9 @@ public class PanelClasico extends PanelBase {
     private String palabraSecreta;
     private int filaActual;
     private boolean partidaTerminada;
+    private final List<List<Integer>> coloresIntentos = new ArrayList<>();
+    private final JButton compartir = new JButton("Compartir resultado");
+    private boolean partidaGanada;
 
     public PanelClasico(VentanaPrincipal ventana) {
         super(ventana, "Modo clásico");
@@ -49,6 +54,9 @@ public class PanelClasico extends PanelBase {
         aviso.setPreferredSize(new Dimension(320, 18));
         aviso.setMaximumSize(aviso.getPreferredSize());
         teclado.setMaximumSize(teclado.getPreferredSize());
+        compartir.setAlignmentX(Component.CENTER_ALIGNMENT);
+        Estilo.primario(compartir);
+        compartir.addActionListener(e -> compartirResultado());
 
         contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
         contenido.setOpaque(false);
@@ -58,6 +66,8 @@ public class PanelClasico extends PanelBase {
         contenido.add(tablero);
         contenido.add(Box.createRigidArea(new Dimension(0, 8)));
         contenido.add(aviso);
+        contenido.add(Box.createRigidArea(new Dimension(0, 8)));
+        contenido.add(compartir);
         contenido.add(Box.createRigidArea(new Dimension(0, 8)));
         contenido.add(teclado);
         contenido.add(Box.createVerticalGlue());
@@ -84,6 +94,9 @@ public class PanelClasico extends PanelBase {
         palabraSecreta = ventana.getWordle().obtenerPalabra();
         filaActual = 0;
         partidaTerminada = false;
+        coloresIntentos.clear();
+        partidaGanada = false;
+        compartir.setEnabled(false);
         intentoActual.setLength(0);
         aviso.setText(" ");
         tablero.vaciar();
@@ -185,6 +198,9 @@ public class PanelClasico extends PanelBase {
                         + resultado.get("resumenIntentoColor"));
                 @SuppressWarnings("unchecked")
                 List<Integer> colores = (List<Integer>) resultado.get("resumenIntentoColor");
+                if (colores != null) {
+                    coloresIntentos.add(colores);
+                }
                 tablero.pintarFila(filaActual, colores);
                 // La fila queda fijada; el siguiente intento se escribe en la fila de abajo.
                 String intento = intentoActual.toString();
@@ -195,6 +211,7 @@ public class PanelClasico extends PanelBase {
                     aviso.setForeground(Estilo.VERDE_OSCURO);
                     aviso.setText("¡Has ganado!");
                     partidaTerminada = true;
+                    partidaGanada = true;
                 } else {
                     System.out.println("[DEBUG] Palabra en diccionario: " + intento);
                     filaActual++;
@@ -207,10 +224,25 @@ public class PanelClasico extends PanelBase {
                         aviso.setText("No coincide");
                     }
                 }
+                actualizarCompartir();
             }
         } else {
             System.out.println("[DEBUG] Intento demasiado corto (" + longitud + "/5): " + intentoActual);
         }
+    }
+
+    // F7-01/F7-02: solo se comparte una partida terminada y con sesión iniciada
+    private void actualizarCompartir() {
+        compartir.setEnabled(partidaTerminada && Sesion.estaIdentificado());
+    }
+
+    private void compartirResultado() {
+        if (!partidaTerminada || !Sesion.estaIdentificado()) {
+            return;
+        }
+        String resumen = CompartirResultado.generar("Clásico", partidaGanada,
+                coloresIntentos, null);
+        CompartirResultado.mostrar(this, resumen);
     }
 
     private void borrarLetra() {
