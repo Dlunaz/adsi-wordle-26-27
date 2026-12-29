@@ -100,6 +100,9 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
             Double promedioIntentos) throws SQLException {
         gestorPartida.guardarPartidaExtra(idUsuario, idPartida, palabra, modoDeJuego, ganada, resumenIntentos,
                 tiempoEmpleado, rachaFinal, promedioIntentos);
+        if (ganada != null) {
+            comprobarLogrosConseguidos();
+        }
     }
 
     public JsonArray mostrarLogros() throws SQLException {
@@ -114,8 +117,8 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
         return new GestorLogros().mostrarLogrosPersonales(id);
     }
 
-    public JsonArray comprobarLogrosConseguidos() throws SQLException {
-        return new GestorLogros().comprobarLogrosConseguidos();
+    public void comprobarLogrosConseguidos() throws SQLException {
+        new GestorLogros().comprobarLogrosConseguidos();
     }
 
     public Object comprobarDiaria(int idUsuario) throws SQLException {
@@ -139,6 +142,9 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
     public void guardarPartidaDiaria(String palabra, String modoDeJuego, int idUsuario, Boolean ganada,
         String resumenIntentos) throws SQLException {
          new GestorPartida().guardarPartida(palabra, modoDeJuego, idUsuario, ganada, resumenIntentos);
+         if (ganada != null) {
+             comprobarLogrosConseguidos();
+         }
         }
 
     public void calcularEstadisticasDiaria(Object json) {

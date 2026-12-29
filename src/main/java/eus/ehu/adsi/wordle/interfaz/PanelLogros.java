@@ -8,6 +8,8 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Cursor;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -26,6 +28,9 @@ import eus.ehu.adsi.wordle.Sesion;
 
 // Funcionalidad 6
 public class PanelLogros extends PanelBase {
+
+    private static final DateTimeFormatter FORMATO_FECHA_LOGRO =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     public PanelLogros(VentanaPrincipal ventana) {
         super(ventana, "Logros");
@@ -100,9 +105,9 @@ public class PanelLogros extends PanelBase {
         String nombreLogro = logro.get("nombre").getAsString();
         JPanel tarjeta = new JPanel();
         tarjeta.setLayout(new BoxLayout(tarjeta, BoxLayout.Y_AXIS));
-        tarjeta.setPreferredSize(new Dimension(230, 230));
-        tarjeta.setMinimumSize(new Dimension(230, 230));
-        tarjeta.setMaximumSize(new Dimension(230, 230));
+        tarjeta.setPreferredSize(new Dimension(280, 230));
+        tarjeta.setMinimumSize(new Dimension(280, 230));
+        tarjeta.setMaximumSize(new Dimension(280, 230));
         tarjeta.setBackground(Estilo.TARJETA);
         tarjeta.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Estilo.TINTA, 2),
@@ -126,7 +131,8 @@ public class PanelLogros extends PanelBase {
         descripcion.setHorizontalAlignment(SwingConstants.CENTER);
         descripcion.setAlignmentX(CENTER_ALIGNMENT);
         JLabel estado = new JLabel(logro.has("fechaObtencion")
-                ? "Conseguido el: " + logro.get("fechaObtencion").getAsString()
+                ? "Conseguido el: " + LocalDateTime.parse(logro.get("fechaObtencion").getAsString())
+                        .format(FORMATO_FECHA_LOGRO)
                 : "Aún no conseguido");
         estado.setFont(Estilo.normal(12));
         estado.setHorizontalAlignment(SwingConstants.CENTER);

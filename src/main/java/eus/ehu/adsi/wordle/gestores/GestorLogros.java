@@ -7,9 +7,9 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-
-import javax.swing.JOptionPane;
+import java.util.Set;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -22,88 +22,102 @@ public class GestorLogros {
     public GestorLogros() {
     }
 
-    public JsonArray comprobarLogrosConseguidos() throws SQLException {
+    public void comprobarLogrosConseguidos() throws SQLException {
         int idUsuario = Sesion.getIdUsuario();
         int partidasJugadas = 0;
         int rachaActual = 0;
-        boolean primeraPartidaGanada = false;
+        boolean haGanadoPartida = false;
+        boolean aciertoALaPrimera = false;
         List<String> logrosPorOtorgar = new ArrayList<>();
-        JsonArray logrosNuevos = new JsonArray();
+        List<String> logrosNuevos = new ArrayList<>();
 
         try (Connection con = BaseDatos.conectar()) {
-            con.setAutoCommit(false);
-            try {
-                String sqlPartidas = """
-                        SELECT ganada
-                        FROM Partida
-                        WHERE id = ?
-                        ORDER BY FechaHora
-                        """;
-                try (PreparedStatement ps = con.prepareStatement(sqlPartidas)) {
+            String sqlPartidas = """
+                    SELECT ganada, resumenIntentos
+                    FROM Partida
+                    WHERE id = ? AND ganada IS NOT NULL
+                    ORDER BY FechaHora
+                    """;
+            try (PreparedStatement ps = con.prepareStatement(sqlPartidas)) {
+                ps.setInt(1, idUsuario);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        boolean ganada = rs.getInt("ganada") == 1;
+                        haGanadoPartida |= ganada;
+                        String resumenIntentos = rs.getString("resumenIntentos");
+                        if (ganada && resumenIntentos != null && !resumenIntentos.isBlank()
+                                && resumenIntentos.trim().split(",", -1).length == 1) {
+                            aciertoALaPrimera = true;
+                        }
+                        partidasJugadas++;
+                        rachaActual = ganada ? rachaActual + 1 : 0;
+                    }
+                }
+            }
+
+            if (haGanadoPartida) {
+                logrosPorOtorgar.add("Primera Victoria");
+            }
+            if (aciertoALaPrimera) {
+                logrosPorOtorgar.add("A la Primera");
+            }
+            if (rachaActual >= 10) {
+                logrosPorOtorgar.add("Racha de Fuego");
+            }
+            if (partidasJugadas >= 100) {
+                logrosPorOtorgar.add("Centenario");
+            }
+
+            if (!logrosPorOtorgar.isEmpty()) {
+                Set<String> logrosExistentes = new HashSet<>();
+                String sqlLogrosExistentes = "SELECT nombre FROM Consigue WHERE id = ?";
+                try (PreparedStatement ps = con.prepareStatement(sqlLogrosExistentes)) {
                     ps.setInt(1, idUsuario);
                     try (ResultSet rs = ps.executeQuery()) {
                         while (rs.next()) {
-                            boolean ganada = rs.getInt("ganada") == 1 && !rs.wasNull();
-                            if (partidasJugadas == 0) {
-                                primeraPartidaGanada = ganada;
-                            }
-                            partidasJugadas++;
-                            rachaActual = ganada ? rachaActual + 1 : 0;
+                            logrosExistentes.add(rs.getString("nombre"));
                         }
                     }
                 }
+                logrosPorOtorgar.removeIf(logrosExistentes::contains);
+            }
 
-                if (primeraPartidaGanada) {
-                    logrosPorOtorgar.add("Primera Victoria");
-                }
-                if (rachaActual >= 10) {
-                    logrosPorOtorgar.add("Racha de Fuego");
-                }
-                if (partidasJugadas >= 100) {
-                    logrosPorOtorgar.add("Centenario");
-                }
-
-                String fechaObtencion = LocalDateTime.now()
-                        .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-                String sqlLogro = """
-                        INSERT OR IGNORE INTO Consigue (id, nombre, fechaObtencion)
-                        SELECT ?, nombre, ?
-                        FROM Logro
-                        WHERE nombre = ?
-                        """;
-                try (PreparedStatement ps = con.prepareStatement(sqlLogro)) {
-                    for (String nombreLogro : logrosPorOtorgar) {
-                        ps.setInt(1, idUsuario);
-                        ps.setString(2, fechaObtencion);
-                        ps.setString(3, nombreLogro);
-                        if (ps.executeUpdate() > 0) {
-                            JsonObject logro = new JsonObject();
-                            logro.addProperty("nombre", nombreLogro);
-                            logro.addProperty("fechaObtencion", fechaObtencion);
-                            logrosNuevos.add(logro);
-                        }
-                    }
-                }
-                con.commit();
-            } catch (SQLException e) {
+            if (!logrosPorOtorgar.isEmpty()) {
+                con.setAutoCommit(false);
                 try {
-                    con.rollback();
-                } catch (SQLException rollbackException) {
-                    e.addSuppressed(rollbackException);
+                    String fechaObtencion = LocalDateTime.now()
+                            .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+                    String sqlLogro = """
+                            INSERT OR IGNORE INTO Consigue (id, nombre, fechaObtencion)
+                            SELECT ?, nombre, ?
+                            FROM Logro
+                            WHERE nombre = ?
+                            """;
+                    try (PreparedStatement ps = con.prepareStatement(sqlLogro)) {
+                        for (String nombreLogro : logrosPorOtorgar) {
+                            ps.setInt(1, idUsuario);
+                            ps.setString(2, fechaObtencion);
+                            ps.setString(3, nombreLogro);
+                            if (ps.executeUpdate() > 0) {
+                                logrosNuevos.add(nombreLogro);
+                            }
+                        }
+                    }
+                    con.commit();
+                } catch (SQLException e) {
+                    try {
+                        con.rollback();
+                    } catch (SQLException rollbackException) {
+                        e.addSuppressed(rollbackException);
+                    }
+                    throw e;
                 }
-                throw e;
             }
         }
 
         if (!logrosNuevos.isEmpty()) {
-            List<String> nombres = new ArrayList<>();
-            for (int i = 0; i < logrosNuevos.size(); i++) {
-                nombres.add(logrosNuevos.get(i).getAsJsonObject().get("nombre").getAsString());
-            }
-            JOptionPane.showMessageDialog(null, String.join("\n", nombres),
-                    "¡Logro conseguido!", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("¡Logro conseguido! " + String.join(", ", logrosNuevos));
         }
-        return logrosNuevos;
     }
 
     public JsonArray mostrarLogrosPersonales(int id) throws SQLException {
