@@ -156,7 +156,7 @@ public class GestorLogros {
                 JOIN Consigue c ON c.id = u.id
                 WHERE c.nombre = ?
                 ORDER BY u.nombreusuario COLLATE NOCASE
-                """;
+                """ + (Sesion.estaIdentificado() ? "" : " LIMIT 10");
         try (Connection con = BaseDatos.conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nombre);
