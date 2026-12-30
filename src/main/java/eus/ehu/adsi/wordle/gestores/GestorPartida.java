@@ -30,8 +30,8 @@ public class GestorPartida {
         String fecha = GestorDiaria.diaDeJuego.toString();
 
         try (Connection con = BaseDatos.conectar()) {
-            // En clásico y diaria se reutiliza la partida del día; en modos extra cada partida es nueva
-            if (!esModoExtra(modoDeJuego)) {
+            // La diaria reutiliza la partida del día; clásico y extra crean una partida nueva cada vez
+            if ("DIARIA".equals(modoDeJuego)) {
                 try (PreparedStatement ps = con.prepareStatement(
                         "SELECT idPartida FROM Partida WHERE id = ? AND tipo = ? AND substr(FechaHora, 1, 10) = ?")) {
                     ps.setInt(1, idUsuario);
@@ -91,6 +91,25 @@ public class GestorPartida {
             ps.setString(4, modoDeJuego);
             ps.setString(5, palabra);
             ps.setString(6, GestorDiaria.diaDeJuego.toString());
+            ps.executeUpdate();
+        }
+    }
+
+    public void guardarPartida(int idPartida, String palabra, String modoDeJuego, int idUsuario,
+            Boolean ganada, String resumenIntentos) throws SQLException {
+        Integer resultado = ganada == null ? null : (ganada ? 1 : 0);
+
+        try (Connection con = BaseDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(
+                     "UPDATE Partida SET resumenIntentos = ?, ganada = ? "
+                             + "WHERE id = ? AND idPartida = ? AND tipo = ? AND texto = ? "
+                             + "AND ganada IS NULL")) {
+            ps.setString(1, resumenIntentos);
+            ps.setObject(2, resultado);
+            ps.setInt(3, idUsuario);
+            ps.setInt(4, idPartida);
+            ps.setString(5, modoDeJuego);
+            ps.setString(6, palabra);
             ps.executeUpdate();
         }
     }

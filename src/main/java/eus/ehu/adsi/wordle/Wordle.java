@@ -86,12 +86,19 @@ public int[] calcularEstadisticasDiaria(java.util.List<String[]> partidas) {
     public void inicializarTimer() {
     }
 
-    public int guardarPartida(String palabra, String modoDeJuego, int idUsuario, boolean ganada) {
-        try {
-            gestorPartida.guardarPartida(palabra, modoDeJuego, idUsuario, ganada, "");
-            return 1;
-        } catch (SQLException e) {
-            throw new RuntimeException("No se pudo guardar la partida", e);
+    public void guardarPartida(String palabra, String modoDeJuego, int idUsuario, Boolean ganada,
+            String resumenIntentos) throws SQLException {
+        gestorPartida.guardarPartida(palabra, modoDeJuego, idUsuario, ganada, resumenIntentos);
+        if (ganada != null) {
+            comprobarLogrosConseguidos();
+        }
+    }
+
+    public void guardarPartida(int idPartida, String palabra, String modoDeJuego, int idUsuario,
+            Boolean ganada, String resumenIntentos) throws SQLException {
+        gestorPartida.guardarPartida(idPartida, palabra, modoDeJuego, idUsuario, ganada, resumenIntentos);
+        if (ganada != null) {
+            comprobarLogrosConseguidos();
         }
     }
 

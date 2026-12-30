@@ -36,8 +36,10 @@ public class PanelClasico extends PanelBase {
     private int filaActual;
     private boolean partidaTerminada;
     private final List<List<Integer>> coloresIntentos = new ArrayList<>();
+    private final List<String> resumenIntentos = new ArrayList<>();
     private final JButton compartir = new JButton("Compartir resultado");
     private boolean partidaGanada;
+    private int idPartida;
 
     public PanelClasico(VentanaPrincipal ventana) {
         super(ventana, "Modo clásico");
@@ -95,6 +97,7 @@ public class PanelClasico extends PanelBase {
         filaActual = 0;
         partidaTerminada = false;
         coloresIntentos.clear();
+        resumenIntentos.clear();
         partidaGanada = false;
         compartir.setEnabled(false);
         intentoActual.setLength(0);
@@ -106,7 +109,9 @@ public class PanelClasico extends PanelBase {
             return;
         }
         if (Sesion.estaIdentificado()) {
-            ventana.getWordle().crearPartida(palabraSecreta, Sesion.getIdUsuario(), "Clasico");
+            idPartida = ventana.getWordle().crearPartida(palabraSecreta, Sesion.getIdUsuario(), "Clasico");
+        } else {
+            idPartida = 0;
         }
         System.out.println("[DEBUG] Palabra secreta: " + palabraSecreta);
     }
@@ -206,12 +211,14 @@ public class PanelClasico extends PanelBase {
                 String intento = intentoActual.toString();
                 teclado.pintarIntento(intento, colores);
                 intentoActual.setLength(0);
+                resumenIntentos.add(intento);
                 if (Boolean.TRUE.equals(resultado.get("ganado"))) {
                     System.out.println("[DEBUG] Palabra acertada: " + intento);
                     aviso.setForeground(Estilo.VERDE_OSCURO);
                     aviso.setText("¡Has ganado!");
                     partidaTerminada = true;
                     partidaGanada = true;
+                    guardarPartida(true);
                 } else {
                     System.out.println("[DEBUG] Palabra en diccionario: " + intento);
                     filaActual++;
@@ -219,7 +226,9 @@ public class PanelClasico extends PanelBase {
                         partidaTerminada = true;
                         aviso.setForeground(Estilo.ROJO);
                         aviso.setText("¡Has perdido! La palabra era " + palabraSecreta);
+                        guardarPartida(false);
                     } else {
+                        guardarPartida(null);
                         aviso.setForeground(Estilo.TEXTO_SUAVE);
                         aviso.setText("No coincide");
                     }
@@ -243,6 +252,24 @@ public class PanelClasico extends PanelBase {
         String resumen = CompartirResultado.generar("Clásico", partidaGanada,
                 coloresIntentos, null);
         CompartirResultado.mostrar(this, resumen);
+    }
+
+    private void guardarPartida(Boolean ganada) {
+        if (!Sesion.estaIdentificado()) {
+            return;
+        }
+        try {
+            ventana.getWordle().guardarPartida(
+                    idPartida,
+                    palabraSecreta,
+                    "Clasico",
+                    Sesion.getIdUsuario(),
+                    ganada,
+                    String.join(",", resumenIntentos));
+        } catch (java.sql.SQLException e) {
+            aviso.setForeground(Estilo.ROJO);
+            aviso.setText("Error al guardar la partida");
+        }
     }
 
     private void borrarLetra() {
