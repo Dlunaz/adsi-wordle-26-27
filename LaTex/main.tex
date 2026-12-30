@@ -1939,8 +1939,6 @@ Esta relación tiene asociada \texttt{fechaObtencion}, que almacena la fecha en 
 
 % TODO: breve introducción a los diagramas de comunicación.
 
-\subsection{Funcionalidad 1: Identificación y perfil}
-
 % =========================================================================
 % FUNCIONALIDAD 1: DIAGRAMAS DE COMUNICACIÓN
 % =========================================================================
@@ -3821,16 +3819,17 @@ Correcto \\
 \tablaPruebas
 
 F6-01 &
-Usuario invitado accede a la pestaña de consultar logros para ver el nombre de los logros y los usuarios que los han conseguido. &
+Usuario invitado accede a la pestaña de logros para ver los logros. &
 Se muestra el listado general de logros del juego. &
 Se muestra el listado general de logros del juego. &
 Correcto. \\
 \hline
 
+
 F6-02 &
-Usuario registrado selecciona un logro específico en la lista general. &
-Se visualiza un listado completo de los usuarios que han conseguido dicho logro. &
-Se visualiza un listado completo de los usuarios que han conseguido dicho logro. &
+Usuario registrado accede a la pestaña "Logros". &
+Se muestra el listado de logros obtenidos, la fecha de obtención y los logros pendientes. &
+Se muestra el listado de logros obtenidos, la fecha de obtención y los logros pendientes. &
 Correcto. \\
 \hline
 
@@ -3842,55 +3841,48 @@ Correcto. \\
 \hline
 
 F6-04 &
-Usuario invitado intenta acceder a la pestaña de consultar logros propios. &
-Se deniega el acceso y se muestra que la opción no está disponible para invitados. &
-Se deniega el acceso y se muestra que la opción no está disponible para invitados. &
+Usuario registrado selecciona un logro específico en la lista general. &
+Se visualiza un listado completo de los usuarios que han conseguido dicho logro. &
+Se visualiza un listado completo de los usuarios que han conseguido dicho logro. &
 Correcto. \\
 \hline
 
 F6-05 &
-Usuario registrado accede a la opción "Mis logros". &
-Se muestra el listado de logros obtenidos, la fecha de obtención y los logros pendientes. &
-Se muestra el listado de logros obtenidos, la fecha de obtención y los logros pendientes. &
+Usuario registrado finaliza una partida cumpliendo la condición de ganar la primera partida. &
+El sistema comprueba la condición al finalizar la partida y le otorga el logro "Primera Victoria". &
+El sistema comprueba la condición al finalizar la partida y le otorga el logro "Primera Victoria". &
 Correcto. \\
 \hline
 
 F6-06 &
-Usuario registrado finaliza una partida cumpliendo la condición de ganar la primera partida. &
-El sistema comprueba la condición al finalizar la partida y le otorga el logro correspondiente. &
-El sistema comprueba la condición al finalizar la partida y le otorga el logro correspondiente. &
+Usuario registrado gana 10 partidas consecutivas. &
+El sistema comprueba la racha al finalizar la partida y otorga el logro "Racha de Fuego". &
+El sistema comprueba la racha al finalizar la partida y otorga el logro "Racha de Fuego". &
 Correcto. \\
 \hline
 
 F6-07 &
-Usuario registrado gana un número determinado de partidas consecutivas. &
-El sistema comprueba la racha al finalizar la partida y otorga el logro por partidas consecutivas. &
-El sistema comprueba la racha al finalizar la partida y otorga el logro por partidas consecutivas. &
+Usuario registrado acierta una palabra en el primer intento de una partida. &
+Se comprueba al finalizar la partida y se le otorga el logro "A la Primera". &
+Se comprueba al finalizar la partida y se le otorga el logro "A la Primera". &
 Correcto. \\
 \hline
 
 F6-08 &
-Usuario registrado acierta una palabra en el primer intento de una partida. &
-Se comprueba al finalizar la partida y se le otorga el logro de acertar en el primer intento. &
-Se comprueba al finalizar la partida y se le otorga el logro de acertar en el primer intento. &
+Usuario registrado alcanza 100 partidas jugadas en total. &
+Se comprueba la acumulación al finalizar la partida y se le otorga el logro "Centenario". &
+Se comprueba la acumulación al finalizar la partida y se le otorga el logro "Centenario". &
 Correcto. \\
 \hline
 
 F6-09 &
-Usuario registrado alcanza un determinado número de partidas jugadas en total. &
-Se comprueba la acumulación al finalizar la partida y se le otorga el logro asociado. &
-Se comprueba la acumulación al finalizar la partida y se le otorga el logro asociado. &
+Usuario registrado revisa sus logros propios tras haber obtenido uno nuevo. &
+El logro pasa a estar obtenido y refleja la fecha y hora exacta en la que lo consiguió. &
+El logro pasa a estar obtenido y refleja la fecha y hora exacta en la que lo consiguió. &
 Correcto. \\
 \hline
 
 F6-10 &
-Usuario registrado revisa sus logros propios tras haber obtenido uno nuevo. &
-El logro pasa a estar obtenido y refleja la fecha exacta en la que lo consiguió. &
-El logro pasa a estar obtenido y refleja la fecha exacta en la que lo consiguió. &
-Correcto. \\
-\hline
-
-F6-11 &
 Usuario invitado finaliza una partida cumpliendo los requisitos de un logro (ej. ganar en el primer intento). &
 El sistema no otorga ningún logro ni guarda fecha de obtención al no estar el usuario identificado. &
 El sistema no otorga ningún logro ni guarda fecha de obtención al no estar el usuario identificado. &
@@ -3898,38 +3890,24 @@ Correcto. \\
 \hline
 
 F6-12 &
-Usuario utiliza la barra de búsqueda (icono de lupa) en la pantalla para buscar un logro específico por su nombre. &
-El sistema filtra dinámicamente y muestra únicamente los logros que coinciden con el texto introducido. &
-El sistema filtra dinámicamente y muestra únicamente los logros que coinciden con el texto introducido. &
+Usuario pulsa sobre un logro que todavía no ha sido conseguido por ningún jugador en el sistema. &
+Aparece un mensaje indicando que nadie lo ha conseguido aún. &
+Aparece un mensaje indicando que nadie lo ha conseguido aún. &
 Correcto. \\
 \hline
 
 F6-13 &
-Usuario pulsa sobre un logro recién creado o muy difícil que todavía no ha sido conseguido por ningún jugador en el sistema. &
-El listado de usuarios se muestra vacío o aparece un mensaje indicando que nadie lo ha conseguido aún. &
-El listado de usuarios se muestra vacío o aparece un mensaje indicando que nadie lo ha conseguido aún. &
-Correcto. \\
-\hline
-
-F6-14 &
 Usuario registrado finaliza una partida y cumple las condiciones de dos logros simultáneamente (ej. ganar la primera partida y acertar en el primer intento). &
 El sistema evalúa al finalizar la partida y otorga ambos logros al mismo tiempo, registrando la fecha en ambos. &
 El sistema evalúa al finalizar la partida y otorga ambos logros al mismo tiempo, registrando la fecha en ambos. &
 Correcto. \\
 \hline
 
-F6-15 &
-Usuario registrado en la pestaña "Mis logros" pulsa sobre un logro que aparece en la sección de "logros pendientes". &
-Se muestra el listado completo de los otros usuarios que ya han conseguido ese logro, aunque el usuario actual no lo tenga. &
-Se muestra el listado completo de los otros usuarios que ya han conseguido ese logro, aunque el usuario actual no lo tenga. &
+F6-14 &
+Usuario registrado abre un logro que ha sido conseguido por una cantidad masiva de usuarios (ej. +100 jugadores). &
+El sistema muestra la lista completa utilizando carga progresiva (scroll infinito) sin bloquear la interfaz ni exceder tiempos de carga aceptables. &
+El sistema muestra la lista completa utilizando carga progresiva sin bloquear la interfaz ni exceder tiempos de carga aceptables. &
 Correcto. \\
-\hline
-
-F6-16 &
-Usuario registrado abre un logro que ha sido conseguido por una cantidad masiva de usuarios (ej. +1000 jugadores). &
-El sistema muestra la lista completa utilizando paginación o carga progresiva (scroll infinito) sin bloquear la interfaz ni exceder tiempos de carga aceptables. &
-El sistema muestra la lista completa utilizando paginación o carga progresiva sin bloquear la interfaz. &
-Prueba de estrés y usabilidad ante la nueva regla de "lista completa". \\
 \hline
 
 \end{longtable}
