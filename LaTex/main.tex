@@ -3016,7 +3016,435 @@ a solicitar la lista de usuarios para mostrar el estado actualizado.
 \clearpage
 \subsection{Funcionalidad 3: Palabra diaria}
 
-% TODO: responsable de la funcionalidad 3.
+\begingroup
+\newcommand{\pasocom}[3]{%
+    \par
+    \begingroup
+    \raggedright
+    \emergencystretch=3em
+    \hangindent=\dimexpr#1em+2em\relax
+    \hangafter=1
+    \noindent
+    \hspace*{#1em}\textbf{#2}\enspace #3
+    \par
+    \endgroup
+}
+
+\newcommand{\condcom}[2]{%
+    \par
+    \begingroup
+    \raggedright
+    \emergencystretch=3em
+    \hangindent=#1em
+    \hangafter=1
+    \noindent
+    \hspace*{#1em}\textit{#2}
+    \par
+    \endgroup
+}
+
+\newcommand{\figuracom}[3]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[
+            width=0.95\linewidth,
+            height=0.45\textheight,
+            keepaspectratio
+        ]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+\clearpage
+
+\subsubsection{CU Palabra diaria}
+
+\paragraph{Explicación del diagrama}
+
+El usuario selecciona la opción «Palabra diaria» del menú lateral.
+Si no ha iniciado sesión, se le deniega el acceso y se le ofrece ir
+a la pantalla de inicio de sesión.
+
+Si está identificado, Wordle obtiene la palabra del día. La palabra
+es la misma para todos los usuarios: si todavía no hay ninguna para
+la fecha actual, GestorDiaria elige una al azar y la guarda.
+
+A continuación se crea la partida del usuario, si no existe, y se
+recuperan los intentos ya introducidos. También se cargan las
+partidas terminadas para mostrar las estadísticas y el histórico.
+
+Con cada intento se comprueba que la palabra sea válida, se calculan
+los colores y se guarda el progreso. La partida termina al acertar
+la palabra o al agotar los seis intentos, y entonces se comprueban
+los logros conseguidos.
+
+\clearpage
+\paragraph{Diagrama de comunicación}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=\linewidth,
+        height=0.85\textheight,
+        keepaspectratio
+    ]{imagenes/CU Palabra diaria.png}
+    \caption{Diagrama de comunicación del CU Palabra diaria.}
+    \label{fig:com-palabra-diaria}
+\end{figure}
+
+\clearpage
+\paragraph{Pasos del diagrama de comunicación}
+
+\pasocom{0}{1.}{El usuario selecciona «Palabra diaria» en el menú lateral.}
+
+\pasocom{0}{2.}{Se abre la interfaz de la partida diaria. \texttt{alMostrar()}}
+
+\pasocom{1}{2.1.}{Se fija el día de juego, que se mantiene aunque cambie la fecha durante la partida. \texttt{fijarDiaDeJuego()}.}
+
+\pasocom{2}{2.1.1.}{\texttt{diaDeJuego} \texttt{=} \texttt{LocalDate.now()}.}
+
+\pasocom{1}{2.2.}{Se comprueba si hay una sesión iniciada. \texttt{estaIdentificado():} \texttt{boolean}.}
+
+\condcom{0}{[no está identificado]}
+
+\pasocom{1}{2.3.}{\texttt{mostrarAccesoDenegado(seccion:} \texttt{String):} \texttt{JPanel}.}
+
+\condcom{0}{[está identificado]}
+
+\pasocom{1}{2.4.}{\texttt{getIdUsuario():} \texttt{int}.}
+
+\pasocom{1}{2.5.}{Se solicita la palabra del día. \texttt{obtenerPalabraDiaria():} \texttt{String}.}
+
+\pasocom{2}{2.5.1.}{\texttt{obtPalabraDiaria():} \texttt{String}.}
+
+\pasocom{3}{2.5.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{texto}\\
+\texttt{FROM} \texttt{Diaria}\\
+\texttt{WHERE} \texttt{fecha} \texttt{=} \texttt{?}
+\end{quote}
+
+\pasocom{4}{2.5.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{3}{2.5.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{2}{[hay palabra para ese día]}
+
+\pasocom{3}{2.5.1.3.}{\texttt{getString("texto"):} \texttt{String}.}
+
+\condcom{2}{[no hay palabra]}
+
+\pasocom{3}{2.5.1.4.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{palabra}\\
+\texttt{FROM} \texttt{Palabra}\\
+\texttt{WHERE} \texttt{longitudPalabra} \texttt{=} \texttt{5}\\
+\texttt{ORDER} \texttt{BY} \texttt{RANDOM()} \texttt{LIMIT} \texttt{1}
+\end{quote}
+
+\pasocom{4}{2.5.1.4.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{3}{2.5.1.5.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{2}{[hay palabras de 5 letras]}
+
+\pasocom{3}{2.5.1.6.}{\texttt{getString("palabra"):} \texttt{String}.}
+
+\pasocom{3}{2.5.1.7.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{INSERT} \texttt{INTO} \texttt{Diaria} \texttt{(texto,} \texttt{fecha)}\\
+\texttt{VALUES} \texttt{(?,} \texttt{?)}
+\end{quote}
+
+\condcom{2}{[no hay palabras de 5 letras]}
+
+\pasocom{3}{}{Se devuelve nulo.}
+
+\condcom{1}{[palabra = null]}
+
+\pasocom{1}{}{Se muestra el aviso «No se pudo cargar la palabra».}
+
+\condcom{1}{[hay palabra]}
+
+\pasocom{1}{2.6.}{Se crea la partida del día si todavía no existe. \texttt{crearPartida(palabra:} \texttt{String,} \texttt{idUsuario:} \texttt{int,} \texttt{modoDeJuego:} \texttt{String):} \texttt{int}.}
+
+\pasocom{2}{2.6.1.}{\texttt{crearPartida(palabra:} \texttt{String,} \texttt{idUsuario:} \texttt{int,} \texttt{modoDeJuego:} \texttt{String):} \texttt{int}.}
+
+\pasocom{3}{2.6.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{idPartida}\\
+\texttt{FROM} \texttt{Partida}\\
+\texttt{WHERE} \texttt{id} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{tipo} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{substr(FechaHora,1,10)} \texttt{=} \texttt{?}
+\end{quote}
+
+\pasocom{4}{2.6.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{3}{2.6.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{2}{[ya existe la partida]}
+
+\pasocom{3}{2.6.1.3.}{\texttt{getInt("idPartida"):} \texttt{int}.}
+
+\condcom{2}{[no existe]}
+
+\pasocom{3}{2.6.1.4.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{COALESCE(MAX(idPartida),0)+1}\\
+\texttt{FROM} \texttt{Partida}\\
+\texttt{WHERE} \texttt{id} \texttt{=} \texttt{?}
+\end{quote}
+
+\pasocom{4}{2.6.1.4.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{3}{2.6.1.5.}{\texttt{next():} \texttt{boolean}.}
+
+\pasocom{3}{2.6.1.6.}{\texttt{getInt(1):} \texttt{int}.}
+
+\pasocom{3}{2.6.1.7.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{INSERT} \texttt{INTO} \texttt{Partida} \texttt{(texto,} \texttt{tipo,} \texttt{id,} \texttt{FechaHora,} \texttt{resumenIntentos,} \texttt{idPartida)}\\
+\texttt{VALUES} \texttt{(?,} \texttt{?,} \texttt{?,} \texttt{?,} \texttt{'',} \texttt{?)}
+\end{quote}
+
+\pasocom{1}{2.7.}{Se recuperan los intentos ya introducidos. \texttt{obtenerResumen(idUsuario:} \texttt{int):} \texttt{String}.}
+
+\pasocom{2}{2.7.1.}{\texttt{obtener(idUsuario:} \texttt{int):} \texttt{String}.}
+
+\pasocom{3}{2.7.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{resumenIntentos}\\
+\texttt{FROM} \texttt{Partida}\\
+\texttt{WHERE} \texttt{id} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{tipo} \texttt{=} \texttt{'DIARIA'}\\
+\texttt{AND} \texttt{substr(FechaHora,1,10)} \texttt{=} \texttt{?}
+\end{quote}
+
+\pasocom{4}{2.7.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{3}{2.7.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{2}{[hay partida]}
+
+\pasocom{3}{2.7.1.3.}{\texttt{getString("resumenIntentos"):} \texttt{String}.}
+
+\condcom{1}{[hay palabra]}
+
+\condcom{0}{[para cada intento guardado]}
+
+\pasocom{1}{2.8.}{Se vuelve a evaluar cada intento guardado para repintarlo. \texttt{jugarPartida(palabra:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{Object} \texttt{(JSON1)}.}
+
+\pasocom{2}{2.8.1.}{\texttt{comprobarPalabra(palabra:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{Object} \texttt{(JSON1)}.}
+
+\pasocom{3}{2.8.1.1.}{\texttt{comprobarPalabra(palabra:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{Object} \texttt{(JSON1)}.}
+
+\condcom{3}{[intento no vacío]}
+
+\pasocom{4}{2.8.1.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{1}\\
+\texttt{FROM} \texttt{Palabra}\\
+\texttt{WHERE} \texttt{palabra} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{longitudPalabra} \texttt{=} \texttt{?} \texttt{LIMIT} \texttt{1}
+\end{quote}
+
+\pasocom{5}{2.8.1.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{4}{2.8.1.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{3}{[válida y misma longitud]}
+
+\pasocom{4}{2.8.1.1.3.}{\texttt{calcularColores(secreta:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{ArrayList<Integer>}.}
+
+\pasocom{1}{2.9.}{Se comprueba si la partida del día ha terminado. \texttt{comprobarDiaria(idUsuario:} \texttt{int):} \texttt{Object}.}
+
+\pasocom{2}{2.9.1.}{\texttt{comprobarVictoria(idUsuario:} \texttt{int):} \texttt{Boolean}.}
+
+\pasocom{3}{2.9.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{ganada}\\
+\texttt{FROM} \texttt{Partida}\\
+\texttt{WHERE} \texttt{id} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{tipo} \texttt{=} \texttt{'DIARIA'}\\
+\texttt{AND} \texttt{substr(FechaHora,1,10)} \texttt{=} \texttt{?}
+\end{quote}
+
+\pasocom{4}{2.9.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{3}{2.9.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{2}{[hay partida]}
+
+\pasocom{3}{2.9.1.3.}{\texttt{getObject("ganada"):} \texttt{Object}.}
+
+\condcom{2}{[ganada no es null]}
+
+\pasocom{3}{2.9.1.4.}{\texttt{getInt("ganada"):} \texttt{int}.}
+
+\condcom{1}{[Con o sin palabra del día]}
+
+\pasocom{1}{2.10.}{Se recuperan las partidas terminadas. \texttt{datosEstadisticasDiarias(idUsuario:} \texttt{int):} \texttt{List<String[]>}.}
+
+\pasocom{2}{2.10.1.}{\texttt{buscarPartidasUsuario(idUsuario:} \texttt{int):} \texttt{List<String[]>}.}
+
+\pasocom{3}{2.10.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{FechaHora,} \texttt{ganada,} \texttt{resumenIntentos}\\
+\texttt{FROM} \texttt{Partida}\\
+\texttt{WHERE} \texttt{id} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{tipo} \texttt{=} \texttt{'DIARIA'}\\
+\texttt{AND} \texttt{ganada} \texttt{IS} \texttt{NOT} \texttt{NULL}\\
+\texttt{ORDER} \texttt{BY} \texttt{FechaHora} \texttt{DESC}
+\end{quote}
+
+\pasocom{4}{2.10.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\condcom{2}{[mientras next() sea true]}
+
+\pasocom{3}{2.10.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\pasocom{3}{2.10.1.3.}{\texttt{getString("FechaHora"):} \texttt{String}.}
+
+\pasocom{3}{2.10.1.4.}{\texttt{getString("ganada"):} \texttt{String}.}
+
+\pasocom{3}{2.10.1.5.}{\texttt{getString("resumenIntentos"):} \texttt{String}.}
+
+\pasocom{1}{2.11.}{Se calculan las partidas jugadas, ganadas y perdidas. \texttt{calcularEstadisticasDiaria(partidas:} \texttt{List<String[]>):} \texttt{int[]}.}
+
+\pasocom{1}{2.12.}{Se crea la vista del histórico. \texttt{new} \texttt{PanelHistorico(partidas:} \texttt{List<String[]>,} \texttt{totales:} \texttt{int[])}.}
+
+\condcom{0}{[quiere ver el histórico]}
+
+\pasocom{0}{4.}{El usuario pulsa la pestaña «Histórico».}
+
+\pasocom{1}{4.1.}{Se muestra la vista del histórico. \texttt{mostrarVista(zona,} \texttt{vista,} \texttt{activa,} \texttt{inactiva)}.}
+
+\pasocom{0}{3.}{El usuario escribe cinco letras y pulsa ENTER.}
+
+\pasocom{1}{3.1.}{Se evalúa el intento. \texttt{jugarPartida(palabra:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{Object} \texttt{(JSON1)}.}
+
+\pasocom{2}{3.1.1.}{\texttt{comprobarPalabra(palabra:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{Object} \texttt{(JSON1)}.}
+
+\pasocom{3}{3.1.1.1.}{\texttt{comprobarPalabra(palabra:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{Object} \texttt{(JSON1)}.}
+
+\condcom{3}{[intento no vacío]}
+
+\pasocom{4}{3.1.1.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{1}\\
+\texttt{FROM} \texttt{Palabra}\\
+\texttt{WHERE} \texttt{palabra} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{longitudPalabra} \texttt{=} \texttt{?} \texttt{LIMIT} \texttt{1}
+\end{quote}
+
+\pasocom{5}{3.1.1.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{4}{3.1.1.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{3}{[válida y misma longitud]}
+
+\pasocom{4}{3.1.1.1.3.}{\texttt{calcularColores(secreta:} \texttt{String,} \texttt{intento:} \texttt{String):} \texttt{ArrayList<Integer>}.}
+
+\condcom{0}{[la palabra no es válida]}
+
+\condcom{0}{[es válida]}
+
+\pasocom{1}{}{Se calcula \texttt{ganada}: verdadero si acierta, falso si falla el sexto intento y nulo si sigue jugando.}
+
+\pasocom{1}{3.2.}{\texttt{getIdUsuario():} \texttt{int}.}
+
+\pasocom{1}{3.3.}{\texttt{obtenerResumen(idUsuario:} \texttt{int):} \texttt{String}.}
+
+\pasocom{2}{3.3.1.}{\texttt{obtener(idUsuario:} \texttt{int):} \texttt{String}.}
+
+\pasocom{3}{3.3.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{SELECT} \texttt{resumenIntentos}\\
+\texttt{FROM} \texttt{Partida}\\
+\texttt{WHERE} \texttt{id} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{tipo} \texttt{=} \texttt{'DIARIA'}\\
+\texttt{AND} \texttt{substr(FechaHora,1,10)} \texttt{=} \texttt{?}
+\end{quote}
+
+\pasocom{4}{3.3.1.1.1.}{\texttt{new} \texttt{ResultadoSQL()}.}
+
+\pasocom{3}{3.3.1.2.}{\texttt{next():} \texttt{boolean}.}
+
+\condcom{2}{[hay partida]}
+
+\pasocom{3}{3.3.1.3.}{\texttt{getString("resumenIntentos"):} \texttt{String}.}
+
+\pasocom{1}{3.4.}{Se guarda el progreso. \texttt{guardarPartidaDiaria(palabra:} \texttt{String,} \texttt{modoDeJuego:} \texttt{String,} \texttt{idUsuario:} \texttt{int,} \texttt{ganada:} \texttt{Boolean,} \texttt{resumenIntentos:} \texttt{String)}.}
+
+\pasocom{2}{3.4.1.}{\texttt{guardarPartida(palabra:} \texttt{String,} \texttt{modoDeJuego:} \texttt{String,} \texttt{idUsuario:} \texttt{int,} \texttt{ganada:} \texttt{Boolean,} \texttt{resumenIntentos:} \texttt{String)}.}
+
+\pasocom{3}{3.4.1.1.}{Se ejecuta la sentencia:}
+\begin{quote}
+\small
+\texttt{UPDATE} \texttt{Partida}\\
+\texttt{SET} \texttt{resumenIntentos} \texttt{=} \texttt{?,} \texttt{ganada} \texttt{=} \texttt{?}\\
+\texttt{WHERE} \texttt{id} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{tipo} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{texto} \texttt{=} \texttt{?}\\
+\texttt{AND} \texttt{ganada} \texttt{IS} \texttt{NULL}\\
+\texttt{AND} \texttt{substr(FechaHora,1,10)} \texttt{=} \texttt{?}
+\end{quote}
+
+\condcom{1}{[ganada no es null]}
+
+\pasocom{2}{3.4.2.}{\texttt{comprobarLogrosConseguidos()}.}
+
+\pasocom{3}{3.4.2.1.}{\texttt{comprobarLogrosConseguidos()} \texttt{(detalle} \texttt{en} \texttt{la} \texttt{funcionalidad} \texttt{de} \texttt{logros)}.}
+
+\condcom{0}{[ganada no es null]}
+
+\pasocom{1}{3.5.}{La partida ha terminado y se recarga la pantalla (se repiten los pasos 2.2 a 2.12).}
+
+\condcom{0}{[sigue jugando]}
+
+\condcom{0}{[No está identificado]}
+
+\pasocom{0}{5.}{El invitado pulsa «IR A LOGIN».}
+
+\pasocom{1}{5.1.}{Se abre la pantalla de inicio de sesión. \texttt{mostrar(nombre:} \texttt{String} \texttt{=} \texttt{"Perfil} \texttt{/} \texttt{Login")}}
+
+\paragraph{Objeto devuelto al comprobar un intento (JSON1)}
+
+\begin{quote}
+\small
+\texttt{\{ valida: boolean,}\\
+\texttt{ganado: boolean,}\\
+\texttt{resumenIntentoColor: [int] \}}
+\end{quote}
+
+Los colores se codifican como 0 (gris), 1 (amarillo) y 2 (verde).
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item La palabra del día se elige la primera vez que alguien la solicita y es común a todos los usuarios.
+    \item Cada usuario tiene una única partida diaria por fecha.
+    \item El progreso se guarda con cada intento válido, por lo que se puede salir y continuar después.
+    \item Una palabra no válida no consume intento.
+    \item El día de juego se fija al entrar en la pantalla, de modo que una partida empezada antes de medianoche se puede terminar.
+    \item El histórico muestra solo las partidas terminadas, con su fecha, resultado y número de intentos.
+\end{itemize}
+
+\endgroup
+
 
 
 \clearpage
