@@ -3015,6 +3015,30 @@ a solicitar la lista de usuarios para mostrar el estado actualizado.
 
 \clearpage
 \subsection{Funcionalidad 3: Palabra diaria}
+\textbf{Responsable:} Lucía Sagasti Martínez
+
+\vspace{0.5cm}
+
+El diagrama de comunicación de esta funcionalidad representa las
+interacciones entre el usuario, las interfaces gráficas, las clases de
+lógica asociadas a la palabra diaria y los elementos de persistencia del
+sistema.
+
+Se contempla el caso de uso «Palabra diaria», que incluye la consulta del
+histórico. Permite a un usuario identificado adivinar una palabra de cinco
+letras, común para todos los usuarios, en un máximo de seis intentos, así
+como consultar sus estadísticas y los resultados de partidas anteriores.
+Los usuarios no identificados no pueden acceder a esta funcionalidad.
+
+La palabra del día, el progreso de cada partida y su resultado se almacenan
+en la base de datos y se consultan mediante SGBD, utilizando conexiones,
+sentencias preparadas y objetos ResultSet. Los objetos ResultadoSQL
+representan los resultados de estas operaciones en el diagrama de
+comunicación.
+
+La figura corresponde al diagrama elaborado durante la fase de diseño. Los
+pasos y explicaciones incorporan las adaptaciones realizadas durante la
+implementación definitiva.
 
 \begingroup
 \newcommand{\pasocom}[3]{%
