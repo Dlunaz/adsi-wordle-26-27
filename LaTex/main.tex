@@ -1947,6 +1947,8 @@ Esta relación tiene asociada \texttt{fechaObtencion}, que almacena la fecha en 
 
 \textbf{Responsable:} Asier Serrano Arnaiz
 
+\vspace{0.5cm}
+
 Los diagramas de comunicación de esta funcionalidad representan las
 interacciones entre los actores, las interfaces gráficas, las clases
 encargadas de la lógica de la aplicación y los elementos de persistencia
@@ -2050,12 +2052,12 @@ una nueva contraseña válida.
 
 \paragraph{Diagrama de comunicación}
 
+\paragraph{Pasos del diagrama de comunicación}
+
 \figuracom
     {CU Identificarse.drawio.png}
     {Diagrama de comunicación del CU Identificarse.}
     {fig:com-identificarse}
-
-\paragraph{Pasos del diagrama de comunicación}
 
 \pasocom{0}{1.}{El invitado selecciona «Perfil / Login».}
 
@@ -2248,12 +2250,12 @@ puede realizarse, se revierten los cambios efectuados.
 
 \paragraph{Diagrama de comunicación}
 
+\paragraph{Pasos del diagrama de comunicación}
+
 \figuracom
     {CU Recordar Contraseña.drawio.png}
     {Diagrama de comunicación del CU Recordar contraseña.}
     {fig:com-recordar-contrasena}
-
-\paragraph{Pasos del diagrama de comunicación}
 
 \pasocom{0}{1.}{El invitado selecciona «Perfil / Login».}
 
@@ -2366,12 +2368,12 @@ automáticamente la sesión del usuario y muestra la pantalla de inicio.
 
 \paragraph{Diagrama de comunicación}
 
+\paragraph{Pasos del diagrama de comunicación}
+
 \figuracom
     {CU Registrarse.drawio.png}
     {Diagrama de comunicación del CU Registrarse.}
     {fig:com-registrarse}
-
-\paragraph{Pasos del diagrama de comunicación}
 
 \pasocom{0}{1.}{El invitado selecciona «Perfil / Login».}
 
@@ -2477,12 +2479,12 @@ se cierra la sesión y se muestra la interfaz de identificación.
 
 \paragraph{Diagrama de comunicación}
 
+\paragraph{Pasos del diagrama de comunicación}
+
 \figuracom
     {CU Consultar Perfil.drawio.png}
     {Diagrama de comunicación del CU Consultar perfil y estadísticas personales.}
     {fig:com-consultar-perfil}
-
-\paragraph{Pasos del diagrama de comunicación}
 
 \pasocom{0}{1.}{El usuario identificado selecciona «Perfil / Login».}
 
@@ -2612,12 +2614,12 @@ transacción.
 
 \paragraph{Diagrama de comunicación}
 
+\paragraph{Pasos del diagrama de comunicación}
+
 \figuracom
     {CU Modificar Contraseña.drawio.png}
     {Diagrama de comunicación del CU Modificar datos personales (contraseña).}
     {fig:com-modificar-contrasena}
-
-\paragraph{Pasos del diagrama de comunicación}
 
 \pasocom{0}{1.}{Desde el perfil abierto, el usuario selecciona «Modificar datos personales».}
 
@@ -2748,12 +2750,12 @@ interfaz actualiza los datos visibles del perfil.
 
 \paragraph{Diagrama de comunicación}
 
+\paragraph{Pasos del diagrama de comunicación}
+
 \figuracom
     {CU Modificar datos personales.drawio.png}
     {Diagrama de comunicación del CU Modificar datos personales (otros datos).}
     {fig:com-modificar-datos}
-
-\paragraph{Pasos del diagrama de comunicación}
 
 \pasocom{0}{1.}{El usuario selecciona «Modificar datos personales» desde el perfil abierto.}
 
@@ -2856,12 +2858,12 @@ a solicitar la lista de usuarios para mostrar el estado actualizado.
 
 \paragraph{Diagrama de comunicación}
 
+\paragraph{Pasos del diagrama de comunicación}
+
 \figuracom
     {CU Desactivar usuarios.drawio.png}
     {Diagrama de comunicación del CU Desactivar usuarios.}
     {fig:com-desactivar-usuarios}
-
-\paragraph{Pasos del diagrama de comunicación}
 
 \pasocom{0}{1.}{El administrador selecciona «Gestión de usuarios».}
 
@@ -3031,8 +3033,210 @@ a solicitar la lista de usuarios para mostrar el estado actualizado.
 \clearpage
 \subsection{Funcionalidad 6: Logros}
 
-% TODO: responsable de la funcionalidad 6.
+\textbf{Responsable:} Ekaitz Odriozola Díez
 
+\vspace{0.5cm}
+
+Los diagramas de comunicación de esta funcionalidad representan las
+interacciones entre el usuario, las interfaces gráficas, las clases de
+lógica asociadas a los logros y los elementos de persistencia del sistema.
+
+Se contemplan los casos de uso «Consultar logros», «Consultar logros
+personales» y «Comprobar logros». El primero permite visualizar el catálogo
+de logros disponible; el segundo muestra qué logros ha obtenido el usuario
+y cuál es su progreso, mientras que el tercero evalúa si una actividad
+reciente cumple los requisitos para desbloquear nuevos logros.
+
+La comprobación de logros se realiza a partir de las estadísticas y
+acciones del usuario. La información se almacena en la base de datos y se
+consulta mediante SGBD, utilizando conexiones, sentencias preparadas y
+objetos ResultSet. Los objetos ResultadoSQL representan los resultados de
+estas operaciones en los diagramas de comunicación.
+
+Las figuras corresponden a los diagramas elaborados durante la fase de
+diseño. Los pasos y explicaciones incorporan las adaptaciones realizadas
+durante la implementación definitiva.
+
+% Formato local de los diagramas de comunicación.
+
+\begingroup
+
+\newcommand{\pasocom}[3]{%
+    \par
+    \begingroup
+    \raggedright
+    \emergencystretch=3em
+    \hangindent=\dimexpr#1em+2em\relax
+    \hangafter=1
+    \noindent
+    \hspace*{#1em}\textbf{#2}\enspace #3
+    \par
+    \endgroup
+}
+
+\newcommand{\condcom}[2]{%
+    \par
+    \begingroup
+    \raggedright
+    \emergencystretch=3em
+    \hangindent=#1em
+    \hangafter=1
+    \noindent
+    \hspace*{#1em}\textit{#2}
+    \par
+    \endgroup
+}
+
+\newcommand{\figuracom}[3]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[
+            width=0.95\linewidth,
+            height=0.45\textheight,
+            keepaspectratio
+        ]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+% =========================================================================
+% 5.6.1. CU CONSULTAR LOGROS
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Consultar logros}
+
+\paragraph{Explicación del diagrama}
+
+El invitado accede a la sección de logros desde el menú principal. La
+interfaz solicita al sistema el listado completo de logros disponibles y
+presenta su nombre y descripción. Despues accede a un logro y consulta 
+la lista de usuarios que lo han obtenido.
+
+\paragraph{Diagrama de comunicación}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\figuracom
+    {CU Consultar Logros.drawio.png}
+    {Diagrama de comunicación del CU Consultar logros.}
+    {fig:com-consultar-logros}
+
+\pasocom{0}{1}{En el menú el invitado pulsa "Logros".}
+\pasocom{0}{2}{new Logros( )}
+\pasocom{0}{3}{mostrarLogros( ): [{nombre: String, descripcion: String}]}
+\pasocom{1}{3.1}{mostrarLogros( ): [{nombre: String, descripcion: String}]}
+\pasocom{2}{3.1.1}{execSQL("SELECT nombre, descripcion FROM Logro ORDER BY rowid"): ResultadoSQL}
+\pasocom{3}{3.1.1.1}{newResultadoSQL( )}
+\pasocom{2}{3.1.2}{next( ): boolean}
+\pasocom{2}{3.1.3}{getString("nombre"): String / getString("descripcion"): String}
+\pasocom{0}{4}{mostrarUsuariosConLogro(String): String[ ]}
+\pasocom{1}{4.1}{mostrarUsuarios(String): String[ ]}
+\pasocom{2}{4.1.1}{execSQL("SELECT u.nombreusuario FROM Usuario u JOIN Consigue c ON c.id = u.id WHERE c.nombre = ? ORDER BY u.nombreusuario COLLATE NOCASE"): ResultadoSQL}
+\pasocom{3}{4.1.1.1}{newResultadoSQL( )}
+\pasocom{2}{4.1.2}{next( ): boolean}
+\pasocom{2}{4.1.3}{getString("nombreusuario"): String}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item El catálogo de logros se mantiene en la base de datos y puede consultarse sin que exista progreso personal asociado.
+    \item Cada logro contiene su nombre y descripción.
+    \item La fecha de obtención de un logro indica si ha sido conseguido o no.
+    \item La interfaz no accede directamente al SGBD: recibe los datos preparados por la lógica de aplicación.
+    \item Ante un error de consulta se muestra un mensaje informativo.
+
+% =========================================================================
+% 5.6.2. CU CONSULTAR LOGROS PERSONALES
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Consultar logros personales}
+
+\paragraph{Explicación del diagrama}
+
+El usuario consulta sus logros desde la interfaz "Logros". El sistema
+obtiene la identificación de la sesión activa y comprueba con la BD los logros ya desbloqueados por ese usuario.
+La interfaz distingue los logros conseguidos de los que todavía
+están pendientes mostrando su fecha de obtención o en su defecto un mensaje indicativo.
+
+\paragraph{Diagrama de comunicación}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\figuracom
+    {CU Consultar Logros Personales.drawio.png}
+    {Diagrama de comunicación del CU Consultar logros personales.}
+    {fig:com-consultar-logros-personales}
+
+\pasocom{0}{1}{En el menú el usuario pulsa "Logros".}
+\pasocom{0}{2}{new Logros( )}
+\pasocom{0}{3}{mostrarLogrosPersonales(int id): [{nombre: String, descripcion: String, fechaObtencion: String}]}
+\pasocom{1}{3.1}{mostrarLogrosPersonales(int id): [{nombre: String, descripcion: String, fechaObtencion: String}]}
+\pasocom{2}{3.1.1}{execSQL("SELECT l.nombre, l.descripcion, c.fechaObtencion FROM Logro l LEFT JOIN Consigue c ON c.nombre = l.nombre AND c.id = ? ORDER BY CASE WHEN c.fechaObtencion IS NULL THEN 1 ELSE 0 END, c.fechaObtencion, l.rowid"): ResultadoSQL}
+\pasocom{3}{3.1.1.1}{newResultadoSQL( )}
+\pasocom{2}{3.1.2}{next( ): boolean}
+\pasocom{2}{3.1.3}{getString("nombre"): String / getString("descripcion"): String / getString("fechaObtencion"): String}
+\pasocom{0}{4}{mostrarUsuariosConLogro(String): String[ ]}
+\pasocom{1}{4.1}{mostrarUsuarios(String): String[ ]}
+\pasocom{2}{4.1.1}{execSQL("SELECT u.nombreusuario FROM Usuario u JOIN Consigue c ON c.id = u.id WHERE c.nombre = ? ORDER BY u.nombreusuario COLLATE NOCASE"): ResultadoSQL}
+\pasocom{3}{4.1.1.1}{newResultadoSQL( )}
+\pasocom{2}{4.1.2}{next( ): boolean}
+\pasocom{2}{4.1.3}{getString("nombreusuario"): String}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item El progreso personal se obtiene a partir de la sesión iniciada, evitando consultar datos de otro usuario.
+    \item Los logros desbloqueados se distinguen de los pendientes mediante la fecha de obtención o un mensaje indicativo.
+    \item Si no existe progreso previo, el usuario puede ver los logros pendientes sin que se considere ningún logro obtenido.
+\end{itemize}
+
+% =========================================================================
+% 5.6.3. CU COMPROBAR LOGROS
+% =========================================================================
+
+\clearpage
+
+\subsubsection{CU Comprobar logros}
+
+\paragraph{Explicación del diagrama}
+
+Este caso de uso se ejecuta después de una actividad que puede modificar
+las estadísticas o el progreso del usuario, como finalizar una partida o
+actualizar su perfil de juego. La lógica evaluará los criterios pendientes
+y registrará únicamente los logros cuya condición se haya cumplido.
+
+\paragraph{Diagrama de comunicación}
+
+\paragraph{Pasos del diagrama de comunicación}
+
+\figuracom
+    {CU Comprobar Logros.drawio.png}
+    {Diagrama de comunicación del CU Comprobar logros.}
+    {fig:com-comprobar-logros}
+
+\pasocom{0}{1}{Se finaliza una partida.}
+\pasocom{0}{2}{guardarPartida(...) / guardarPartidaExtra(...) / guardarPartidaDiaria(...)}
+\pasocom{1}{2.1}{comprobarLogrosConseguidos()}
+\pasocom{2}{2.1.1}{exceSQL("SELECT ganada, resumenIntentos FROM Partida WHERE id = ? AND ganada IS NOT NULL ORDER BY FechaHora"): ResultadoSQL}
+\pasocom{3}{2.1.1.1}{newResultadoSQL( )}
+\pasocom{2}{2.1.2}{next( ): boolean}
+\pasocom{2}{2.1.3}{getInt("ganada"): String}
+\pasocom{2}{2.1.4}{getString("resumenIntentos"): String}
+
+\paragraph{Decisiones de diseño}
+
+\begin{itemize}
+    \item La comprobación se realiza tras la finalización de una partida.
+    \item Solo se evalúan los logros aún no desbloqueados por el usuario.
+    \item La interfaz solo muestra una notificación cuando la comprobación identifica uno o varios logros nuevos.
+\end{itemize}
+
+\endgroup
 
 \clearpage
 \subsection{Funcionalidad 7: Compartir resultados}
