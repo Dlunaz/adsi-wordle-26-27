@@ -299,7 +299,7 @@ public class GestorRetos {
     private void guardarIntentos(JsonObject reto, String resumenIntentos, boolean terminado, boolean ganada)
             throws SQLException {
         String sql = """
-                UPDATE Reto SET resumenIntentos = ?, estado = ?, ganada = ?
+                UPDATE Reto SET resumenIntentos = ?, estado = ?, ganada = ?, fecha_finalizacion = ?
                 WHERE idCreador = ? AND idDestinatario = ? AND FechaHora = ? AND estado = ?
                 """;
         try (Connection con = BaseDatos.conectar();
@@ -307,8 +307,9 @@ public class GestorRetos {
             ps.setString(1, resumenIntentos);
             ps.setString(2, terminado ? FINALIZADO : ACEPTADO);
             ps.setObject(3, terminado ? (ganada ? 1 : 0) : null); // null = todavía sin resultado
-            ponerClave(ps, 4, reto);
-            ps.setString(7, ACEPTADO);
+            ps.setString(4, terminado ? LocalDate.now().toString() : null);
+            ponerClave(ps, 5, reto);
+            ps.setString(8, ACEPTADO);
             if (ps.executeUpdate() == 0) {
                 throw new IllegalStateException("El reto ya no está disponible");
             }
@@ -380,7 +381,7 @@ public class GestorRetos {
     // Resultado de un reto terminado (JSON1 del diagrama). Solo lo pueden ver sus dos participantes
     public JsonObject consultarResultados(JsonObject reto, int idUsuario) throws SQLException {
         String sql = """
-                SELECT r.ganada, r.resumenIntentos, r.fecha_limite,
+                SELECT r.ganada, r.resumenIntentos, r.fecha_finalizacion,
                        c.nombreusuario AS nombreCreador, d.nombreusuario AS nombreDestinatario
                 FROM Reto r
                 JOIN Usuario c ON c.id = r.idCreador
@@ -401,7 +402,8 @@ public class GestorRetos {
                 JsonObject json = calcularGanador(rs.getInt("ganada") == 1, rs.getString("nombreCreador"),
                         rs.getString("nombreDestinatario"));
                 json.addProperty("Intentos_utilizados", contarIntentos(rs.getString("resumenIntentos")));
-                json.addProperty("Fecha_de_finalizacion", rs.getString("fecha_limite"));
+                // null en los retos terminados antes de que se guardara esta fecha
+                json.addProperty("Fecha_de_finalizacion", rs.getString("fecha_finalizacion"));
                 return json;
             }
         }

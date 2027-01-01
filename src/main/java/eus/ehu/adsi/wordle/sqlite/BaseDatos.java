@@ -108,6 +108,7 @@ public class BaseDatos {
                     palabra_cifrada TEXT    NOT NULL,
                     fecha_limite    TEXT    NOT NULL,
                     estado          TEXT    NOT NULL DEFAULT 'PENDIENTE',
+                    fecha_finalizacion TEXT,
                     PRIMARY KEY (idDestinatario, idCreador, FechaHora),
                     CHECK (idCreador <> idDestinatario)
                 )""");
@@ -165,6 +166,7 @@ public class BaseDatos {
                 """);
             cargarPalabras(con);
             migrarPartida(con);
+            migrarReto(con);
         }
     }
 
@@ -188,6 +190,20 @@ public class BaseDatos {
                     st.execute("ALTER TABLE Partida ADD COLUMN " + columna[0] + " " + columna[1]);
                 }
             }
+        }
+    }
+
+    // Añade a Reto la fecha en que se terminó, en bases de datos ya creadas
+    private static void migrarReto(Connection con) throws SQLException {
+        try (Statement st = con.createStatement()) {
+            try (ResultSet rs = st.executeQuery("PRAGMA table_info(Reto)")) {
+                while (rs.next()) {
+                    if (rs.getString("name").equals("fecha_finalizacion")) {
+                        return;
+                    }
+                }
+            }
+            st.execute("ALTER TABLE Reto ADD COLUMN fecha_finalizacion TEXT");
         }
     }
 

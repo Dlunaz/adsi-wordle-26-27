@@ -395,14 +395,16 @@ public class PanelRetos extends PanelBase {
     private void mostrarResultado(JsonObject reto) {
         try {
             JsonObject resultado = ventana.getWordle().consultarResultados(reto, Sesion.getIdUsuario());
-            LocalDate fecha = LocalDate.parse(texto(resultado, "Fecha_de_finalizacion"));
+            // Los retos terminados antes de guardar esta fecha no la tienen
+            String fecha = resultado.get("Fecha_de_finalizacion").isJsonNull() ? "No disponible"
+                    : LocalDate.parse(texto(resultado, "Fecha_de_finalizacion")).format(FORMATO_FECHA);
 
             JPanel datos = new JPanel(new GridLayout(2, 2, 16, 16));
             datos.setOpaque(false);
             datos.add(crearDato("GANADOR", texto(resultado, "Ganador")));
             datos.add(crearDato("PERDEDOR", texto(resultado, "Perdedor")));
             datos.add(crearDato("INTENTOS UTILIZADOS", texto(resultado, "Intentos_utilizados")));
-            datos.add(crearDato("FECHA DE FINALIZACIÓN", fecha.format(FORMATO_FECHA)));
+            datos.add(crearDato("FECHA DE FINALIZACIÓN", fecha));
 
             JPanel tarjeta = crearTarjeta("Resultado del reto", texto(reto, "nombreCreador") + " retó a "
                     + texto(reto, "nombreDestinatario"));
