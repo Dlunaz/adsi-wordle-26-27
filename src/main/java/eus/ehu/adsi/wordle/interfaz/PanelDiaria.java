@@ -304,6 +304,8 @@ public class PanelDiaria extends PanelBase {
             return;
         }
         if (intentoActual.length() != tablero.getColumnas()) {
+            aviso.setForeground(Estilo.ROJO);
+            aviso.setText("Palabra no válida");
             return;
         }
 
