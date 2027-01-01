@@ -4839,7 +4839,72 @@ compartir los datos generados durante las pruebas.
 \clearpage
 \subsection{Funcionalidad 3: Palabra diaria}
 
-% TODO: responsable de la funcionalidad 3.
+
+\textbf{Responsable:} Lucía Sagasti Martínez
+\vspace{0.5cm}
+
+Durante la implementación de la palabra diaria surgieron problemas
+relacionados con la lógica del juego, la persistencia de las partidas y
+la adaptación del diseño inicial al código. A continuación, se describen
+los más importantes y las soluciones adoptadas.
+
+\paragraph{Coloreado de letras repetidas}
+
+Si una letra aparecía más veces en el intento que en la palabra secreta,
+una comprobación en un solo recorrido podía colorear de más o dar
+prioridad a un amarillo frente a un verde.
+
+Se resolvió en dos fases: primero se marcan las letras que están en su
+posición y después se asignan los amarillos solo mientras queden
+apariciones disponibles de esa letra.
+
+\paragraph{Palabra común para todos los usuarios}
+
+La palabra debía ser la misma para todos durante el día. Cuando se
+solicita por primera vez, se elige una al azar y se guarda en la tabla
+Diaria junto con la fecha. El resto de consultas recuperan esa palabra, y
+la restricción de unicidad de la fecha impide que haya dos.
+
+\paragraph{Conservación del progreso}
+
+El usuario debía poder salir de la pantalla y continuar su partida. Para
+ello, se crea una única partida por usuario y fecha, y cada intento válido
+actualiza el atributo \texttt{resumenIntentos}. Al volver a entrar, los
+intentos guardados se evalúan de nuevo para repintar el tablero.
+
+En el diseño inicial, la sentencia de actualización no filtraba por
+usuario, por lo que habría modificado las partidas de otras personas. Se
+corrigió filtrando por usuario, modo de juego, palabra y fecha.
+
+\paragraph{Detección de las partidas terminadas}
+
+Durante el desarrollo, un usuario que ya había acertado podía seguir
+jugando. La consulta filtraba por \texttt{idPartida} en lugar de por el
+identificador del usuario, \texttt{id}. Al no producir ningún error y no
+devolver filas, la partida se consideraba sin terminar. Se corrigió la
+columna utilizada en la consulta.
+
+\paragraph{Cambio de día durante una partida}
+
+Si el usuario empezaba antes de medianoche y continuaba después, la
+aplicación cambiaba de palabra a mitad de la partida. Como solución, el
+día de juego se fija al entrar en la pantalla y se utiliza en todas las
+operaciones posteriores.
+
+\paragraph{Datos iniciales del modo de juego}
+
+La tabla Partida referencia a ModoJuego, por lo que en una base de datos
+nueva no se podían guardar partidas diarias. Se añadió la inserción del
+modo \texttt{DIARIA} en la inicialización de la base de datos.
+
+\paragraph{Integración con el resto de funcionalidades}
+
+El identificador del usuario se obtiene de la clase \texttt{Sesion}, lo
+que permite además denegar el acceso a los invitados. Durante la
+integración, la comprobación de palabras pasó a devolver un objeto con la
+validez, el resultado y los colores, y se añadió la comprobación de
+logros al terminar cada partida. Los diagramas se actualizaron para
+reflejar estos cambios.
 
 
 \clearpage
